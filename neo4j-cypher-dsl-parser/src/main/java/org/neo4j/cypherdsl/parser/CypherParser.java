@@ -19,12 +19,15 @@
 package org.neo4j.cypherdsl.parser;
 
 import java.util.List;
+import java.util.function.IntFunction;
 
 import org.apiguardian.api.API;
 import org.neo4j.cypher.internal.parser.javacc.CharStream;
 import org.neo4j.cypher.internal.parser.javacc.Cypher;
 import org.neo4j.cypher.internal.parser.javacc.CypherCharStream;
+import org.neo4j.cypher.internal.parser.javacc.CypherConstants;
 import org.neo4j.cypher.internal.parser.javacc.ParseException;
+import org.neo4j.cypher.internal.parser.javacc.Token;
 import org.neo4j.cypherdsl.core.Clause;
 import org.neo4j.cypherdsl.core.Expression;
 import org.neo4j.cypherdsl.core.Node;
@@ -162,9 +165,21 @@ public final class CypherParser {
 	 */
 	public static Statement parseStatement(String input, Options options) {
 
-		return handle(input, () -> new Cypher<>(CypherDslASTFactory.getInstance(options),
-				CypherDslASTExceptionFactory.INSTANCE, getCharStream(input))
-			.Statement());
+		return handle(input, () -> {
+			var parser = new Cypher<>(CypherDslASTFactory.getInstance(options), CypherDslASTExceptionFactory.INSTANCE,
+					getCharStream(input));
+			var statement = parser.Statement();
+			IntFunction<Token> tokens = parser::getToken;
+			var next = tokens.apply(1);
+			if (next.kind == CypherConstants.SEMICOLON) {
+				next = tokens.apply(2);
+			}
+			if (next.kind != CypherConstants.EOF) {
+				throw new ParseException("Invalid input '%s' (line %d, column %d): expected end of input"
+					.formatted(next.image, next.beginLine, next.beginColumn));
+			}
+			return statement;
+		});
 	}
 
 	/**
