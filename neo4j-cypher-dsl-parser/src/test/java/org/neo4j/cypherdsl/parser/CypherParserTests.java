@@ -305,7 +305,7 @@ class CypherParserTests {
 			.withLabelFilter((labelParsedEventType, strings) -> strings.stream().filter(s -> false).toList())
 			.build();
 		assertThatIllegalArgumentException()
-			.isThrownBy(() -> CypherParser.parse("MATCH (a:A|B)) RETURN a", options).getCypher())
+			.isThrownBy(() -> CypherParser.parse("MATCH (a:A|B) RETURN a", options).getCypher())
 			.withMessage(
 					"The configured label filter removed all labels from a node pattern; refusing to widen the pattern to match every node.");
 	}
@@ -649,6 +649,20 @@ class CypherParserTests {
 		assertThatIllegalArgumentException()
 			.isThrownBy(() -> CypherParser.parse("MATCH (n) OPTIONAL CALL() {MATCH (m)}"))
 			.withMessage("Cannot render optional subquery clause");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "MATCH (n) RETURN n.a AS a NEXT FILTER a > 1 RETURN", "MATCH (n) RETURN n)",
+			"MATCH (n) RETURN n; MATCH (m) RETURN m" })
+	void trailingInputMustNotBeIgnored(String input) {
+		assertThatExceptionOfType(CyperDslParseException.class).isThrownBy(() -> CypherParser.parse(input))
+			.withStackTraceContaining("expected end of input");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "MATCH (n) RETURN n", "MATCH (n) RETURN n;", "MATCH (n) RETURN n ; // done" })
+	void statementsMightEndWithASemicolon(String input) {
+		assertThat(CypherParser.parse(input).getCypher()).isEqualTo("MATCH (n) RETURN n");
 	}
 
 	@Test
