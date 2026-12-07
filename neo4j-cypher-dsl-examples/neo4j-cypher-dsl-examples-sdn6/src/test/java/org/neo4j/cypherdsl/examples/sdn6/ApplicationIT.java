@@ -44,18 +44,17 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.neo4j.Neo4jContainer;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.data.neo4j.repository.config.EnableNeo4jRepositories;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.util.FileCopyUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,7 +65,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @EnabledIf("is606OrHigher")
 @Testcontainers(disabledWithoutDocker = true)
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 class ApplicationIT {
 
 	@Container
@@ -108,25 +107,35 @@ class ApplicationIT {
 
 	@Test
 	@DisplayName("Retrieving mapped objects sorted by a static field.")
-	void getMoviesShouldWork(@Autowired TestRestTemplate restTemplate) {
+	void getMoviesShouldWork(@Autowired RestTestClient client) {
 
-		var exchange = restTemplate.exchange("/api/movies", HttpMethod.GET, null,
-				new ParameterizedTypeReference<List<Movie>>() {
-				});
-		assertThat(exchange.getStatusCode()).isEqualTo(HttpStatus.OK);
-		assertThat(exchange.getBody()).hasSize(38).element(0).extracting(Movie::getTitle).isEqualTo("A Few Good Men");
-		assertThat(exchange.getBody()).last().extracting(Movie::getTitle).isEqualTo("You've Got Mail");
+		var movies = client.get()
+			.uri("/api/movies")
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectBody(new ParameterizedTypeReference<List<Movie>>() {
+			})
+			.returnResult()
+			.getResponseBody();
+		assertThat(movies).hasSize(38).element(0).extracting(Movie::getTitle).isEqualTo("A Few Good Men");
+		assertThat(movies).last().extracting(Movie::getTitle).isEqualTo("You've Got Mail");
 	}
 
 	@Test
 	@DisplayName("Running a complex query via the Neo4j template itself.")
-	void getRelatedToShouldWork(@Autowired TestRestTemplate restTemplate) {
+	void getRelatedToShouldWork(@Autowired RestTestClient client) {
 
-		var exchange = restTemplate.exchange("/api/movies/relatedTo/{name}", HttpMethod.GET, null,
-				new ParameterizedTypeReference<List<Movie>>() {
-				}, "Tom Hanks");
-		assertThat(exchange.getStatusCode()).isEqualTo(HttpStatus.OK);
-		assertThat(exchange.getBody()).extracting(Movie::getTitle)
+		var movies = client.get()
+			.uri("/api/movies/relatedTo/{name}", "Tom Hanks")
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectBody(new ParameterizedTypeReference<List<Movie>>() {
+			})
+			.returnResult()
+			.getResponseBody();
+		assertThat(movies).extracting(Movie::getTitle)
 			.containsAll(List.of("A League of Their Own", "Apollo 13", "Cast Away", "Charlie Wilson's War",
 					"Cloud Atlas", "Joe Versus the Volcano", "Sleepless in Seattle", "That Thing You Do",
 					"The Da Vinci Code", "The Green Mile", "The Polar Express", "You've Got Mail"));
@@ -134,12 +143,16 @@ class ApplicationIT {
 
 	@Test
 	@DisplayName("Running a complex query for a projection via the Cypher DSL executor")
-	void getDetailsShouldWork(@Autowired TestRestTemplate restTemplate) {
+	void getDetailsShouldWork(@Autowired RestTestClient client) {
 
-		var exchange = restTemplate.exchange("/api/people/details/{name}", HttpMethod.GET, null, PersonDetails.class,
-				"Tom Hanks");
-		assertThat(exchange.getStatusCode()).isEqualTo(HttpStatus.OK);
-		var details = exchange.getBody();
+		var details = client.get()
+			.uri("/api/people/details/{name}", "Tom Hanks")
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectBody(PersonDetails.class)
+			.returnResult()
+			.getResponseBody();
 
 		assertThat(details).isNotNull();
 		assertThat(details.getName()).isEqualTo("Tom Hanks");
@@ -151,61 +164,87 @@ class ApplicationIT {
 
 	@Test
 	@DisplayName("Using conditions pt1.")
-	void findPeopleBornInThe70tiesOrShouldWork1(@Autowired TestRestTemplate restTemplate) {
+	void findPeopleBornInThe70tiesOrShouldWork1(@Autowired RestTestClient client) {
 
-		var exchange = restTemplate.exchange("/api/people/findPeopleBornInThe70tiesOr", HttpMethod.GET, null,
-				new ParameterizedTypeReference<List<Person>>() {
-				});
-		assertThat(exchange.getStatusCode()).isEqualTo(HttpStatus.OK);
-		var people = exchange.getBody();
+		var people = client.get()
+			.uri("/api/people/findPeopleBornInThe70tiesOr")
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectBody(new ParameterizedTypeReference<List<Person>>() {
+			})
+			.returnResult()
+			.getResponseBody();
 		assertThat(people).hasSize(17);
 	}
 
 	@Test
 	@DisplayName("Using conditions pt2.")
-	void findPeopleBornInThe70tiesOrShouldWork2(@Autowired TestRestTemplate restTemplate) {
+	void findPeopleBornInThe70tiesOrShouldWork2(@Autowired RestTestClient client) {
 
-		var exchange = restTemplate.exchange("/api/people/findPeopleBornInThe70tiesOr?name={name}", HttpMethod.GET,
-				null, new ParameterizedTypeReference<List<Person>>() {
-				}, "Natalie Portman");
-		assertThat(exchange.getStatusCode()).isEqualTo(HttpStatus.OK);
-		var people = exchange.getBody();
+		var people = client.get()
+			.uri("/api/people/findPeopleBornInThe70tiesOr?name={name}", "Natalie Portman")
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectBody(new ParameterizedTypeReference<List<Person>>() {
+			})
+			.returnResult()
+			.getResponseBody();
 		assertThat(people).hasSize(18);
 	}
 
 	@Test
 	@DisplayName("Using conditions pt3.")
-	void findPeopleBornAfterThe70tiesShouldWork(@Autowired TestRestTemplate restTemplate) {
+	void findPeopleBornAfterThe70tiesShouldWork(@Autowired RestTestClient client) {
 
 		// tag::exchange1[]
-		var exchange = restTemplate.exchange("/api/people/v1/findPeopleBornAfterThe70ties?conditions={conditions}",
-				HttpMethod.GET, null, new ParameterizedTypeReference<List<Person>>() {
-				}, "person.name contains \"Ricci\" OR person.name ends with 'Hirsch'");
+		var people = client.get()
+			.uri("/api/people/v1/findPeopleBornAfterThe70ties?conditions={conditions}",
+					"person.name contains \"Ricci\" OR person.name ends with 'Hirsch'")
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectBody(new ParameterizedTypeReference<List<Person>>() {
+			})
+			.returnResult()
+			.getResponseBody();
 		// end::exchange1[]
-		assertThat(exchange.getStatusCode()).isEqualTo(HttpStatus.OK);
-		var people = exchange.getBody();
 		assertThat(people).hasSize(2);
 	}
 
 	@Test
 	@DisplayName("Using conditions pt4.")
-	void findPeopleBornAfterThe70tiesV2ShouldWork(@Autowired TestRestTemplate restTemplate) {
+	void findPeopleBornAfterThe70tiesV2ShouldWork(@Autowired RestTestClient client) {
 
-		var exchange = restTemplate.exchange("/api/people/v2/findPeopleBornAfterThe70ties?conditions={conditions}",
-				HttpMethod.GET, null, new ParameterizedTypeReference<List<Person>>() {
-				}, "name contains \"Ricci\" OR name ends with 'Hirsch'");
-		assertThat(exchange.getStatusCode()).isEqualTo(HttpStatus.OK);
-		var people = exchange.getBody();
+		var people = client.get()
+			.uri("/api/people/v2/findPeopleBornAfterThe70ties?conditions={conditions}",
+					"name contains \"Ricci\" OR name ends with 'Hirsch'")
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectBody(new ParameterizedTypeReference<List<Person>>() {
+			})
+			.returnResult()
+			.getResponseBody();
 		assertThat(people).hasSize(2);
 	}
 
 	@Test
 	@DisplayName("Using parameters")
-	void usingTemporalsAsParameterShouldWork(@Autowired TestRestTemplate restTemplate) {
+	void usingTemporalsAsParameterShouldWork(@Autowired RestTestClient client) {
 
 		var dob = ZonedDateTime.of(1990, 10, 31, 23, 42, 0, 0, ZoneId.of("Europe/Berlin"));
-		var result = restTemplate.postForObject("/api/people/createNewPerson", new NewPersonCmd("Liv Lisa Fries", dob),
-				Person.class);
+		var result = client.post()
+			.uri("/api/people/createNewPerson")
+			.contentType(MediaType.APPLICATION_JSON)
+			.body(new NewPersonCmd("Liv Lisa Fries", dob))
+			.exchange()
+			.expectStatus()
+			.isOk()
+			.expectBody(Person.class)
+			.returnResult()
+			.getResponseBody();
 
 		assertThat(result.getBorn()).isEqualTo(1990);
 		assertThat(result.getDob()).isEqualTo(dob);
