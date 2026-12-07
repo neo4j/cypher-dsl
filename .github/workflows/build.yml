@@ -105,10 +105,20 @@ jobs:
           java-version: ${{ matrix.java }}
 
       - name: 'Run Maven build'
+        if: ${{ matrix.java != '17' }}
         run: >
           ./mvnw --no-transfer-progress clean verify -Djqassistant.skip=true
           -pl org.neo4j:neo4j-cypher-dsl-examples
           -pl org.neo4j:neo4j-cypher-dsl-examples-core
           -pl org.neo4j:neo4j-cypher-dsl-examples-parser
           -pl org.neo4j:neo4j-cypher-dsl-examples-ogm-quarkus
+          -pl org.neo4j:neo4j-cypher-dsl-examples-sdn6
+
+      - name: 'Run Maven build (without Quarkus)'
+        if: ${{ matrix.java == '17' }}
+        run: >
+          ./mvnw --no-transfer-progress clean verify -Djqassistant.skip=true
+          -pl org.neo4j:neo4j-cypher-dsl-examples
+          -pl org.neo4j:neo4j-cypher-dsl-examples-core
+          -pl org.neo4j:neo4j-cypher-dsl-examples-parser
           -pl org.neo4j:neo4j-cypher-dsl-examples-sdn6
