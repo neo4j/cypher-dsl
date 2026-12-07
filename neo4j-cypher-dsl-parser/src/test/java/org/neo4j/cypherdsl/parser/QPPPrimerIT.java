@@ -28,6 +28,7 @@ import java.util.stream.Stream;
 import com.opencsv.CSVReaderBuilder;
 import com.opencsv.exceptions.CsvValidationException;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,8 +36,11 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.cypherdsl.core.renderer.Configuration;
 import org.neo4j.cypherdsl.core.renderer.Renderer;
-import org.neo4j.harness.Neo4j;
-import org.neo4j.harness.Neo4jBuilders;
+import org.neo4j.driver.AuthTokens;
+import org.neo4j.driver.Driver;
+import org.neo4j.driver.GraphDatabase;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.neo4j.Neo4jContainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -44,15 +48,27 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Michael J. Simons
  */
 @TestInstance(Lifecycle.PER_CLASS)
+@Testcontainers(disabledWithoutDocker = true)
 class QPPPrimerIT {
 
 	private static final Renderer RENDERER = Renderer
 		.getRenderer(Configuration.newConfig().alwaysEscapeNames(false).build());
 
-	private final Neo4j neo4j = Neo4jBuilders.newInProcessBuilder()
-		.withDisabledServer()
-		.withFixture(
-				"""
+	@SuppressWarnings("resource") // On purpose to reuse this
+	protected final Neo4jContainer neo4j = new Neo4jContainer("neo4j:%s".formatted(System.getProperty("neo4j.version")))
+		.withReuse(true);
+
+	protected Driver driver;
+
+	@BeforeAll
+	void startNeo4j() {
+		this.neo4j.start();
+		this.driver = GraphDatabase.driver(this.neo4j.getBoltUrl(),
+				AuthTokens.basic("neo4j", this.neo4j.getAdminPassword()));
+		try (var session = this.driver.session()) {
+			session.run("MATCH (n) DETACH DELETE n");
+			session
+				.run("""
 						CREATE (n1:Station {name: 'Denmark Hill'}),
 						(n5:Station {name: 'Battersea Park'}),
 						(n6:Station {name: 'Wandsworth Road'}),
@@ -78,8 +94,14 @@ class QPPPrimerIT {
 						(p22)-[:CALLS_AT]->(n14), (p18)-[:CALLS_AT]->(n18), (p0)-[:CALLS_AT]->(n15), (p23)-[:CALLS_AT]->(n5), (p20)-[:CALLS_AT]->(n1),
 						(p21)-[:CALLS_AT]->(n14), (p10)-[:CALLS_AT]->(n1), (p19)-[:NEXT]->(p10)-[:NEXT]->(p0)-[:NEXT]->(p2)-[:NEXT]->(p23),
 						(p22)<-[:NEXT]-(p17)<-[:NEXT]-(p18), (p21)<-[:NEXT]-(p20)
-						""")
-		.build();
+						""");
+		}
+	}
+
+	@AfterAll
+	void shutdownDriver() {
+		this.driver.close();
+	}
 
 	static Stream<Arguments> primerStatementsShouldBeParsedAndProduceCorrectResults()
 			throws CsvValidationException, IOException {
@@ -99,11 +121,6 @@ class QPPPrimerIT {
 		return result.stream();
 	}
 
-	@AfterAll
-	void shutdownNeo4j() {
-		this.neo4j.close();
-	}
-
 	@ParameterizedTest
 	@MethodSource
 	void primerStatementsShouldBeParsedAndProduceCorrectResults(String in, String expected, int expectedNumResults,
@@ -112,9 +129,10 @@ class QPPPrimerIT {
 
 		assertThat(cypher).isEqualTo(expected);
 		assertThat(RENDERER.render(CypherParser.parse(cypher))).isEqualTo(cypher);
-		try (var tx = this.neo4j.defaultDatabaseService().beginTx(); var result = tx.execute(cypher)) {
+		try (var tx = this.driver.session()) {
+			var result = tx.run(cypher);
 			if (isCountQuery) {
-				var cnt = (long) result.next().get(result.columns().get(0));
+				var cnt = result.single().get(0).asLong();
 				assertThat(cnt).isEqualTo(expectedNumResults);
 			}
 			else {

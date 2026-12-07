@@ -18,18 +18,9 @@
  */
 package org.neo4j.cypherdsl.parser;
 
-import java.lang.reflect.InvocationTargetException;
-import java.util.List;
-
-import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.neo4j.cypherdsl.core.Cypher;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 /**
@@ -78,68 +69,6 @@ class CypherDslASTFactoryTests {
 		var parameter = factory.parameterFromSymbolicName(CypherParser.parseExpression("a"));
 		assertThat(parameter).isNotNull();
 		assertThat(parameter.isAnon()).isFalse();
-	}
-
-	@Test
-	void databaseName() {
-		var factory = CypherDslASTFactory.getInstance(null);
-		var databaseName = factory.databaseName(null, List.of("x"));
-		assertThat(databaseName).isNotNull();
-
-		databaseName = factory.databaseName(null, List.of("x", "y"));
-		assertThat(databaseName).isNotNull();
-
-		var parameter = Cypher.parameter("foo");
-		databaseName = factory.databaseName(parameter);
-		assertThat(databaseName).isNotNull();
-		assertThat(databaseName.value()).isEqualTo(parameter);
-
-		var empty = List.<String>of();
-		assertThatIllegalArgumentException().isThrownBy(() -> factory.databaseName(null, empty))
-			.withMessage("No database name");
-	}
-
-	@Nested
-	class HandleNewMethods {
-
-		@ParameterizedTest
-		@ValueSource(strings = { "showAliases", "createLocalDatabaseAlias", "createRemoteDatabaseAlias",
-				"alterLocalDatabaseAlias", "alterRemoteDatabaseAlias", "fixedPathQuantifier", "useGraph",
-				"setOwnPassword", "showAllPrivileges", "showRolePrivileges", "showUserPrivileges", "createDatabase",
-				"createCompositeDatabase", "dropDatabase", "showDatabase", "startDatabase", "stopDatabase",
-				"createUser", "dropUser", "alterUser", "renameUser", "newSensitiveStringParameter",
-				"passwordExpression", "showUsers", "showRolePrivileges", "labelWildcard",
-				"subqueryInTransactionsBatchParameters", "subqueryInTransactionsErrorParameters",
-				"subqueryInTransactionsReportParameters", "showTransactionsClause", "terminateTransactionsClause",
-				"turnYieldToWith", "alterDatabase", "settingQualifier", "showSettingsClause", "repeatableElements",
-				"differentRelationships", "createConstraint", "dropConstraint", "showSupportedPrivileges", "isTyped",
-				"isNotTyped", "functionUseClause", "isNormalized", "isNotNormalized", "normalizeExpression",
-				"insertClause", "insertPathPattern", "subqueryInTransactionsBatchParameters",
-				"subqueryInTransactionsConcurrencyParameters", "subqueryInTransactionsErrorParameters", "grantRoles",
-				"showRoles", "renameRole", "revokeRoles", "auth", "authId", "password", "passwordChangeRequired",
-				"databasePrivilegeScope" })
-		void newMethodsShouldNotBeSupportedOOTB(String methodName) {
-			var factory = CypherDslASTFactory.getInstance(null);
-			var methods = factory.getClass().getMethods();
-			for (var method : methods) {
-				if (method.getName().equals(methodName)) {
-					Object[] args = new Object[method.getParameterCount()];
-					int i = 0;
-					for (Class<?> type : method.getParameterTypes()) {
-						// Other primitives needs to be dealt with, but right now, not in
-						// the mood todo t his.
-						args[i++] = (type == boolean.class) ? false : null;
-					}
-					assertThatExceptionOfType(InvocationTargetException.class)
-						.isThrownBy(() -> method.invoke(factory, args))
-						.withRootCauseInstanceOf(UnsupportedOperationException.class);
-					return;
-				}
-			}
-
-			Assertions.fail("Didn't find method " + methodName + " any more");
-		}
-
 	}
 
 }

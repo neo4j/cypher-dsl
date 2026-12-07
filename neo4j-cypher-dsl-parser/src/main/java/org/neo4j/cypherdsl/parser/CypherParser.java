@@ -19,15 +19,21 @@
 package org.neo4j.cypherdsl.parser;
 
 import java.util.List;
-import java.util.function.IntFunction;
+import java.util.function.Function;
 
+import org.antlr.v4.runtime.BaseErrorListener;
+import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.ParserRuleContext;
+import org.antlr.v4.runtime.RecognitionException;
+import org.antlr.v4.runtime.Recognizer;
+import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.tree.ErrorNode;
+import org.antlr.v4.runtime.tree.ParseTreeListener;
+import org.antlr.v4.runtime.tree.TerminalNode;
 import org.apiguardian.api.API;
-import org.neo4j.cypher.internal.parser.javacc.CharStream;
-import org.neo4j.cypher.internal.parser.javacc.Cypher;
-import org.neo4j.cypher.internal.parser.javacc.CypherCharStream;
-import org.neo4j.cypher.internal.parser.javacc.CypherConstants;
-import org.neo4j.cypher.internal.parser.javacc.ParseException;
-import org.neo4j.cypher.internal.parser.javacc.Token;
+import org.neo4j.cypher.internal.parser.v25.Cypher25Lexer;
+import org.neo4j.cypher.internal.parser.v25.Cypher25Parser;
 import org.neo4j.cypherdsl.core.Clause;
 import org.neo4j.cypherdsl.core.Expression;
 import org.neo4j.cypherdsl.core.Node;
@@ -44,6 +50,11 @@ import static org.apiguardian.api.API.Status.STABLE;
  */
 @API(status = STABLE, since = "2021.3.0")
 public final class CypherParser {
+
+	/**
+	 * Message used for all administration, schema and show commands.
+	 */
+	static final String UNSUPPORTED_COMMAND = "Administration, schema and show commands are not supported by the Cypher-DSL";
 
 	/**
 	 * Not to be instantiated.
@@ -69,9 +80,7 @@ public final class CypherParser {
 	 */
 	public static Node parseNode(String input, Options options) {
 
-		return handle(input, () -> new Cypher<>(CypherDslASTFactory.getInstance(options),
-				CypherDslASTExceptionFactory.INSTANCE, getCharStream(input))
-			.NodePattern()).value();
+		return handle(input, options, Cypher25Parser::nodePattern, CypherDslParseTreeWalker::visitNodePattern).value();
 	}
 
 	/**
@@ -93,9 +102,8 @@ public final class CypherParser {
 	 */
 	public static RelationshipPattern parseRelationship(String input, Options options) {
 
-		return handle(input, () -> (RelationshipPattern) new Cypher<>(CypherDslASTFactory.getInstance(options),
-				CypherDslASTExceptionFactory.INSTANCE, getCharStream(input))
-			.Pattern());
+		return handle(input, options, Cypher25Parser::pattern,
+				(walker, parseTree) -> (RelationshipPattern) walker.visitPattern(parseTree));
 	}
 
 	/**
@@ -116,9 +124,7 @@ public final class CypherParser {
 	 */
 	public static Expression parseExpression(String input, Options options) {
 
-		return handle(input, () -> new Cypher<>(CypherDslASTFactory.getInstance(options),
-				CypherDslASTExceptionFactory.INSTANCE, getCharStream(input))
-			.Expression());
+		return handle(input, options, Cypher25Parser::expression, CypherDslParseTreeWalker::visitExpression);
 	}
 
 	/**
@@ -140,10 +146,8 @@ public final class CypherParser {
 	 */
 	public static Clause parseClause(String input, Options options) {
 
-		return handle(input, () -> new Cypher<>(CypherDslASTFactory.getInstance(options),
-				CypherDslASTExceptionFactory.INSTANCE, getCharStream(input))
-			.Clause()
-			.toClause());
+		return handle(input, options, Cypher25Parser::clause,
+				(walker, parseTree) -> walker.visitClause(parseTree).toClause());
 	}
 
 	/**
@@ -165,21 +169,20 @@ public final class CypherParser {
 	 */
 	public static Statement parseStatement(String input, Options options) {
 
-		return handle(input, () -> {
-			var parser = new Cypher<>(CypherDslASTFactory.getInstance(options), CypherDslASTExceptionFactory.INSTANCE,
-					getCharStream(input));
-			var statement = parser.Statement();
-			IntFunction<Token> tokens = parser::getToken;
-			var next = tokens.apply(1);
-			if (next.kind == CypherConstants.SEMICOLON) {
-				next = tokens.apply(2);
+		return handle(input, options, parser -> {
+			var statement = parser.statement();
+			var tokens = parser.getTokenStream();
+			var next = tokens.LT(1);
+			if (next.getType() == Cypher25Lexer.SEMICOLON) {
+				next = tokens.LT(2);
 			}
-			if (next.kind != CypherConstants.EOF) {
-				throw new ParseException("Invalid input '%s' (line %d, column %d): expected end of input"
-					.formatted(next.image, next.beginLine, next.beginColumn));
+			if (next.getType() != Token.EOF) {
+				throw new CyperDslParseException(
+						new SyntaxException("Invalid input '%s' (line %d, column %d): expected end of input"
+							.formatted(next.getText(), next.getLine(), next.getCharPositionInLine() + 1), null));
 			}
 			return statement;
-		});
+		}, CypherDslParseTreeWalker::visitStatement);
 	}
 
 	/**
@@ -203,14 +206,36 @@ public final class CypherParser {
 		return parseStatement(input, options);
 	}
 
-	private static <T> T handle(String input, ThrowingParser<T> parser) {
+	/**
+	 * Parses the input with the given entry rule of Neo4j's Cypher 25 parser and then
+	 * transforms the resulting parse tree into Cypher-DSL elements. Like Neo4j's JavaCC
+	 * based parser that was used before, the entry rules are not required to consume the
+	 * whole input.
+	 * @param input the Cypher fragment to parse
+	 * @param options the options for the parser
+	 * @param entryRule the rule to start parsing
+	 * @param transformation the transformation of the parse tree
+	 * @param <C> the type of the parse tree for the entry rule
+	 * @param <T> the type of the result
+	 * @return the transformed parse tree
+	 */
+	private static <C extends ParserRuleContext, T> T handle(String input, Options options,
+			Function<Cypher25Parser, C> entryRule, ParseTreeTransformation<C, T> transformation) {
 		try {
-			return parser.parse();
+			var lexer = new Cypher25Lexer(CharStreams.fromString(input));
+			lexer.removeErrorListeners();
+			lexer.addErrorListener(ThrowingErrorListener.INSTANCE);
+
+			var parser = new Cypher25Parser(new CommonTokenStream(lexer));
+			parser.removeErrorListeners();
+			parser.addErrorListener(ThrowingErrorListener.INSTANCE);
+			parser.addParseListener(UnsupportedConstructsListener.INSTANCE);
+
+			var parseTree = entryRule.apply(parser);
+			var walker = new CypherDslParseTreeWalker(CypherDslASTFactory.getInstance(options));
+			return transformation.apply(walker, parseTree);
 		}
-		catch (ParseException ex) {
-			throw new CyperDslParseException(ex);
-		}
-		catch (IllegalArgumentException ex) {
+		catch (CyperDslParseException | IllegalArgumentException ex) {
 			throw ex;
 		}
 		catch (UnsupportedOperationException ex) {
@@ -221,14 +246,74 @@ public final class CypherParser {
 		}
 	}
 
-	private static CharStream getCharStream(String input) {
-		return new CypherCharStream(input);
+	@FunctionalInterface
+	private interface ParseTreeTransformation<C extends ParserRuleContext, T> {
+
+		T apply(CypherDslParseTreeWalker walker, C parseTree);
+
 	}
 
-	@FunctionalInterface
-	private interface ThrowingParser<T> {
+	/**
+	 * Turns all syntax errors reported by the lexer or parser into an immediate
+	 * {@link CyperDslParseException}, which stops the parsing process.
+	 */
+	private static final class ThrowingErrorListener extends BaseErrorListener {
 
-		T parse() throws Exception;
+		static final ThrowingErrorListener INSTANCE = new ThrowingErrorListener();
+
+		@Override
+		public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol, int line, int charPositionInLine,
+				String msg, RecognitionException e) {
+			throw new CyperDslParseException(new SyntaxException(
+					"Invalid input (line %d, column %d): %s".formatted(line, charPositionInLine + 1, msg), e));
+		}
+
+	}
+
+	/**
+	 * The cause of a {@link CyperDslParseException}, describing the syntax error.
+	 */
+	private static final class SyntaxException extends RuntimeException {
+
+		@java.io.Serial
+		private static final long serialVersionUID = 1L;
+
+		SyntaxException(String message, Throwable cause) {
+			super(message, cause);
+		}
+
+	}
+
+	/**
+	 * Rejects constructs that the Cypher-DSL does not support as soon as the parser
+	 * enters them, before any syntax error in the rest of the construct can be reported.
+	 */
+	private static final class UnsupportedConstructsListener implements ParseTreeListener {
+
+		static final UnsupportedConstructsListener INSTANCE = new UnsupportedConstructsListener();
+
+		@Override
+		public void enterEveryRule(ParserRuleContext ctx) {
+			var ruleIndex = ctx.getRuleIndex();
+			if (ruleIndex == Cypher25Parser.RULE_command || ruleIndex == Cypher25Parser.RULE_composableCommandClauses) {
+				throw new UnsupportedOperationException(UNSUPPORTED_COMMAND);
+			}
+		}
+
+		@Override
+		public void visitTerminal(TerminalNode node) {
+			// Nothing to do here
+		}
+
+		@Override
+		public void visitErrorNode(ErrorNode node) {
+			// Nothing to do here
+		}
+
+		@Override
+		public void exitEveryRule(ParserRuleContext ctx) {
+			// Nothing to do here
+		}
 
 	}
 

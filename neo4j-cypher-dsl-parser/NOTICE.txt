@@ -18,4 +18,7 @@ Third-party licenses
 --------------------
 
 Apache Software License, Version 2.0
-  Scala Library
+  Neo4j Cypher 25 ANTLR grammar (org.neo4j:cypher-v25-antlr-parser:grammar), used to generate the shaded lexer and parser
+
+BSD 3-Clause License
+  ANTLR 4 Runtime (org.antlr:antlr4-runtime)
