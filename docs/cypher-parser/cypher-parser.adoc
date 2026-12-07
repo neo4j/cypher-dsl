@@ -5,9 +5,13 @@ or fragments like clauses or expressions - and turn them into Cypher-DSL stateme
 Those fragments can be used to add custom Cypher to your generated statements without resorting to raw String literals.
 It allows sanitizing user input, add additional filters for labels and types to rewrite queries and more.
 
-The parser itself is based on Neo4j's official Cypher-Parser, thus supporting the same constructs as Neo4j itself.
-However, while we could theoretically parse all expressions that Neo4j {neo4j-version} supports, we might cannot translate all of them
+The parser itself is based on Neo4j's official ANTLR based Cypher 25 parser, thus supporting the same constructs as Neo4j itself.
+However, while we could theoretically parse all expressions that Neo4j {neo4j-version} supports with Cypher 25, we might cannot translate all of them
 into elements of the Cypher-DSL. In such cases an `UnsupportedOperationException` will be thrown.
+This applies for example to sequential queries using `NEXT`, conditional queries, the `FILTER`, `LET` and `FOR` clauses and path modes such as `TRAIL`.
+
+NOTE: Since the parser follows Cypher 25, input that is only valid in Cypher 5 is rejected. For example, `$` is not allowed in unescaped identifiers,
+hexadecimal literals must use a lowercase `0x` prefix, and octal literals must use the `0o` prefix.
 
 == Getting started
 
@@ -37,7 +41,7 @@ dependencies {
 
 === Minimum JDK version
 
-The Cypher-Parser requires JDK 11 to run which is the same version that Neo4j {neo4j-version} requires.
+The Cypher-Parser requires JDK 21 to run which is the same version that Neo4j {neo4j-version} requires.
 
 === Main entry point
 

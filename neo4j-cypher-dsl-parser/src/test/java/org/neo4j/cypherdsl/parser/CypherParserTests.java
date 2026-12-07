@@ -652,8 +652,7 @@ class CypherParserTests {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = { "MATCH (n) RETURN n.a AS a NEXT FILTER a > 1 RETURN", "MATCH (n) RETURN n)",
-			"MATCH (n) RETURN n; MATCH (m) RETURN m" })
+	@ValueSource(strings = { "MATCH (n) RETURN n)", "MATCH (n) RETURN n}", "MATCH (n) RETURN n; MATCH (m) RETURN m" })
 	void trailingInputMustNotBeIgnored(String input) {
 		assertThatExceptionOfType(CyperDslParseException.class).isThrownBy(() -> CypherParser.parse(input))
 			.withStackTraceContaining("expected end of input");
@@ -667,7 +666,61 @@ class CypherParserTests {
 
 	@Test
 	void unescapedThings() {
-		assertThat(CypherParser.parse("RETURN 1 AS v$_id").getCypher()).isEqualTo("RETURN 1 AS `v$_id`");
+		assertThat(CypherParser.parse("RETURN 1 AS `v$_id`").getCypher()).isEqualTo("RETURN 1 AS `v$_id`");
+	}
+
+	@Test
+	void dollarSignsAreNotAllowedInUnescapedIdentifiers() {
+		assertThatExceptionOfType(CyperDslParseException.class)
+			.isThrownBy(() -> CypherParser.parse("RETURN 1 AS v$_id"));
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiterString = "|",
+			textBlock = """
+					MATCH (n) RETURN n.a AS a NEXT RETURN a                                 | Sequential queries combined with NEXT are not supported.
+					WHEN true THEN RETURN 1 AS x ELSE RETURN 2 AS x                         | Conditional queries (WHEN ... THEN ... ELSE) are not supported.
+					{ MATCH (n) RETURN n }                                                  | Nested query blocks ({ ... }) are not supported.
+					MATCH (n) FILTER n.a > 1 RETURN n                                       | The FILTER clause is not supported.
+					MATCH (n) LET a = n.a RETURN a                                          | The LET clause is not supported.
+					FOR x IN [1, 2, 3] RETURN x                                             | The FOR clause is not supported.
+					MATCH p = ANY SHORTEST TRAIL (a)-->+(b) RETURN p                        | Path modes (WALK, TRAIL, ACYCLIC) are not supported.
+					MATCH p = ANY $k (a)-->+(b) RETURN p                                    | Parameters are not supported as the number of paths in selectors.
+					""")
+	void unsupportedCypher25Constructs(String input, String reason) {
+		assertThatExceptionOfType(UnsupportedCypherException.class).isThrownBy(() -> CypherParser.parse(input))
+			.havingCause()
+			.withMessage(reason);
+	}
+
+	@Test
+	void composableCommandsAreNotSupported() {
+		assertThatExceptionOfType(UnsupportedCypherException.class)
+			.isThrownBy(() -> CypherParser.parse("SHOW TRANSACTIONS YIELD transactionId RETURN transactionId"))
+			.havingCause()
+			.withMessage(UnsupportedASTFactoryOperations.UNSUPPORTED_COMMAND);
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiterString = "->", textBlock = """
+			MATCH (n) WHERE n:A RETURN n            -> MATCH (n) WHERE n:`A` RETURN n
+			MATCH (n) WHERE n IS A RETURN n         -> MATCH (n) WHERE n:`A` RETURN n
+			MATCH (n) WHERE n IS NOT A RETURN n     -> MATCH (n) WHERE NOT (n:`A`) RETURN n
+			MATCH (n) WHERE n:A|B AND n.x RETURN n  -> MATCH (n) WHERE (n:`A`|`B` AND n.x) RETURN n
+			""")
+	void labelPredicates(String input, String expected) {
+		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiterString = "|", textBlock = """
+			MATCH (n) SET n.a.b = 1                 | MATCH (n) SET n.a.b = 1
+			MATCH (n) SET n[$k] = 1                 | MATCH (n) SET n[$k] = 1
+			MATCH (n) REMOVE n.a                    | MATCH (n) REMOVE n.a
+			MATCH (n) REMOVE n['a']                 | MATCH (n) REMOVE n['a']
+			""")
+	void propertyTargetsOfSetAndRemove(String input, String expected) {
+		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
 	}
 
 	@ParameterizedTest // GH-1341

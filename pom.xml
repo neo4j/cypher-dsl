@@ -24,7 +24,7 @@
 
 	<groupId>org.neo4j</groupId>
 	<artifactId>neo4j-cypher-dsl-parent</artifactId>
-	<version>2025.4.2-SNAPSHOT</version>
+	<version>2026.0.0-SNAPSHOT</version>
 	<packaging>pom</packaging>
 
 	<name>Neo4j Cypher DSL</name>
@@ -153,8 +153,9 @@
 		<jackson.version>2.23.0</jackson.version>
 		<jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
 		<japicmp-maven-plugin.version>0.28.0</japicmp-maven-plugin.version>
-		<java-module-name />
-		<java.version>26</java.version>
+		<java-module-name/>
+		<java.build.version>26</java.build.version>
+		<java.release.version>21</java.release.version>
 		<javapoet.version>1.13.0</javapoet.version>
 		<javax.annotation-api.version>1.3.2</javax.annotation-api.version>
 		<jaxb.version>2.3.1</jaxb.version>
@@ -180,14 +181,14 @@
 		<maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
 		<maven.compiler.debug>true</maven.compiler.debug>
 		<maven.compiler.parameters>true</maven.compiler.parameters>
-		<maven.compiler.release>17</maven.compiler.release>
+		<maven.compiler.release>${java.release.version}</maven.compiler.release>
 		<maven.version>3.10.0</maven.version>
 		<mockito.version>5.25.0</mockito.version>
 		<moditect-maven-plugin.version>1.3.0.Final</moditect-maven-plugin.version>
 		<neo4j-java-driver.version>6.4.0</neo4j-java-driver.version>
 		<neo4j-ogm-quarkus.version>4.4.0</neo4j-ogm-quarkus.version>
 		<neo4j-ogm.version>5.2.0</neo4j-ogm.version>
-		<neo4j.version>5.26.34</neo4j.version>
+		<neo4j.version>2026.10.2</neo4j.version>
 		<opencsv.version>5.12.0</opencsv.version>
 		<project.build.docs>${project.build.directory}/docs</project.build.docs>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -290,14 +291,8 @@
 			</dependency>
 			<dependency>
 				<groupId>org.neo4j</groupId>
-				<artifactId>neo4j-cypher-javacc-parser</artifactId>
+				<artifactId>cypher-v25-antlr-parser</artifactId>
 				<version>${neo4j.version}</version>
-				<exclusions>
-					<exclusion>
-						<groupId>org.scala-lang</groupId>
-						<artifactId>scala-reflect</artifactId>
-					</exclusion>
-				</exclusions>
 			</dependency>
 			<dependency>
 				<groupId>org.neo4j</groupId>
@@ -488,7 +483,7 @@
 					<version>${maven-compiler-plugin.version}</version>
 					<configuration>
 						<parameters>true</parameters>
-						<forceJavacCompilerUse>true</forceJavacCompilerUse>
+						<forceLegacyJavacApi>true</forceLegacyJavacApi>
 						<showWarnings>true</showWarnings>
 						<compilerArgs>
 							<arg>-Xlint:all,-options,-path,-processing,-exports</arg>
@@ -830,6 +825,32 @@
 				</executions>
 			</plugin>
 			<plugin>
+				<groupId>io.spring.javaformat</groupId>
+				<artifactId>spring-javaformat-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>validate</goal>
+						</goals>
+						<phase>validate</phase>
+						<inherited>true</inherited>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>validate</id>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<phase>validate</phase>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 			</plugin>
@@ -847,12 +868,12 @@
 						<configuration>
 							<rules>
 								<requireJavaVersion>
-									<version>${java.version}</version>
+									<version>${java.build.version}</version>
 								</requireJavaVersion>
 								<requireMavenVersion>
 									<version>${maven.version}</version>
 								</requireMavenVersion>
-								<DependencyConvergence />
+								<DependencyConvergence/>
 							</rules>
 						</configuration>
 					</execution>
@@ -925,9 +946,9 @@
 					<attributes>
 						<icons>font</icons>
 						<toc>left</toc>
-						<setanchors />
-						<idprefix />
-						<idseparator />
+						<setanchors/>
+						<idprefix/>
+						<idseparator/>
 						<imagesdir>img</imagesdir>
 						<neo4j-version>${neo4j.version}</neo4j-version>
 						<source-highlighter>coderay</source-highlighter>
@@ -1037,43 +1058,6 @@
 	</reporting>
 
 	<profiles>
-		<profile>
-			<id>with_checkstyle</id>
-			<activation>
-				<jdk>[21,)</jdk>
-			</activation>
-			<build>
-				<plugins>
-					<plugin>
-						<groupId>io.spring.javaformat</groupId>
-						<artifactId>spring-javaformat-maven-plugin</artifactId>
-						<executions>
-							<execution>
-								<goals>
-									<goal>validate</goal>
-								</goals>
-								<phase>validate</phase>
-								<inherited>true</inherited>
-							</execution>
-						</executions>
-					</plugin>
-					<plugin>
-						<groupId>org.apache.maven.plugins</groupId>
-						<artifactId>maven-checkstyle-plugin</artifactId>
-						<executions>
-							<execution>
-								<id>validate</id>
-								<goals>
-									<goal>check</goal>
-								</goals>
-								<phase>validate</phase>
-							</execution>
-						</executions>
-					</plugin>
-				</plugins>
-			</build>
-		</profile>
-
 		<profile>
 			<id>fast</id>
 			<activation>
