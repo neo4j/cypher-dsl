@@ -109,10 +109,15 @@ final class CypherDslParseTreeWalker extends Cypher25ParserBaseVisitor<Object> {
 
 	@Override
 	public Statement visitNextStatement(Cypher25Parser.NextStatementContext ctx) {
-		if (!ctx.NEXT().isEmpty()) {
-			throw new UnsupportedOperationException("Sequential queries combined with NEXT are not supported.");
+		var regularQueries = ctx.regularQuery();
+		if (regularQueries.size() == 1) {
+			return visitRegularQuery(regularQueries.get(0));
 		}
-		return visitRegularQuery(ctx.regularQuery(0));
+		var statements = new ArrayList<Statement>(regularQueries.size());
+		for (var regularQuery : regularQueries) {
+			statements.add(visitRegularQuery(regularQuery));
+		}
+		return this.factory.newSequentialQuery(statements);
 	}
 
 	@Override
@@ -281,9 +286,9 @@ final class CypherDslParseTreeWalker extends Cypher25ParserBaseVisitor<Object> {
 	@Override
 	public ClauseOrReturnFactory visitSubqueryClause(Cypher25Parser.SubqueryClauseContext ctx) {
 		var scope = ctx.subqueryScope();
-		var hasScope = scope != null;
-		var importingAll = hasScope && scope.TIMES() != null;
-		var variables = hasScope ? visitAll(scope.variable(), this::expression) : new ArrayList<Expression>();
+		var hasScope = scope != null || !startsWithWith(ctx.queryWithLocalDefinitions());
+		var importingAll = scope != null && scope.TIMES() != null;
+		var variables = (scope != null) ? visitAll(scope.variable(), this::expression) : new ArrayList<Expression>();
 		var subquery = visitQueryWithLocalDefinitions(ctx.queryWithLocalDefinitions());
 		if (ctx.subqueryInTransactionsParameters() != null) {
 			throw new UnsupportedOperationException(
@@ -291,6 +296,15 @@ final class CypherDslParseTreeWalker extends Cypher25ParserBaseVisitor<Object> {
 		}
 		return this.factory.subqueryClause(pos(ctx), subquery, importingAll, hasScope, variables,
 				ctx.OPTIONAL() != null);
+	}
+
+	private static boolean startsWithWith(Cypher25Parser.QueryWithLocalDefinitionsContext ctx) {
+		var union = ctx.nextStatement().regularQuery(0).union();
+		if (union == null) {
+			return false;
+		}
+		var clauses = union.singleQuery(0).clause();
+		return !clauses.isEmpty() && clauses.get(0).withClause() != null;
 	}
 
 	@Override

@@ -56,6 +56,7 @@ import org.neo4j.cypherdsl.core.Match;
 import org.neo4j.cypherdsl.core.Merge;
 import org.neo4j.cypherdsl.core.MergeAction;
 import org.neo4j.cypherdsl.core.NestedExpression;
+import org.neo4j.cypherdsl.core.NextClause;
 import org.neo4j.cypherdsl.core.Node;
 import org.neo4j.cypherdsl.core.NodeLabel;
 import org.neo4j.cypherdsl.core.Operation;
@@ -126,6 +127,8 @@ import org.neo4j.cypherdsl.core.internal.YieldItems;
 @SuppressWarnings({ "unused", "squid:S1172" })
 @RegisterForReflection
 class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
+
+	protected static final Map<Class<? extends Visitable>, String> CYPHER_25_ONLY = Map.of(NextClause.class, "NEXT");
 
 	private static final EnumSet<Operator> SKIP_SPACES = EnumSet.of(Operator.EXPONENTIATION, Operator.UNARY_MINUS,
 			Operator.UNARY_PLUS);
@@ -290,6 +293,7 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 
 	@Override
 	protected final PreEnterResult getPreEnterResult(Visitable visitable) {
+		assertDialectSupports(visitable);
 		boolean doEnter = preEnter(visitable);
 		if (!doEnter) {
 			return PreEnterResult.skip();
@@ -307,6 +311,26 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 			return PreEnterResult.delegateTo(handler);
 		}
 		return PreEnterResult.doEnter();
+	}
+
+	/**
+	 * Refuses to render elements the configured dialect is guaranteed to not support.
+	 * This happens before any handler is called, so that the exceptions are not wrapped.
+	 * @param visitable the element to check
+	 */
+	private void assertDialectSupports(Visitable visitable) {
+		if (CYPHER_25_ONLY.containsKey(visitable.getClass()) && !this.dialect.supportsCypher25()) {
+			throw new IllegalArgumentException(("%s is a Cypher 25 construct and cannot be rendered with dialect %s, "
+					+ "use NEO4J_2026, NEO4J_5_CYPHER_25 or NEO4J_5_DEFAULT_CYPHER instead.")
+				.formatted(CYPHER_25_ONLY.get(visitable.getClass()), this.dialect.name()));
+		}
+		if (visitable instanceof Subquery subquery && subquery.importsAll()
+				&& !this.dialect.supportsVariableScopeClauses()) {
+			throw new IllegalArgumentException(
+					"Importing all variables into a subquery with CALL (*) {} requires dialect "
+							+ "NEO4J_5_23 or later, dialect " + this.dialect.name()
+							+ " does not support variable scope clauses.");
+		}
 	}
 
 	private Visitor newHandler(Class<? extends Visitor> handlerType) {
@@ -891,6 +915,11 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 	void leave(Unwind unwind) {
 
 		this.builder.append(" ");
+	}
+
+	void enter(NextClause nextClause) {
+
+		this.builder.append(" NEXT ");
 	}
 
 	void enter(UnionPart unionPart) {

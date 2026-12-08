@@ -39,6 +39,7 @@ import org.apiguardian.api.API;
 import org.neo4j.cypherdsl.core.ListComprehension.OngoingDefinitionWithVariable;
 import org.neo4j.cypherdsl.core.Literal.UnsupportedLiteralException;
 import org.neo4j.cypherdsl.core.PatternComprehension.OngoingDefinitionWithPattern;
+import org.neo4j.cypherdsl.core.Statement.SequentialQuery;
 import org.neo4j.cypherdsl.core.Statement.SingleQuery;
 import org.neo4j.cypherdsl.core.Statement.UnionQuery;
 import org.neo4j.cypherdsl.core.Statement.UseStatement;
@@ -860,6 +861,37 @@ public final class Cypher {
 	 */
 	public static Statement unionAll(Collection<Statement> statements) {
 		return unionAll(statements.toArray(new Statement[] {}));
+	}
+
+	/**
+	 * Combines several statements with {@code NEXT} into a sequential query. The
+	 * variables returned by one statement are in scope of the following statement, so all
+	 * statements but the last one must return something. Statements decorated with
+	 * {@code EXPLAIN}, {@code PROFILE} or {@code USE} cannot be combined, decorate the
+	 * resulting statement instead. Sequential queries passed as arguments are flattened.
+	 * <p>
+	 * {@code NEXT} is a Cypher 25 construct and can only be rendered with dialects
+	 * supporting Cypher 25, such as
+	 * {@link org.neo4j.cypherdsl.core.renderer.Dialect#NEO4J_2026}.
+	 * @param statements the statements to combine
+	 * @return a sequential query
+	 * @since 2026.0.0
+	 */
+	public static SequentialQuery next(Statement... statements) {
+		Assertions.notNull(statements, "Statements to be combined with NEXT are required.");
+		return next(Arrays.asList(statements));
+	}
+
+	/**
+	 * Combines several statements with {@code NEXT} into a sequential query.
+	 * @param statements the statements to combine
+	 * @return a sequential query
+	 * @since 2026.0.0
+	 * @see #next(Statement...)
+	 */
+	public static SequentialQuery next(Collection<Statement> statements) {
+		Assertions.notNull(statements, "Statements to be combined with NEXT are required.");
+		return SequentialQueryImpl.create(new ArrayList<>(statements));
 	}
 
 	/**

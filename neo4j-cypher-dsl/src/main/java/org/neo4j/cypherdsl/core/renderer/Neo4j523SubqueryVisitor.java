@@ -68,7 +68,7 @@ final class Neo4j523SubqueryVisitor extends VisitorWithResult {
 					}
 				});
 			}
-			else if (this.delegate.hasIdentifiables()) {
+			else if (subquery.importsAll() || !subquery.hasExplicitImportScope() && this.delegate.hasIdentifiables()) {
 				this.delegate.builder.append("*");
 			}
 			this.delegate.builder.append(") {");

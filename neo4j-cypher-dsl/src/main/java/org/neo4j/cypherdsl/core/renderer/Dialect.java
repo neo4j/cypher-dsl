@@ -52,6 +52,11 @@ public enum Dialect {
 		Class<? extends Visitor> getHandler(Visitable visitable) {
 			return this.handlerSupplier.apply(visitable).orElseGet(() -> super.getHandler(visitable));
 		}
+
+		@Override
+		boolean supportsVariableScopeClauses() {
+			return false;
+		}
 	},
 
 	/**
@@ -64,6 +69,11 @@ public enum Dialect {
 		@Override
 		Class<? extends Visitor> getHandler(Visitable visitable) {
 			return this.handlerSupplier.apply(visitable).orElseGet(() -> super.getHandler(visitable));
+		}
+
+		@Override
+		boolean supportsVariableScopeClauses() {
+			return false;
 		}
 	},
 
@@ -111,9 +121,17 @@ public enum Dialect {
 	 * @since 2025.0.0
 	 */
 	NEO4J_5_DEFAULT_CYPHER {
+
+		private final DefaultNeo4j5HandlerSupplier handlerSupplier = new DefaultNeo4j5HandlerSupplierWithDynamicLabelsSupport();
+
 		@Override
 		Class<? extends Visitor> getHandler(Visitable visitable) {
-			return NEO4J_5_26.getHandler(visitable);
+			return this.handlerSupplier.apply(visitable).orElseGet(() -> super.getHandler(visitable));
+		}
+
+		@Override
+		boolean supportsCypher25() {
+			return true;
 		}
 	},
 
@@ -125,9 +143,12 @@ public enum Dialect {
 	 * @since 2025.0.0
 	 */
 	NEO4J_5_CYPHER_5 {
+
+		private final DefaultNeo4j5HandlerSupplier handlerSupplier = new DefaultNeo4j5HandlerSupplierWithDynamicLabelsSupport();
+
 		@Override
 		Class<? extends Visitor> getHandler(Visitable visitable) {
-			return NEO4J_5_26.getHandler(visitable);
+			return this.handlerSupplier.apply(visitable).orElse(null);
 		}
 
 		@Override
@@ -144,14 +165,22 @@ public enum Dialect {
 	 * @since 2025.0.0
 	 */
 	NEO4J_5_CYPHER_25 {
+
+		private final DefaultNeo4j5HandlerSupplier handlerSupplier = new DefaultNeo4j5HandlerSupplierWithDynamicLabelsSupport();
+
 		@Override
 		Class<? extends Visitor> getHandler(Visitable visitable) {
-			return NEO4J_5_26.getHandler(visitable);
+			return this.handlerSupplier.apply(visitable).orElse(null);
 		}
 
 		@Override
 		Optional<String> getPrefix() {
 			return Optional.of("CYPHER 25 ");
+		}
+
+		@Override
+		boolean supportsCypher25() {
+			return true;
 		}
 	},
 
@@ -160,16 +189,66 @@ public enum Dialect {
 	 * {@link #NEO4J_5_DEFAULT_CYPHER} in this version of Cypher-DSL.
 	 *
 	 * @since 2025.0.0
+	 * @deprecated Use {@link #NEO4J_2026} for Neo4j 2026 and later using Cypher 25 or
+	 * {@link #NEO4J_5_DEFAULT_CYPHER} when the default Cypher version of the database
+	 * shall be used.
 	 */
+	@Deprecated(since = "2026.0.0")
 	NEO4J_2025 {
+
+		private final DefaultNeo4j5HandlerSupplier handlerSupplier = new DefaultNeo4j5HandlerSupplierWithDynamicLabelsSupport();
+
 		@Override
 		Class<? extends Visitor> getHandler(Visitable visitable) {
-			return NEO4J_5_23.getHandler(visitable);
+			return this.handlerSupplier.apply(visitable).orElse(null);
+		}
+
+		@Override
+		boolean supportsCypher25() {
+			return true;
+		}
+	},
+
+	/**
+	 * A dialect for Neo4j 2026 calver. It does not render a {@code CYPHER} prefix, but
+	 * assumes Cypher 25 being the default Cypher version of the database. Hence, it
+	 * renders constructs that only exist in Cypher 25, such as {@code NEXT}.
+	 *
+	 * @since 2026.0.0
+	 */
+	NEO4J_2026 {
+
+		private final DefaultNeo4j5HandlerSupplier handlerSupplier = new DefaultNeo4j5HandlerSupplierWithDynamicLabelsSupport();
+
+		@Override
+		Class<? extends Visitor> getHandler(Visitable visitable) {
+			return this.handlerSupplier.apply(visitable).orElse(null);
+		}
+
+		@Override
+		boolean supportsCypher25() {
+			return true;
 		}
 	};
 
 	Class<? extends Visitor> getHandler(Visitable visitable) {
 		return null;
+	}
+
+	/**
+	 * {@return true if this dialect is able to render Cypher 25 constructs}
+	 */
+	boolean supportsCypher25() {
+		return false;
+	}
+
+	/**
+	 * Variable scope clauses for subqueries ({@code CALL (a, b) {}}) have been introduced
+	 * with Neo4j 5.23.
+	 * @return {@literal true} if this dialect is able to render variable scope clauses
+	 */
+	boolean supportsVariableScopeClauses() {
+		return true;
 	}
 
 	Optional<String> getPrefix() {

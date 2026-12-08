@@ -52,6 +52,7 @@ import org.neo4j.cypherdsl.core.RelationshipPattern;
 import org.neo4j.cypherdsl.core.Statement;
 import org.neo4j.cypherdsl.core.Where;
 import org.neo4j.cypherdsl.core.renderer.Configuration;
+import org.neo4j.cypherdsl.core.renderer.Dialect;
 import org.neo4j.cypherdsl.core.renderer.Renderer;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -404,7 +405,7 @@ class CypherParserTests {
 				return n.name
 				""";
 		assertParsedStatement(statement,
-				"MATCH (n:Person) CALL (*) {MATCH (n:Movie {title: 'The Matrix'}) WHERE n.released >= 1900 RETURN n AS m} RETURN n.name");
+				"MATCH (n:Person) CALL () {MATCH (n:Movie {title: 'The Matrix'}) WHERE n.released >= 1900 RETURN n AS m} RETURN n.name");
 	}
 
 	@Test
@@ -678,33 +679,86 @@ class CypherParserTests {
 	@ParameterizedTest
 	@CsvSource(delimiterString = "|",
 			textBlock = """
-					MATCH (n) RETURN n.a AS a NEXT RETURN a                                 | Sequential queries combined with NEXT are not supported.
-					WHEN true THEN RETURN 1 AS x ELSE RETURN 2 AS x                         | Conditional queries (WHEN ... THEN ... ELSE) are not supported.
-					{ MATCH (n) RETURN n }                                                  | Nested query blocks ({ ... }) are not supported.
-					MATCH (n) FILTER n.a > 1 RETURN n                                       | The FILTER clause is not supported.
-					MATCH (n) LET a = n.a RETURN a                                          | The LET clause is not supported.
-					FOR x IN [1, 2, 3] RETURN x                                             | The FOR clause is not supported.
-					MATCH p = ANY SHORTEST TRAIL (a)-->+(b) RETURN p                        | Path modes (WALK, TRAIL, ACYCLIC) are not supported.
-					MATCH p = ANY $k (a)-->+(b) RETURN p                                    | Parameters are not supported as the number of paths in selectors.
-					USE neo4j MATCH (n) RETURN n                                            | The USE clause is not supported.
-					INSERT (n:Person)                                                       | The INSERT clause is not supported.
-					MATCH REPEATABLE ELEMENTS (n) RETURN n                                  | Match modes (REPEATABLE ELEMENTS, DIFFERENT RELATIONSHIPS) are not supported.
-					RETURN EXISTS { MATCH DIFFERENT RELATIONSHIPS (n)-->(m) } AS x          | Match modes (REPEATABLE ELEMENTS, DIFFERENT RELATIONSHIPS) are not supported.
-					RETURN COUNT { MATCH REPEATABLE ELEMENTS (n)-->(m) } AS x               | Match modes (REPEATABLE ELEMENTS, DIFFERENT RELATIONSHIPS) are not supported.
-					MATCH (n) CALL (n) { SET n.x = 1 } IN TRANSACTIONS                      | Subqueries in transactions (CALL { ... } IN TRANSACTIONS) are not supported.
-					MATCH (n) CALL (n) { SET n.x = 1 } IN TRANSACTIONS OF 10 ROWS ON ERROR CONTINUE | Subqueries in transactions (CALL { ... } IN TRANSACTIONS) are not supported.
+					WHEN true THEN RETURN 1 AS x ELSE RETURN 2 AS x                                           |  Conditional queries (WHEN ... THEN ... ELSE) are not supported.
+					{ MATCH (n) RETURN n }                                                                    |  Nested query blocks ({ ... }) are not supported.
+					MATCH (n) FILTER n.a > 1 RETURN n                                                         |  The FILTER clause is not supported.
+					MATCH (n) LET a = n.a RETURN a                                                            |  The LET clause is not supported.
+					FOR x IN [1, 2, 3] RETURN x                                                               |  The FOR clause is not supported.
+					MATCH p = ANY SHORTEST TRAIL (a)-->+(b) RETURN p                                          |  Path modes (WALK, TRAIL, ACYCLIC) are not supported.
+					MATCH p = ANY $k (a)-->+(b) RETURN p                                                      |  Parameters are not supported as the number of paths in selectors.
+					USE neo4j MATCH (n) RETURN n                                                              |  The USE clause is not supported.
+					INSERT (n:Person)                                                                         |  The INSERT clause is not supported.
+					MATCH REPEATABLE ELEMENTS (n) RETURN n                                                    |  Match modes (REPEATABLE ELEMENTS, DIFFERENT RELATIONSHIPS) are not supported.
+					RETURN EXISTS { MATCH DIFFERENT RELATIONSHIPS (n)-->(m) } AS x                            |  Match modes (REPEATABLE ELEMENTS, DIFFERENT RELATIONSHIPS) are not supported.
+					RETURN COUNT { MATCH REPEATABLE ELEMENTS (n)-->(m) } AS x                                 |  Match modes (REPEATABLE ELEMENTS, DIFFERENT RELATIONSHIPS) are not supported.
+					MATCH (n) CALL (n) { SET n.x = 1 } IN TRANSACTIONS                                        |  Subqueries in transactions (CALL { ... } IN TRANSACTIONS) are not supported.
+					MATCH (n) CALL (n) { SET n.x = 1 } IN TRANSACTIONS OF 10 ROWS ON ERROR CONTINUE           | Subqueries in transactions (CALL { ... } IN TRANSACTIONS) are not supported.
 					UNWIND [1] AS x CALL (x) { CREATE (n {x: x}) } IN CONCURRENT TRANSACTIONS DISJOINT BY (x) | Subqueries in transactions (CALL { ... } IN TRANSACTIONS) are not supported.
-					MATCH (m:Movie) SEARCH m IN (VECTOR INDEX moviePlots FOR $e LIMIT 5) SCORE AS s RETURN m | The SEARCH subclause of MATCH is not supported.
-					MATCH (a) ((x)-->(y)){2} (b) RETURN a                                   | Fixed quantifiers ({n}) are not supported.
-					MATCH (n:%) RETURN n                                                    | The label wildcard (%) is not supported.
-					RETURN 1 IS :: INTEGER AS x                                             | Type predicates (IS :: TYPED) are not supported.
-					RETURN 'a' IS NORMALIZED AS x                                           | Normalization predicates (IS NORMALIZED) are not supported.
-					RETURN normalize('a') AS x                                              | The normalize() function is not supported.
+					MATCH (m:Movie) SEARCH m IN (VECTOR INDEX moviePlots FOR $e LIMIT 5) SCORE AS s RETURN m  | The SEARCH subclause of MATCH is not supported.
+					MATCH (a) ((x)-->(y)){2} (b) RETURN a                                                     | Fixed quantifiers ({n}) are not supported.
+					MATCH (n:%) RETURN n                                                                      | The label wildcard (%) is not supported.
+					RETURN 1 IS :: INTEGER AS x                                                               | Type predicates (IS :: TYPED) are not supported.
+					RETURN 'a' IS NORMALIZED AS x                                                             | Normalization predicates (IS NORMALIZED) are not supported.
+					RETURN normalize('a') AS x                                                                | The normalize() function is not supported.
 					""")
 	void unsupportedCypher25Constructs(String input, String reason) {
 		assertThatExceptionOfType(UnsupportedCypherException.class).isThrownBy(() -> CypherParser.parse(input))
 			.havingCause()
 			.withMessage(reason);
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiterString = "=>",
+			textBlock = """
+					MATCH (n) RETURN n.a AS a NEXT RETURN a                               => MATCH (n) RETURN n.a AS a NEXT RETURN a
+					MATCH (n:Person) RETURN n NEXT MATCH (n)-->(m:Movie) RETURN n, m      => MATCH (n:`Person`) RETURN n NEXT MATCH (n)-->(m:`Movie`) RETURN n, m
+					RETURN 1 AS a NEXT RETURN a + 1 AS b NEXT RETURN b * 2 AS c           => RETURN 1 AS a NEXT RETURN (a + 1) AS b NEXT RETURN (b * 2) AS c
+					RETURN 1 AS a UNION RETURN 2 AS a NEXT RETURN sum(a) AS s             => RETURN 1 AS a UNION RETURN 2 AS a NEXT RETURN sum(a) AS s
+					MATCH (n) RETURN n NEXT MATCH (n) SET n.seen = true                   => MATCH (n) RETURN n NEXT MATCH (n) SET n.seen = true
+					MATCH (n) CALL (n) { RETURN n AS x NEXT RETURN x } RETURN x           => MATCH (n) CALL (n) {RETURN n AS x NEXT RETURN x} RETURN x
+					""")
+	void sequentialQueries(String input, String expected) {
+		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiterString = "=>",
+			textBlock = """
+					MATCH (n) CALL (n) { RETURN n AS x } RETURN x                          => MATCH (n) CALL (n) {RETURN n AS x} RETURN x
+					MATCH (n), (m) CALL (n, m) { RETURN n AS x } RETURN x                  => MATCH (n), (m) CALL (n, m) {RETURN n AS x} RETURN x
+					MATCH (n) CALL () { MATCH (n) RETURN count(n) AS c } RETURN c          => MATCH (n) CALL () {MATCH (n) RETURN count(n) AS c} RETURN c
+					MATCH (n) CALL (*) { RETURN n AS x } RETURN x                          => MATCH (n) CALL (*) {RETURN n AS x} RETURN x
+					MATCH (n) CALL { WITH n RETURN n AS x } RETURN x                       => MATCH (n) CALL (n) {RETURN n AS x} RETURN x
+					MATCH (n) CALL { MATCH (n) RETURN count(n) AS c } RETURN c             => MATCH (n) CALL () {MATCH (n) RETURN count(n) AS c} RETURN c
+					""")
+	void subqueryScopesMustBeRetained(String input, String expected) {
+		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiterString = "=>",
+			textBlock = """
+					MATCH (n) CALL (n) { RETURN n AS x } RETURN x                          => MATCH (n) CALL {WITH n RETURN n AS x} RETURN x
+					MATCH (n) CALL () { MATCH (n) RETURN count(n) AS c } RETURN c          => MATCH (n) CALL {MATCH (n) RETURN count(n) AS c} RETURN c
+					""")
+	void subqueryScopesWithDialectsNotSupportingThem(String input, String expected) {
+		var renderer = Renderer.getRenderer(Configuration.newConfig().withDialect(Dialect.NEO4J_5).build());
+		assertThat(renderer.render(CypherParser.parse(input))).isEqualTo(expected);
+	}
+
+	@Test
+	void importingAllRequiresDialectSupportingVariableScopes() {
+		var renderer = Renderer.getRenderer(Configuration.newConfig().withDialect(Dialect.NEO4J_5).build());
+		var statement = CypherParser.parse("MATCH (n) CALL (*) { RETURN n AS x } RETURN x");
+		assertThatIllegalArgumentException().isThrownBy(() -> renderer.render(statement))
+			.withMessage(
+					"Importing all variables into a subquery with CALL (*) {} requires dialect NEO4J_5_23 or later, dialect NEO4J_5 does not support variable scope clauses.");
+	}
+
+	@Test
+	void sequentialQueriesRequireAllButTheLastPartToReturn() {
+		assertThatIllegalArgumentException().isThrownBy(() -> CypherParser.parse("CREATE (n) NEXT RETURN 1"))
+			.withMessage("All queries but the last one combined with NEXT must return something.");
 	}
 
 	@Test
@@ -722,35 +776,35 @@ class CypherParserTests {
 	}
 
 	@ParameterizedTest
-	@CsvSource(delimiterString = "->", textBlock = """
-			MATCH (n) WHERE n:A RETURN n            -> MATCH (n) WHERE n:`A` RETURN n
-			MATCH (n) WHERE n IS A RETURN n         -> MATCH (n) WHERE n:`A` RETURN n
-			MATCH (n) WHERE n IS NOT A RETURN n     -> MATCH (n) WHERE NOT (n:`A`) RETURN n
-			MATCH (n) WHERE n:A|B AND n.x RETURN n  -> MATCH (n) WHERE (n:`A`|`B` AND n.x) RETURN n
+	@CsvSource(delimiterString = "=>", textBlock = """
+			MATCH (n) WHERE n:A RETURN n            => MATCH (n) WHERE n:`A` RETURN n
+			MATCH (n) WHERE n IS A RETURN n         => MATCH (n) WHERE n:`A` RETURN n
+			MATCH (n) WHERE n IS NOT A RETURN n     => MATCH (n) WHERE NOT (n:`A`) RETURN n
+			MATCH (n) WHERE n:A|B AND n.x RETURN n  => MATCH (n) WHERE (n:`A`|`B` AND n.x) RETURN n
 			""")
 	void labelPredicates(String input, String expected) {
 		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
 	}
 
 	@ParameterizedTest
-	@CsvSource(delimiterString = "|", textBlock = """
-			MATCH (n) SET n.a.b = 1                 | MATCH (n) SET n.a.b = 1
-			MATCH (n) SET n[$k] = 1                 | MATCH (n) SET n[$k] = 1
-			MATCH (n) REMOVE n.a                    | MATCH (n) REMOVE n.a
-			MATCH (n) REMOVE n['a']                 | MATCH (n) REMOVE n['a']
+	@CsvSource(delimiterString = "=>", textBlock = """
+			MATCH (n) SET n.a.b = 1                 => MATCH (n) SET n.a.b = 1
+			MATCH (n) SET n[$k] = 1                 => MATCH (n) SET n[$k] = 1
+			MATCH (n) REMOVE n.a                    => MATCH (n) REMOVE n.a
+			MATCH (n) REMOVE n['a']                 => MATCH (n) REMOVE n['a']
 			""")
 	void propertyTargetsOfSetAndRemove(String input, String expected) {
 		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
 	}
 
 	@ParameterizedTest // GH-1341
-	@CsvSource(delimiterString = "|",
+	@CsvSource(delimiterString = "=>",
 			textBlock = """
-						MATCH (c:Content) ORDER BY c.publishedDate RETURN c | MATCH (c:`Content`) ORDER BY c.publishedDate ASC RETURN c
-						MATCH (c:Content) ORDER BY c.publishedDate SKIP 1 RETURN c | MATCH (c:`Content`) ORDER BY c.publishedDate ASC SKIP 1 RETURN c
-						MATCH (c:Content) ORDER BY c.publishedDate LIMIT 1 RETURN c | MATCH (c:`Content`) ORDER BY c.publishedDate ASC LIMIT 1 RETURN c
-						MATCH (c:Content) ORDER BY c.publishedDate SKIP 1 LIMIT 2 RETURN c | MATCH (c:`Content`) ORDER BY c.publishedDate ASC SKIP 1 LIMIT 2 RETURN c
-						MATCH (c:Content) WITH c WHERE c.prop = 3 ORDER BY c.publishedDate RETURN c | MATCH (c:`Content`) WITH c WHERE c.prop = 3 ORDER BY c.publishedDate ASC RETURN c
+					MATCH (c:Content) ORDER BY c.publishedDate RETURN c                         => MATCH (c:`Content`) ORDER BY c.publishedDate ASC RETURN c
+					MATCH (c:Content) ORDER BY c.publishedDate SKIP 1 RETURN c                  => MATCH (c:`Content`) ORDER BY c.publishedDate ASC SKIP 1 RETURN c
+					MATCH (c:Content) ORDER BY c.publishedDate LIMIT 1 RETURN c                 => MATCH (c:`Content`) ORDER BY c.publishedDate ASC LIMIT 1 RETURN c
+					MATCH (c:Content) ORDER BY c.publishedDate SKIP 1 LIMIT 2 RETURN c          => MATCH (c:`Content`) ORDER BY c.publishedDate ASC SKIP 1 LIMIT 2 RETURN c
+					MATCH (c:Content) WITH c WHERE c.prop = 3 ORDER BY c.publishedDate RETURN c => MATCH (c:`Content`) WITH c WHERE c.prop = 3 ORDER BY c.publishedDate ASC RETURN c
 					""")
 	void orderByMidwayShouldWork(String in, String expected) {
 		var statement = CypherParser.parse(in);
