@@ -405,6 +405,24 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		return closeCurrentOngoingMatch().new DefaultOngoingUnwind(expression);
 	}
 
+	@Override
+	public final OngoingReading filter(Condition condition) {
+
+		Assertions.notNull(condition, "The condition to filter on is required.");
+		return this.closeCurrentOngoingMatch()
+			.closeCurrentOngoingUpdate()
+			.addSinglePartElement(new FilterClause(condition));
+	}
+
+	@Override
+	public final OngoingReading let(AliasedExpression... items) {
+
+		Assertions.notNull(items, "At least one item to bind with LET is required.");
+		return this.closeCurrentOngoingMatch()
+			.closeCurrentOngoingUpdate()
+			.addSinglePartElement(new LetClause(Arrays.asList(items)));
+	}
+
 	private DefaultStatementBuilder update(UpdateType updateType, Visitable[] pattern) {
 
 		Assertions.notNull(pattern, "Patterns to create are required.");
@@ -1039,6 +1057,16 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		}
 
 		@Override
+		public OngoingReading filter(Condition condition) {
+			return new DefaultStatementBuilder(this.buildCall()).filter(condition);
+		}
+
+		@Override
+		public OngoingReading let(AliasedExpression... items) {
+			return new DefaultStatementBuilder(this.buildCall()).let(items);
+		}
+
+		@Override
 		public Statement build() {
 
 			return buildCall(ConditionBuilder.EMPTY);
@@ -1560,6 +1588,18 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		}
 
 		@Override
+		public OngoingReading filter(Condition condition) {
+
+			return next().filter(condition);
+		}
+
+		@Override
+		public OngoingReading let(AliasedExpression... items) {
+
+			return next().let(items);
+		}
+
+		@Override
 		public BuildableSubquery call(Statement statement, IdentifiableElement... imports) {
 
 			return next().call(statement, imports);
@@ -1777,6 +1817,16 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public ForeachSourceStep foreach(SymbolicName variable) {
 			return next().foreach(variable);
+		}
+
+		@Override
+		public OngoingReading filter(Condition condition) {
+			return next().filter(condition);
+		}
+
+		@Override
+		public OngoingReading let(AliasedExpression... items) {
+			return next().let(items);
 		}
 
 		@Override

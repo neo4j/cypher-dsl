@@ -32,6 +32,7 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
 import org.apiguardian.api.API;
+import org.neo4j.cypherdsl.core.AliasedExpression;
 import org.neo4j.cypherdsl.core.Case;
 import org.neo4j.cypherdsl.core.Clause;
 import org.neo4j.cypherdsl.core.Clauses;
@@ -224,6 +225,18 @@ final class CypherDslASTFactory {
 		else {
 			return Cypher.union(lhs, rhs);
 		}
+	}
+
+	ClauseOrReturnFactory filterClause(InputPosition p, Expression condition) {
+		return new ClauseOrReturnFactory(Clauses.filter(condition));
+	}
+
+	AliasedExpression letItem(InputPosition p, Expression variable, Expression expression) {
+		return expression.as(assertSymbolicName(variable));
+	}
+
+	ClauseOrReturnFactory letClause(InputPosition p, List<AliasedExpression> items) {
+		return new ClauseOrReturnFactory(Clauses.let(items));
 	}
 
 	Statement newSequentialQuery(List<Statement> statements) {

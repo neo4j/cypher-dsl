@@ -288,6 +288,11 @@ public sealed interface StatementCatalog permits StatementCatalogBuildingVisitor
 		 */
 		WITH,
 		/**
+		 * The comparison was used in a {@code FILTER} clause.
+		 * @since 2026.0.0
+		 */
+		FILTER,
+		/**
 		 * Used in case the analysis could not determine a clause.
 		 */
 		UNKNOWN

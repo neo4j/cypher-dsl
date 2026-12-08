@@ -171,6 +171,30 @@ public final class Clauses {
 	}
 
 	/**
+	 * Creates a {@link FilterClause FILTER clause}. {@code FILTER} is a Cypher 25
+	 * construct.
+	 * @param condition the condition to filter on
+	 * @return an immutable filter clause
+	 * @since 2026.0.0
+	 */
+	public static Clause filter(Expression condition) {
+
+		return new FilterClause(condition);
+	}
+
+	/**
+	 * Creates a {@link LetClause LET clause}, binding each of the aliased expressions to
+	 * its alias. {@code LET} is a Cypher 25 construct.
+	 * @param items the expressions to bind, must not be empty
+	 * @return an immutable let clause
+	 * @since 2026.0.0
+	 */
+	public static Clause let(List<AliasedExpression> items) {
+
+		return new LetClause(items);
+	}
+
+	/**
 	 * Creates an {@link Unwind unwind clause}.
 	 * @param expression the expression to unwind
 	 * @param name the name on which to unwind
