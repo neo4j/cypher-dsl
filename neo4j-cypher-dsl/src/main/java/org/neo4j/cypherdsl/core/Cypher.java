@@ -174,19 +174,6 @@ public final class Cypher {
 
 	/**
 	 * Creates a new {@literal Node} object.
-	 * @param labelExpression required expression
-	 * @return a node matching a label expression
-	 * @since 2023.0.2
-	 * @deprecated use {@link #node(Labels)}
-	 */
-	@SuppressWarnings("removal")
-	@Deprecated(forRemoval = true)
-	public static Node node(LabelExpression labelExpression) {
-		return node(Labels.of(labelExpression));
-	}
-
-	/**
-	 * Creates a new {@literal Node} object.
 	 * @param labels required expression
 	 * @return a node matching the given labels
 	 * @since 2025.1.0

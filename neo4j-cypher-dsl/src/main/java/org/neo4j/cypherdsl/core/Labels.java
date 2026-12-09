@@ -26,7 +26,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.StreamSupport;
 
-import org.neo4j.cypherdsl.core.ast.TypedSubtree;
 import org.neo4j.cypherdsl.core.ast.Visitable;
 import org.neo4j.cypherdsl.core.ast.Visitor;
 
@@ -42,25 +41,6 @@ import org.neo4j.cypherdsl.core.ast.Visitor;
  * @since 2025.1.0
  */
 public final class Labels implements Visitable {
-
-	@SuppressWarnings("removal")
-	@Deprecated(forRemoval = true)
-	static Labels of(LabelExpression labelExpression) {
-		if (labelExpression == null) {
-			return null;
-		}
-		var type = Type.valueOf(labelExpression.type().name());
-		var value = labelExpression.value();
-		List<Value> adaptedValue = (value != null)
-				? List.of(new Value(Modifier.STATIC, new TypedSubtree<>(value.stream().map(NodeLabel::new).toList()) {
-					@Override
-					public String separator() {
-						return "";
-					}
-				})) : List.of();
-		return new Labels(type, labelExpression.negated(), adaptedValue, Labels.of(labelExpression.lhs()),
-				Labels.of(labelExpression.rhs()));
-	}
 
 	static Labels exactly(String label) {
 		return new Labels(Modifier.STATIC, new NodeLabel(label));

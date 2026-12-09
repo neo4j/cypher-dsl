@@ -98,6 +98,7 @@ public enum Dialect {
 	 * @deprecated Use {@link #NEO4J_5_CYPHER_5} if necessary or
 	 * {@link #NEO4J_5_DEFAULT_CYPHER} in all other cases.
 	 */
+	@SuppressWarnings("DeprecatedIsStillUsed")
 	@Deprecated(forRemoval = true)
 	NEO4J_5_26 {
 
@@ -193,7 +194,8 @@ public enum Dialect {
 	 * {@link #NEO4J_5_DEFAULT_CYPHER} when the default Cypher version of the database
 	 * shall be used.
 	 */
-	@Deprecated(since = "2026.0.0")
+	@SuppressWarnings("DeprecatedIsStillUsed")
+	@Deprecated(since = "2026.0.0", forRemoval = true)
 	NEO4J_2025 {
 
 		private final DefaultNeo4j5HandlerSupplier handlerSupplier = new DefaultNeo4j5HandlerSupplierWithDynamicLabelsSupport();

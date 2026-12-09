@@ -33,13 +33,6 @@ import static org.apiguardian.api.API.Status.INTERNAL;
 abstract class AbstractNode extends AbstractPropertyContainer implements Node {
 
 	@Override
-	@Deprecated(forRemoval = true)
-	@SuppressWarnings("removal")
-	public final Condition hasLabels(LabelExpression labels) {
-		return hasLabels(Labels.of(labels));
-	}
-
-	@Override
 	public final Condition hasLabels(String... labelsToQuery) {
 		return HasLabelCondition.create(
 				this.getSymbolicName()

@@ -50,8 +50,7 @@ final class Functions {
 	 * remove support for {@code id(n)} at some point.
 	 */
 	@Deprecated(since = "2023.3.0")
-	@SuppressWarnings({ "squid:S1133" }) // Yes, I promise, this will be removed at some
-											// point, but not yet.
+	@SuppressWarnings({ "squid:S1133" })
 	static FunctionInvocation id(Node node) {
 
 		Assertions.notNull(node, Cypher.MESSAGES.getString(MessageKeys.ASSERTIONS_NODE_REQUIRED));
@@ -68,8 +67,7 @@ final class Functions {
 	 * database will remove support for {@code id(n)} at some point.
 	 */
 	@Deprecated(since = "2023.3.0")
-	@SuppressWarnings({ "squid:S1133" }) // Yes, I promise, this will be removed at some
-											// point, but not yet.
+	@SuppressWarnings({ "squid:S1133" })
 	static FunctionInvocation id(Relationship relationship) {
 
 		Assertions.notNull(relationship, Cypher.MESSAGES.getString(MessageKeys.ASSERTIONS_RELATIONSHIP_REQUIRED));
