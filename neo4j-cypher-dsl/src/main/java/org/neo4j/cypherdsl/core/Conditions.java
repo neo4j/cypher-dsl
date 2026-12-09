@@ -206,6 +206,51 @@ final class Conditions {
 	}
 
 	/**
+	 * Creates an {@code IS BEFORE} condition that checks whether the {@code lhs} is
+	 * chronologically before the {@code rhs}. This is a Cypher 25 operator.
+	 * @param lhs the left hand side of the comparison
+	 * @param rhs the right hand side of the comparison
+	 * @return a new condition.
+	 */
+	static Condition isBefore(Expression lhs, Expression rhs) {
+		return Comparison.create(lhs, Operator.IS_BEFORE, rhs);
+	}
+
+	/**
+	 * Creates an {@code IS AFTER} condition that checks whether the {@code lhs} is
+	 * chronologically after the {@code rhs}. This is a Cypher 25 operator.
+	 * @param lhs the left hand side of the comparison
+	 * @param rhs the right hand side of the comparison
+	 * @return a new condition.
+	 */
+	static Condition isAfter(Expression lhs, Expression rhs) {
+		return Comparison.create(lhs, Operator.IS_AFTER, rhs);
+	}
+
+	/**
+	 * Creates an {@code IS SAME INSTANT} condition that checks whether the {@code lhs} is
+	 * the same instant in time as the {@code rhs}. This is a Cypher 25 operator.
+	 * @param lhs the left hand side of the comparison
+	 * @param rhs the right hand side of the comparison
+	 * @return a new condition.
+	 */
+	static Condition isSameInstant(Expression lhs, Expression rhs) {
+		return Comparison.create(lhs, Operator.IS_SAME_INSTANT, rhs);
+	}
+
+	/**
+	 * Creates an {@code IS SAME REPRESENTATION} condition that checks whether the
+	 * {@code lhs} is the same instant in time with the same representation (for example,
+	 * the same time zone) as the {@code rhs}. This is a Cypher 25 operator.
+	 * @param lhs the left hand side of the comparison
+	 * @param rhs the right hand side of the comparison
+	 * @return a new condition.
+	 */
+	static Condition isSameRepresentation(Expression lhs, Expression rhs) {
+		return Comparison.create(lhs, Operator.IS_SAME_REPRESENTATION, rhs);
+	}
+
+	/**
 	 * Creates a placeholder condition which is not rendered in the final statement but is
 	 * useful while chaining conditions together.
 	 * @return a placeholder condition.

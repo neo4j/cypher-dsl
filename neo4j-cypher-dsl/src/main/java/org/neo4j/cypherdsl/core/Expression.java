@@ -270,6 +270,63 @@ public interface Expression extends Visitable, PropertyAccessor {
 	}
 
 	/**
+	 * Creates an {@code IS BEFORE} condition that checks whether this {@code expression}
+	 * is chronologically before that {@code expression}. This is a Cypher 25 operator,
+	 * available since Neo4j 2026.10, dialects not supporting Cypher 25 will refuse to
+	 * render it.
+	 * @param expression the expression to compare with. Must evaluate into a temporal
+	 * value during runtime.
+	 * @return a new condition.
+	 * @since 2026.0.0
+	 */
+	default Condition isBefore(Expression expression) {
+		return Conditions.isBefore(this, expression);
+	}
+
+	/**
+	 * Creates an {@code IS AFTER} condition that checks whether this {@code expression}
+	 * is chronologically after that {@code expression}. This is a Cypher 25 operator,
+	 * available since Neo4j 2026.10, dialects not supporting Cypher 25 will refuse to
+	 * render it.
+	 * @param expression the expression to compare with. Must evaluate into a temporal
+	 * value during runtime.
+	 * @return a new condition.
+	 * @since 2026.0.0
+	 */
+	default Condition isAfter(Expression expression) {
+		return Conditions.isAfter(this, expression);
+	}
+
+	/**
+	 * Creates an {@code IS SAME INSTANT} condition that checks whether this
+	 * {@code expression} is the same instant in time as that {@code expression}. This is
+	 * a Cypher 25 operator, available since Neo4j 2026.10, dialects not supporting Cypher
+	 * 25 will refuse to render it.
+	 * @param expression the expression to compare with. Must evaluate into a temporal
+	 * value during runtime.
+	 * @return a new condition.
+	 * @since 2026.0.0
+	 */
+	default Condition isSameInstant(Expression expression) {
+		return Conditions.isSameInstant(this, expression);
+	}
+
+	/**
+	 * Creates an {@code IS SAME REPRESENTATION} condition that checks whether this
+	 * {@code expression} is the same instant in time with the same representation (for
+	 * example, the same time zone) as that {@code expression}. This is a Cypher 25
+	 * operator, available since Neo4j 2026.10, dialects not supporting Cypher 25 will
+	 * refuse to render it.
+	 * @param expression the expression to compare with. Must evaluate into a temporal
+	 * value during runtime.
+	 * @return a new condition.
+	 * @since 2026.0.0
+	 */
+	default Condition isSameRepresentation(Expression expression) {
+		return Conditions.isSameRepresentation(this, expression);
+	}
+
+	/**
 	 * Creates an expression concatenating two string or list expressions.
 	 * @param expression the expression to concat to this expression.
 	 * @return a new expression.

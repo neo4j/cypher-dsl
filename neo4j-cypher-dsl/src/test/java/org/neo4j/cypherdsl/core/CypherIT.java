@@ -33,6 +33,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.cypherdsl.core.renderer.Configuration;
@@ -1250,6 +1251,101 @@ class CypherIT {
 				.build();
 
 			assertThat(cypherRenderer.render(statement)).isEqualTo("MATCH (u:`User`) WHERE u.age = 21 RETURN u");
+		}
+
+	}
+
+	@Nested
+	class TemporalComparisons {
+
+		private static final Renderer RENDERER = Renderer
+			.getRenderer(Configuration.newConfig().withDialect(Dialect.NEO4J_2026).build());
+
+		static Stream<Arguments> temporalComparisons() {
+			var rhs = Cypher.datetime(Cypher.literalOf("2026-10-01T00:00:00Z"));
+			var start = USER_NODE.property("start");
+			return Stream.of(Arguments.of(start.isBefore(rhs), "IS BEFORE"),
+					Arguments.of(start.isAfter(rhs), "IS AFTER"),
+					Arguments.of(start.isSameInstant(rhs), "IS SAME INSTANT"),
+					Arguments.of(start.isSameRepresentation(rhs), "IS SAME REPRESENTATION"),
+					Arguments.of(Cypher.isBefore(start, rhs), "IS BEFORE"),
+					Arguments.of(Cypher.isAfter(start, rhs), "IS AFTER"),
+					Arguments.of(Cypher.isSameInstant(start, rhs), "IS SAME INSTANT"),
+					Arguments.of(Cypher.isSameRepresentation(start, rhs), "IS SAME REPRESENTATION"));
+		}
+
+		@ParameterizedTest
+		@MethodSource("temporalComparisons")
+		void shouldRenderTemporalComparisons(Condition condition, String operator) {
+
+			var statement = Cypher.match(USER_NODE).where(condition).returning(USER_NODE).build();
+			assertThat(RENDERER.render(statement)).isEqualTo(
+					"MATCH (u:`User`) WHERE u.start %s datetime('2026-10-01T00:00:00Z') RETURN u".formatted(operator));
+		}
+
+		@Test
+		void shouldBeCombinable() {
+
+			var from = Cypher.parameter("from");
+			var to = Cypher.parameter("to");
+			var start = USER_NODE.property("start");
+			var statement = Cypher.match(USER_NODE)
+				.where(start.isAfter(from).and(start.isBefore(to)).or(start.isSameInstant(from)))
+				.returning(start.isSameRepresentation(to).as("sameRepresentation"))
+				.build();
+
+			assertThat(RENDERER.render(statement))
+				.isEqualTo("MATCH (u:`User`) WHERE ((u.start IS AFTER $from AND u.start IS BEFORE $to) "
+						+ "OR u.start IS SAME INSTANT $from) RETURN u.start IS SAME REPRESENTATION $to AS sameRepresentation");
+		}
+
+		@Test
+		void shouldBeNegatable() {
+
+			var start = USER_NODE.property("start");
+			var statement = Cypher.match(USER_NODE)
+				.where(start.isBefore(Cypher.parameter("to")).not())
+				.returning(USER_NODE)
+				.build();
+
+			assertThat(RENDERER.render(statement))
+				.isEqualTo("MATCH (u:`User`) WHERE NOT (u.start IS BEFORE $to) RETURN u");
+		}
+
+		@Test
+		void shouldNestConditions() {
+
+			var start = USER_NODE.property("start");
+			var statement = Cypher.match(USER_NODE)
+				.where(start.isBefore(Cypher.parameter("to")).isEqualTo(Cypher.literalTrue()))
+				.returning(USER_NODE)
+				.build();
+
+			assertThat(RENDERER.render(statement))
+				.isEqualTo("MATCH (u:`User`) WHERE (u.start IS BEFORE $to) = true RETURN u");
+		}
+
+		@ParameterizedTest
+		@EnumSource(Dialect.class)
+		@SuppressWarnings({ "removal", "deprecation" })
+		void dialectsMustSupportCypher25(Dialect dialect) {
+
+			var statement = Cypher.match(USER_NODE)
+				.where(USER_NODE.property("start").isSameInstant(Cypher.parameter("instant")))
+				.returning(USER_NODE)
+				.build();
+			var renderer = Renderer.getRenderer(Configuration.newConfig().withDialect(dialect).build());
+
+			if (dialect == Dialect.NEO4J_5_DEFAULT_CYPHER || dialect == Dialect.NEO4J_5_CYPHER_25
+					|| dialect == Dialect.NEO4J_2025 || dialect == Dialect.NEO4J_2026) {
+				assertThat(renderer.render(statement)).endsWith("WHERE u.start IS SAME INSTANT $instant RETURN u");
+			}
+			else {
+				assertThatIllegalArgumentException().isThrownBy(() -> renderer.render(statement))
+					.withMessage("The operator IS SAME INSTANT is a Cypher 25 construct and cannot be rendered with "
+							+ "dialect %s, use NEO4J_2026, NEO4J_5_CYPHER_25 or NEO4J_5_DEFAULT_CYPHER instead.",
+							dialect.name());
+			}
 		}
 
 	}

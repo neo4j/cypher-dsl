@@ -1080,6 +1080,22 @@ final class CypherDslASTFactory {
 		return lhs.in(rhs);
 	}
 
+	Expression isBefore(InputPosition p, Expression lhs, Expression rhs) {
+		return lhs.isBefore(rhs);
+	}
+
+	Expression isAfter(InputPosition p, Expression lhs, Expression rhs) {
+		return lhs.isAfter(rhs);
+	}
+
+	Expression isSameInstant(InputPosition p, Expression lhs, Expression rhs) {
+		return lhs.isSameInstant(rhs);
+	}
+
+	Expression isSameRepresentation(InputPosition p, Expression lhs, Expression rhs) {
+		return lhs.isSameRepresentation(rhs);
+	}
+
 	Expression isNull(InputPosition p, Expression e) {
 		return e.isNull();
 	}
