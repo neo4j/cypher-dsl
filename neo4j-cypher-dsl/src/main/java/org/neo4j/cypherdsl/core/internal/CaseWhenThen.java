@@ -20,6 +20,7 @@ package org.neo4j.cypherdsl.core.internal;
 
 import org.apiguardian.api.API;
 import org.neo4j.cypherdsl.core.Expression;
+import org.neo4j.cypherdsl.core.Operator;
 import org.neo4j.cypherdsl.core.ast.Visitable;
 import org.neo4j.cypherdsl.core.ast.Visitor;
 
@@ -34,6 +35,8 @@ import static org.apiguardian.api.API.Status.INTERNAL;
 @API(status = INTERNAL, since = "1.0")
 public final class CaseWhenThen implements Visitable {
 
+	private final Operator operator;
+
 	private final Expression whenExpression;
 
 	private final Expression thenExpression;
@@ -45,14 +48,41 @@ public final class CaseWhenThen implements Visitable {
 	 */
 	public CaseWhenThen(Expression whenExpression, Expression thenExpression) {
 
+		this(null, whenExpression, thenExpression);
+	}
+
+	/**
+	 * Creates a new instance. If an operator is given, this represents an extended
+	 * {@code WHEN} of a simple {@code CASE} expression, such as {@code WHEN > 5} or
+	 * {@code WHEN IS NULL}, comparing the subject of the {@code CASE} expression with the
+	 * {@code whenExpression} using the given operator.
+	 * @param operator an optional operator for an extended {@code WHEN}
+	 * @param whenExpression intermediate when part, can only be {@literal null} when the
+	 * operator is a postfix operator
+	 * @param thenExpression the then part to happen after matching when above
+	 * @since 2026.0.0
+	 */
+	public CaseWhenThen(Operator operator, Expression whenExpression, Expression thenExpression) {
+
+		this.operator = operator;
 		this.whenExpression = whenExpression;
 		this.thenExpression = thenExpression;
+	}
+
+	/**
+	 * {@return the operator of an extended <code>WHEN</code>, can be {@literal null}}
+	 * @since 2026.0.0
+	 */
+	public Operator getOperator() {
+		return this.operator;
 	}
 
 	@Override
 	public void accept(Visitor visitor) {
 		visitor.enter(this);
-		this.whenExpression.accept(visitor);
+		if (this.whenExpression != null) {
+			this.whenExpression.accept(visitor);
+		}
 		visitor.leave(this);
 		this.thenExpression.accept(visitor);
 	}
