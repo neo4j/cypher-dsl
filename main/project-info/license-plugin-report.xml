@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<licensePluginReport goal="CHECK" timestamp="1797010306897">
-    <module artifactId="neo4j-cypher-dsl" groupId="org.neo4j" version="2026.0.0-SNAPSHOT"/>
+<licensePluginReport goal="CHECK" timestamp="1797011392191">
+    <module artifactId="neo4j-cypher-dsl" groupId="org.neo4j" version="2026.0.1-SNAPSHOT"/>
     <files>
         <file path="pom.xml" result="PRESENT"/>
         <file path="src/main/java/module-info.java" result="PRESENT"/>
