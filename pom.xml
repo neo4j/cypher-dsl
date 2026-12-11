@@ -24,7 +24,7 @@
 
 	<groupId>org.neo4j</groupId>
 	<artifactId>neo4j-cypher-dsl-parent</artifactId>
-	<version>2026.0.0-SNAPSHOT</version>
+	<version>2026.0.0</version>
 	<packaging>pom</packaging>
 
 	<name>Neo4j Cypher DSL</name>
@@ -125,7 +125,7 @@
 	<scm>
 		<connection>scm:git:git@github.com:neo4j/cypher-dsl.git</connection>
 		<developerConnection>scm:git:git@github.com:neo4j/cypher-dsl.git</developerConnection>
-		<tag>HEAD</tag>
+		<tag>2026.0.0</tag>
 		<url>https://github.com/neo4j/cypher-dsl</url>
 	</scm>
 
@@ -157,7 +157,7 @@
 		<jackson.version>2.23.0</jackson.version>
 		<jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
 		<japicmp-maven-plugin.version>0.28.0</japicmp-maven-plugin.version>
-		<java-module-name/>
+		<java-module-name />
 		<java.version>26</java.version>
 		<javapoet.version>1.13.0</javapoet.version>
 		<javax.annotation-api.version>1.3.2</javax.annotation-api.version>
@@ -887,7 +887,7 @@
 								<requireMavenVersion>
 									<version>${maven.version}</version>
 								</requireMavenVersion>
-								<DependencyConvergence/>
+								<DependencyConvergence />
 							</rules>
 						</configuration>
 					</execution>
@@ -960,9 +960,9 @@
 					<attributes>
 						<icons>font</icons>
 						<toc>left</toc>
-						<setanchors/>
-						<idprefix/>
-						<idseparator/>
+						<setanchors />
+						<idprefix />
+						<idseparator />
 						<imagesdir>img</imagesdir>
 						<neo4j-version>${neo4j.version}</neo4j-version>
 						<source-highlighter>coderay</source-highlighter>
