@@ -18,6 +18,8 @@
  */
 package org.neo4j.cypherdsl.core;
 
+import java.util.List;
+
 import org.apiguardian.api.API;
 import org.neo4j.cypherdsl.core.ast.Visitor;
 
@@ -38,12 +40,15 @@ public final class Subquery extends AbstractClause implements Clause {
 
 	private final ImportingWith importingWith;
 
+	private final ImportScope importScope;
+
 	private final Statement statement;
 
 	private final RawLiteral rawStatement;
 
-	private Subquery(ImportingWith importingWith, Statement statement) {
+	private Subquery(ImportingWith importingWith, ImportScope importScope, Statement statement) {
 		this.importingWith = importingWith;
+		this.importScope = importScope;
 		this.statement = statement;
 		this.rawStatement = null;
 	}
@@ -51,6 +56,7 @@ public final class Subquery extends AbstractClause implements Clause {
 	private Subquery(RawLiteral rawStatement) {
 		this.rawStatement = rawStatement;
 		this.importingWith = null;
+		this.importScope = ImportScope.INFERRED;
 		this.statement = null;
 	}
 
@@ -68,7 +74,30 @@ public final class Subquery extends AbstractClause implements Clause {
 	 * @return a sub-query.
 	 */
 	static Subquery call(Statement statement, IdentifiableElement... imports) {
-		return new Subquery(ImportingWith.of(imports), statement);
+		return new Subquery(ImportingWith.of(imports), ImportScope.INFERRED, statement);
+	}
+
+	/**
+	 * Creates a subquery with an explicit variable scope, importing exactly the given
+	 * variables. An empty list of imports creates a subquery importing nothing at all
+	 * ({@code CALL () {}}).
+	 * @param statement the statement to wrap into a sub-query
+	 * @param imports the variables imported into the subquery
+	 * @return a sub-query
+	 */
+	static Subquery callImporting(Statement statement, List<? extends IdentifiableElement> imports) {
+		return new Subquery(ImportingWith.of(imports.toArray(IdentifiableElement[]::new)), ImportScope.EXPLICIT,
+				statement);
+	}
+
+	/**
+	 * Creates a subquery importing all variables of the enclosing query ({@code CALL (*)
+	 * {}}).
+	 * @param statement the statement to wrap into a sub-query
+	 * @return a sub-query
+	 */
+	static Subquery callImportingAll(Statement statement) {
+		return new Subquery(new ImportingWith(), ImportScope.ALL, statement);
 	}
 
 	@Override
@@ -104,7 +133,8 @@ public final class Subquery extends AbstractClause implements Clause {
 	@API(status = INTERNAL)
 	public With importingWith() {
 		var imports = (this.importingWith != null) ? this.importingWith.imports() : null;
-		if (imports == null && this.statement instanceof ClausesBasedStatement cbs) {
+		if (imports == null && this.importScope == ImportScope.INFERRED
+				&& this.statement instanceof ClausesBasedStatement cbs) {
 			return cbs.getClauses()
 				.stream()
 				.findFirst()
@@ -113,6 +143,43 @@ public final class Subquery extends AbstractClause implements Clause {
 				.orElse(null);
 		}
 		return imports;
+	}
+
+	/**
+	 * {@return true if this subquery imports all variables of the enclosing query}
+	 */
+	@API(status = INTERNAL)
+	public boolean importsAll() {
+		return this.importScope == ImportScope.ALL;
+	}
+
+	/**
+	 * {@return true if this subquery has an explicit variable scope}
+	 */
+	@API(status = INTERNAL)
+	public boolean hasExplicitImportScope() {
+		return this.importScope != ImportScope.INFERRED;
+	}
+
+	/**
+	 * How the variables imported into a subquery have been specified.
+	 */
+	private enum ImportScope {
+
+		/**
+		 * Imports are given via an importing {@code WITH} clause or inferred by the
+		 * renderer.
+		 */
+		INFERRED,
+		/**
+		 * The given variables, and only those, are imported.
+		 */
+		EXPLICIT,
+		/**
+		 * All variables of the enclosing query are imported.
+		 */
+		ALL
+
 	}
 
 }

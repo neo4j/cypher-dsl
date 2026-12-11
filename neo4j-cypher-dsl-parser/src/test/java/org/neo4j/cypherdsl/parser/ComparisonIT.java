@@ -464,7 +464,7 @@ class ComparisonIT {
 		var in = """
 				MATCH (this:Movie)
 				WHERE this.released = $releaseYear
-				CALL (*) {
+				CALL (this) {
 					MATCH (this_actorsAggregate_this1:Actor)-[this_actorsAggregate_this0:ACTED_IN]->(this)
 					RETURN {
 						min: min(this_actorsAggregate_this0.screentime),

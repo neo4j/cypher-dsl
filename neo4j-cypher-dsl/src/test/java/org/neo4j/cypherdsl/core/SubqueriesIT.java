@@ -19,6 +19,7 @@
 package org.neo4j.cypherdsl.core;
 
 import java.net.URI;
+import java.util.List;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -797,6 +798,79 @@ class SubqueriesIT {
 			assertThat(stmt.getCypher()).isEqualTo("MATCH (person:`Person`) "
 					+ "RETURN COLLECT { MATCH (person)-[:`HAS_DOG`]->(dog:`Dog`) RETURN dog.name } AS dogNames,"
 					+ " avg(person.age) AS averageAge " + "ORDER BY dogNames");
+		}
+
+	}
+
+	@Nested
+	class ExplicitImportScopes {
+
+		private final Node person = Cypher.node("Person").named("p");
+
+		private Statement statementWith(Clause subquery) {
+			return Statement.of(List.of(Clauses.match(false, List.of(this.person), null, null), subquery,
+					Clauses.returning(false, List.of(Cypher.name("x")), null, null, null)));
+		}
+
+		@ParameterizedTest
+		@CsvSource(delimiterString = "=>", textBlock = """
+				NEO4J_5        => MATCH (p:`Person`) CALL {WITH p RETURN p AS x} RETURN x
+				NEO4J_5_23     => MATCH (p:`Person`) CALL (p) {RETURN p AS x} RETURN x
+				NEO4J_2026     => MATCH (p:`Person`) CALL (p) {RETURN p AS x} RETURN x
+				""")
+		void importingTheGivenVariables(Dialect dialect, String expected) {
+
+			var inner = Cypher.returning(this.person.getRequiredSymbolicName().as("x")).build();
+			var statement = statementWith(Clauses.callClauseImporting(inner, List.of(this.person)));
+			assertThat(Renderer.getRenderer(Configuration.newConfig().withDialect(dialect).build()).render(statement))
+				.isEqualTo(expected);
+		}
+
+		@ParameterizedTest
+		@CsvSource(delimiterString = "=>", textBlock = """
+				NEO4J_5        => MATCH (p:`Person`) CALL {MATCH (p:`Person`) RETURN count(p) AS x} RETURN x
+				NEO4J_5_23     => MATCH (p:`Person`) CALL () {MATCH (p:`Person`) RETURN count(p) AS x} RETURN x
+				NEO4J_2026     => MATCH (p:`Person`) CALL () {MATCH (p:`Person`) RETURN count(p) AS x} RETURN x
+				""")
+		void importingNothing(Dialect dialect, String expected) {
+
+			// A new node object with the same name is a new variable inside the subquery
+			var otherPerson = Cypher.node("Person").named("p");
+			var inner = Cypher.match(otherPerson).returning(Cypher.count(otherPerson).as("x")).build();
+			var statement = statementWith(Clauses.callClauseImporting(inner, List.of()));
+			assertThat(Renderer.getRenderer(Configuration.newConfig().withDialect(dialect).build()).render(statement))
+				.isEqualTo(expected);
+		}
+
+		@Test
+		void importingNothingDoesNotTreatALeadingWithAsImport() {
+
+			var inner = Cypher.with(Cypher.literalOf(1).as("y")).returning(Cypher.name("y").as("x")).build();
+			var statement = statementWith(Clauses.callClauseImporting(inner, List.of()));
+			assertThat(Renderer.getRenderer(Configuration.newConfig().withDialect(Dialect.NEO4J_2026).build())
+				.render(statement)).isEqualTo("MATCH (p:`Person`) CALL () {WITH 1 AS y RETURN y AS x} RETURN x");
+		}
+
+		@Test
+		void importingAll() {
+
+			var inner = Cypher.returning(this.person.getRequiredSymbolicName().as("x")).build();
+			var statement = statementWith(Clauses.callClauseImportingAll(inner));
+			assertThat(Renderer.getRenderer(Configuration.newConfig().withDialect(Dialect.NEO4J_5_23).build())
+				.render(statement)).isEqualTo("MATCH (p:`Person`) CALL (*) {RETURN p AS x} RETURN x");
+
+			var renderer = Renderer.getRenderer(Configuration.newConfig().withDialect(Dialect.NEO4J_4).build());
+			assertThatIllegalArgumentException().isThrownBy(() -> renderer.render(statement))
+				.withMessage(
+						"Importing all variables into a subquery with CALL (*) {} requires dialect NEO4J_5_23 or later, dialect NEO4J_4 does not support variable scope clauses.");
+		}
+
+		@Test
+		void importsAreRequired() {
+
+			var inner = Cypher.returning(Cypher.literalOf(1)).build();
+			assertThatIllegalArgumentException().isThrownBy(() -> Clauses.callClauseImporting(inner, null))
+				.withMessage("The list of imports must not be null.");
 		}
 
 	}

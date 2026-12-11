@@ -8,7 +8,7 @@ It allows sanitizing user input, add additional filters for labels and types to 
 The parser itself is based on Neo4j's official ANTLR based Cypher 25 parser, thus supporting the same constructs as Neo4j itself.
 However, while we could theoretically parse all expressions that Neo4j {neo4j-version} supports with Cypher 25, we might cannot translate all of them
 into elements of the Cypher-DSL. In such cases an `UnsupportedOperationException` will be thrown.
-This applies for example to sequential queries using `NEXT`, conditional queries, the `FILTER`, `LET` and `FOR` clauses and path modes such as `TRAIL`.
+This applies for example to conditional queries, the `FILTER`, `LET` and `FOR` clauses and path modes such as `TRAIL`.
 
 NOTE: Since the parser follows Cypher 25, input that is only valid in Cypher 5 is rejected. For example, `$` is not allowed in unescaped identifiers,
 hexadecimal literals must use a lowercase `0x` prefix, and octal literals must use the `0o` prefix.

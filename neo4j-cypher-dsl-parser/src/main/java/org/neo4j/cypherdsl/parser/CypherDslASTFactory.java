@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 
 import org.apiguardian.api.API;
 import org.neo4j.cypherdsl.core.Case;
+import org.neo4j.cypherdsl.core.Clause;
 import org.neo4j.cypherdsl.core.Clauses;
 import org.neo4j.cypherdsl.core.Comparison;
 import org.neo4j.cypherdsl.core.Cypher;
@@ -41,6 +42,7 @@ import org.neo4j.cypherdsl.core.Expression;
 import org.neo4j.cypherdsl.core.Finish;
 import org.neo4j.cypherdsl.core.FunctionInvocation;
 import org.neo4j.cypherdsl.core.Hint;
+import org.neo4j.cypherdsl.core.IdentifiableElement;
 import org.neo4j.cypherdsl.core.KeyValueMapEntry;
 import org.neo4j.cypherdsl.core.Labels;
 import org.neo4j.cypherdsl.core.MapExpression;
@@ -222,6 +224,10 @@ final class CypherDslASTFactory {
 		else {
 			return Cypher.union(lhs, rhs);
 		}
+	}
+
+	Statement newSequentialQuery(List<Statement> statements) {
+		return Cypher.next(statements);
 	}
 
 	ClauseOrReturnFactory newFinishClause(InputPosition p) {
@@ -811,7 +817,25 @@ final class CypherDslASTFactory {
 		if (optional) {
 			throw new IllegalArgumentException("Cannot render optional subquery clause");
 		}
-		return new ClauseOrReturnFactory(Clauses.callClause(subquery));
+		Clause clause;
+		if (scopeAll) {
+			clause = Clauses.callClauseImportingAll(subquery);
+		}
+		else if (hasScope) {
+			var imports = new ArrayList<IdentifiableElement>(expressions.size());
+			for (var expression : expressions) {
+				if (!(expression instanceof IdentifiableElement identifiableElement)) {
+					throw new IllegalArgumentException(
+							"Only variables can be imported into subqueries, got " + expression.getClass().getName());
+				}
+				imports.add(identifiableElement);
+			}
+			clause = Clauses.callClauseImporting(subquery, imports);
+		}
+		else {
+			clause = Clauses.callClause(subquery);
+		}
+		return new ClauseOrReturnFactory(clause);
 	}
 
 	Expression newVariable(InputPosition p, String name) {

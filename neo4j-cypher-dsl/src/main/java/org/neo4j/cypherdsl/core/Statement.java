@@ -181,6 +181,18 @@ public interface Statement extends Visitable {
 	}
 
 	/**
+	 * Represents a sequential query, that is two or more queries combined with
+	 * {@code NEXT}. The variables returned by one query are in scope of the following
+	 * query. This is a Cypher 25 construct, dialects not supporting Cypher 25 will refuse
+	 * to render it.
+	 *
+	 * @since 2026.0.0
+	 */
+	sealed interface SequentialQuery extends Statement permits SequentialQueryImpl {
+
+	}
+
+	/**
 	 * Represents a {@code USE} statement, utilizing a composite graph call. A statement
 	 * utilizing composite databases might use an {@code EXPLAIN} clause but cannot be
 	 * profiled (as of Neo4j 5.3).

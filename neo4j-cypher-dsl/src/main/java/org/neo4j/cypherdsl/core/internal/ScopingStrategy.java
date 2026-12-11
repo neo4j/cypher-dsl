@@ -46,6 +46,7 @@ import org.neo4j.cypherdsl.core.FunctionInvocation;
 import org.neo4j.cypherdsl.core.IdentifiableElement;
 import org.neo4j.cypherdsl.core.MapProjection;
 import org.neo4j.cypherdsl.core.Named;
+import org.neo4j.cypherdsl.core.NextClause;
 import org.neo4j.cypherdsl.core.Order;
 import org.neo4j.cypherdsl.core.PatternComprehension;
 import org.neo4j.cypherdsl.core.PatternElement;
@@ -162,20 +163,16 @@ public final class ScopingStrategy {
 	 * @return the identifier
 	 */
 	private static String extractIdentifier(IdentifiableElement i) {
-		String value;
 		if (i instanceof Named named) {
-			value = named.getSymbolicName().map(SymbolicName::getValue).orElse(null);
+			return named.getSymbolicName().map(SymbolicName::getValue).orElse(null);
 		}
 		else if (i instanceof Aliased aliased) {
-			value = aliased.getAlias();
+			return aliased.getAlias();
 		}
 		else if (i instanceof SymbolicName symbolicName) {
-			value = symbolicName.getValue();
+			return symbolicName.getValue();
 		}
-		else {
-			value = null;
-		}
-		return value;
+		return null;
 	}
 
 	private static boolean hasLocalScope(Visitable visitable) {
@@ -219,6 +216,12 @@ public final class ScopingStrategy {
 
 		if (isListFunctionPredicate(visitable)) {
 			this.inListFunctionPredicate = true;
+		}
+
+		// The query following NEXT sees exactly what the previous query returned,
+		// similar to what a WITH clause would have retained.
+		if (visitable instanceof NextClause && hasScope()) {
+			this.dequeOfVisitedNamed.peek().addAll(this.afterStatement);
 		}
 
 		if (visitable instanceof MapProjection) {
@@ -357,6 +360,21 @@ public final class ScopingStrategy {
 	private void leaveStatement(Visitable visitable) {
 
 		Set<IdentifiableElement> lastScope = this.dequeOfVisitedNamed.peek();
+		// A sequential query returns whatever its last part returned, which has already
+		// been recorded when that part was left
+		if (!(this.previous instanceof NextClause)) {
+			recordWhatsAvailableAfterStatement(lastScope);
+		}
+
+		// A procedure call doesn't change scope.
+		if (visitable instanceof ProcedureCall) {
+			return;
+		}
+
+		lastScope.retainAll(Optional.ofNullable(this.implicitScope.peek()).orElseGet(Set::of));
+	}
+
+	private void recordWhatsAvailableAfterStatement(Set<IdentifiableElement> lastScope) {
 		// We keep properties only around when they have been actually returned
 		if (this.previous instanceof UnionPart && this.afterStatement != null) {
 			lastScope.stream().filter(i -> !(i instanceof Property)).forEach(this.afterStatement::add);
@@ -369,13 +387,6 @@ public final class ScopingStrategy {
 		else {
 			this.afterStatement = new LinkedHashSet<>(lastScope);
 		}
-
-		// A procedure call doesn't change scope.
-		if (visitable instanceof ProcedureCall) {
-			return;
-		}
-
-		lastScope.retainAll(Optional.ofNullable(this.implicitScope.peek()).orElseGet(Set::of));
 	}
 
 	private boolean hasScope() {

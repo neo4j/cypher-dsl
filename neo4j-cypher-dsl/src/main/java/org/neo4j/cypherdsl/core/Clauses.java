@@ -227,6 +227,35 @@ public final class Clauses {
 	}
 
 	/**
+	 * Builds a subquery with an explicit variable scope clause, importing exactly the
+	 * given variables, such as {@code CALL (a, b) {}}. An empty list of imports creates a
+	 * subquery importing nothing ({@code CALL () {}}). Dialects that don't support
+	 * variable scope clauses render the imports as an importing {@code WITH} clause.
+	 * @param statement the statement to wrap into a subquery
+	 * @param imports the variables to import, must not be {@literal null}
+	 * @return an immutable subquery clause
+	 * @since 2026.0.0
+	 */
+	public static Clause callClauseImporting(Statement statement, List<? extends IdentifiableElement> imports) {
+
+		Assertions.notNull(imports, "The list of imports must not be null.");
+		return Subquery.callImporting(statement, imports);
+	}
+
+	/**
+	 * Builds a subquery importing all variables of the enclosing query ({@code CALL (*)
+	 * {}}). This requires a dialect supporting variable scope clauses, that is
+	 * {@link org.neo4j.cypherdsl.core.renderer.Dialect#NEO4J_5_23} or later.
+	 * @param statement the statement to wrap into a subquery
+	 * @return an immutable subquery clause
+	 * @since 2026.0.0
+	 */
+	public static Clause callClauseImportingAll(Statement statement) {
+
+		return Subquery.callImportingAll(statement);
+	}
+
+	/**
 	 * Creates a literal for each clause.
 	 * @param v the name of the variable that should be available in the list of updating
 	 * clauses
