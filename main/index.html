@@ -1710,9 +1710,23 @@ Those fragments can be used to add custom Cypher to your generated statements wi
 It allows sanitizing user input, add additional filters for labels and types to rewrite queries and more.</p>
 </div>
 <div class="paragraph">
-<p>The parser itself is based on Neo4j&#8217;s official Cypher-Parser, thus supporting the same constructs as Neo4j itself.
-However, while we could theoretically parse all expressions that Neo4j 5.26.34 supports, we might cannot translate all of them
-into elements of the Cypher-DSL. In such cases an <code>UnsupportedOperationException</code> will be thrown.</p>
+<p>The parser itself is based on Neo4j&#8217;s official ANTLR based Cypher 25 parser, thus supporting the same constructs as Neo4j itself.
+However, while we could theoretically parse all expressions that Neo4j 2026.10.2 supports with Cypher 25, we might cannot translate all of them
+into elements of the Cypher-DSL. In such cases an <code>UnsupportedOperationException</code> will be thrown.
+This applies for example to sequential queries using <code>NEXT</code>, conditional queries, the <code>FILTER</code>, <code>LET</code> and <code>FOR</code> clauses and path modes such as <code>TRAIL</code>.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Since the parser follows Cypher 25, input that is only valid in Cypher 5 is rejected. For example, <code>$</code> is not allowed in unescaped identifiers,
+hexadecimal literals must use a lowercase <code>0x</code> prefix, and octal literals must use the <code>0o</code> prefix.
+</td>
+</tr>
+</table>
 </div>
 </div>
 <div class="sect2">
@@ -1745,13 +1759,7 @@ into elements of the Cypher-DSL. In such cases an <code>UnsupportedOperationExce
 </div>
 </div>
 <div class="sect3">
-<h4 id="minimumjdkversion"><a class="anchor" href="#minimumjdkversion"></a>5.2.2. Minimum JDK version</h4>
-<div class="paragraph">
-<p>The Cypher-Parser requires JDK 11 to run which is the same version that Neo4j 5.26.34 requires.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="mainentrypoint"><a class="anchor" href="#mainentrypoint"></a>5.2.3. Main entry point</h4>
+<h4 id="mainentrypoint"><a class="anchor" href="#mainentrypoint"></a>5.2.2. Main entry point</h4>
 <div class="paragraph">
 <p>The main entry point to parsing Cypher strings into Cypher-DSL objects is</p>
 </div>
@@ -12699,7 +12707,7 @@ since early 2020 (see <a href="https://spring.io/blog/2020/04/30/updates-to-spri
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-10 08:13:36 UTC
+Last updated 2026-12-11 05:55:55 UTC
 </div>
 </div>
 </body>
