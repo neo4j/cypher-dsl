@@ -3807,6 +3807,17 @@ The <code>ast</code> and <code>utils</code> packages however should not have dep
 <h5 id="2026.0.0"><a class="anchor" href="#2026.0.0"></a>2026.0.0</h5>
 <div class="sect5">
 <h6 id="noteworthy"><a class="anchor" href="#noteworthy"></a>Noteworthy</h6>
+<div class="sect6">
+<h7 id="supportforparsingcypher25proper"><a class="anchor" href="#supportforparsingcypher25proper"></a>Support for parsing Cypher 25 proper</h7>
+<div class="paragraph">
+<p>We use the same Antlr grammar that Neo4j has been using for a while. This allows our parser module to parse Cypher 25 from now on. The surface to our parser did not change and all previous functions such as listeners and elements that are enforced, still work exactly as before. Thanks a ton to my colleague and friend @loveleif for nudging me now for a while to do this AND to do it the right way (using the grammar directly, instead of the Neo4j generated classes and applying the Antlr visitor approach).</p>
+</div>
+<div class="paragraph">
+<p>To make this a bit meaningful, our own AST learned a bunch of new constructs, such as the <code>NEXT</code>, <code>LET</code> and <code>FILTER</code> clauses plus the new temporal conditions coming with Neo4j 2026.11.</p>
+</div>
+</div>
+<div class="sect6">
+<h7 id="immutablestatementbuilder"><a class="anchor" href="#immutablestatementbuilder"></a>Immutable statement builder</h7>
 <div class="paragraph">
 <p>The statement builder is now immutable, as the documentation always stated.
 Each step returns a new builder that no longer can accidentally change prior steps it has been invoked on.
@@ -3836,6 +3847,26 @@ Always use the object returned by a step, for example <code>step = step.optional
 </table>
 </div>
 </div>
+</div>
+<div class="sect5">
+<h6 id="features"><a class="anchor" href="#features"></a>🚀 Features</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>Add new <code>NEO4J_2026' dialect and support for sequential queries (`NEXT</code>). (#1685)</p>
+</li>
+<li>
+<p>Replace the JavaCC parser with Neo4j&#8217;s ANTLR based Cypher 25 parser. (#1684)</p>
+</li>
+<li>
+<p>Add support for the Cypher 25 temporal comparison operators. (#1688)</p>
+</li>
+<li>
+<p>Add support for the Cypher 25 <code>FILTER</code> and <code>LET</code> clauses. (#1687)</p>
+</li>
+</ul>
+</div>
+</div>
 <div class="sect5">
 <h6 id="bugfixes"><a class="anchor" href="#bugfixes"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
@@ -3854,6 +3885,77 @@ Always use the object returned by a step, for example <code>step = step.optional
 </li>
 <li>
 <p>Don&#8217;t lose the sort items when building a statement twice from the same step.</p>
+</li>
+<li>
+<p>Translate extended simple <code>CASE</code> expressions correctly. (#1689)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="️refactorings"><a class="anchor" href="#️refactorings"></a>🔄️ Refactorings</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>Remove deprecated constructs. (#1691)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="documentation"><a class="anchor" href="#documentation"></a>📖 Documentation</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>Clarify that <code>Named</code> does not imply an actual name. (#1690)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="housekeeping"><a class="anchor" href="#housekeeping"></a>🧹 Housekeeping</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>Dependency upgrades:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Bump org.checkerframework:checker-qual (#1675)</p>
+</li>
+<li>
+<p>Bump org.codehaus.mojo:flatten-maven-plugin (#1677)</p>
+</li>
+<li>
+<p>Bump com.puppycrawl.tools:checkstyle from 14.4.0 to 14.5.0 (#1676)</p>
+</li>
+<li>
+<p>Bump com.google.guava:guava (#1678)</p>
+</li>
+<li>
+<p>Bump com.github.siom79.japicmp:japicmp-maven-plugin (#1679)</p>
+</li>
+<li>
+<p>Bump org.codehaus.mojo:exec-maven-plugin (#1680)</p>
+</li>
+<li>
+<p>Bump org.apache.maven:apache-maven from 3.10.0 to 3.10.2 (#1681)</p>
+</li>
+<li>
+<p>Bump org.graalvm.buildtools:native-maven-plugin (#1682)</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect5">
+<h6 id="build"><a class="anchor" href="#build"></a>🛠 Build</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>Don&#8217;t run Quarkus tests on JDK 17. (#1674)</p>
 </li>
 </ul>
 </div>
@@ -3875,7 +3977,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping"><a class="anchor" href="#housekeeping"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping2"><a class="anchor" href="#housekeeping2"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -3935,7 +4037,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 <p>All variants will be safely sanitized for Cypher of course. These are some edge-cases, but we felt that a minor bump is in order. No other functional or API changes.</p>
 </div>
 <div class="sect5">
-<h6 id="️refactorings"><a class="anchor" href="#️refactorings"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings2"><a class="anchor" href="#️refactorings2"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -3945,7 +4047,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping2"><a class="anchor" href="#housekeeping2"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping3"><a class="anchor" href="#housekeeping3"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4005,7 +4107,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping3"><a class="anchor" href="#housekeeping3"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping4"><a class="anchor" href="#housekeeping4"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4049,7 +4151,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 <div class="sect4">
 <h5 id="2025.3.5"><a class="anchor" href="#2025.3.5"></a>2025.3.5</h5>
 <div class="sect5">
-<h6 id="housekeeping4"><a class="anchor" href="#housekeeping4"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping5"><a class="anchor" href="#housekeeping5"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4087,7 +4189,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 <div class="sect4">
 <h5 id="2025.3.4"><a class="anchor" href="#2025.3.4"></a>2025.3.4</h5>
 <div class="sect5">
-<h6 id="housekeeping5"><a class="anchor" href="#housekeeping5"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping6"><a class="anchor" href="#housekeeping6"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4131,7 +4233,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="build"><a class="anchor" href="#build"></a>🛠 Build</h6>
+<h6 id="build2"><a class="anchor" href="#build2"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4157,7 +4259,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings2"><a class="anchor" href="#️refactorings2"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings3"><a class="anchor" href="#️refactorings3"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4167,7 +4269,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping6"><a class="anchor" href="#housekeeping6"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping7"><a class="anchor" href="#housekeeping7"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4202,7 +4304,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="build2"><a class="anchor" href="#build2"></a>🛠 Build</h6>
+<h6 id="build3"><a class="anchor" href="#build3"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4234,7 +4336,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings3"><a class="anchor" href="#️refactorings3"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings4"><a class="anchor" href="#️refactorings4"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4250,7 +4352,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping7"><a class="anchor" href="#housekeeping7"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping8"><a class="anchor" href="#housekeeping8"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4276,7 +4378,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="build3"><a class="anchor" href="#build3"></a>🛠 Build</h6>
+<h6 id="build4"><a class="anchor" href="#build4"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4292,7 +4394,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 <div class="sect4">
 <h5 id="2025.3.1"><a class="anchor" href="#2025.3.1"></a>2025.3.1</h5>
 <div class="sect5">
-<h6 id="documentation"><a class="anchor" href="#documentation"></a>📖 Documentation</h6>
+<h6 id="documentation2"><a class="anchor" href="#documentation2"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4312,7 +4414,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping8"><a class="anchor" href="#housekeeping8"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping9"><a class="anchor" href="#housekeeping9"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4419,7 +4521,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 <p>This release brings support for the Cypher 25 <code>SEARCH</code> clause as well as for <code>VECTOR</code> literals. Together you can now query Neo4j vector indices without using procedures. Obviously, this needs a modern Neo4j version to run.</p>
 </div>
 <div class="sect5">
-<h6 id="features"><a class="anchor" href="#features"></a>🚀 Features</h6>
+<h6 id="features2"><a class="anchor" href="#features2"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4429,7 +4531,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings4"><a class="anchor" href="#️refactorings4"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings5"><a class="anchor" href="#️refactorings5"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4439,7 +4541,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation2"><a class="anchor" href="#documentation2"></a>📖 Documentation</h6>
+<h6 id="documentation3"><a class="anchor" href="#documentation3"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4449,7 +4551,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping9"><a class="anchor" href="#housekeeping9"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping10"><a class="anchor" href="#housekeeping10"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4553,7 +4655,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="build4"><a class="anchor" href="#build4"></a>🛠 Build</h6>
+<h6 id="build5"><a class="anchor" href="#build5"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4572,7 +4674,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 <div class="sect4">
 <h5 id="2025.2.7"><a class="anchor" href="#2025.2.7"></a>2025.2.7</h5>
 <div class="sect5">
-<h6 id="housekeeping10"><a class="anchor" href="#housekeeping10"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping11"><a class="anchor" href="#housekeeping11"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4649,7 +4751,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 <div class="sect4">
 <h5 id="2025.2.6"><a class="anchor" href="#2025.2.6"></a>2025.2.6</h5>
 <div class="sect5">
-<h6 id="housekeeping11"><a class="anchor" href="#housekeeping11"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping12"><a class="anchor" href="#housekeeping12"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4699,7 +4801,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 <div class="sect4">
 <h5 id="2025.2.5"><a class="anchor" href="#2025.2.5"></a>2025.2.5</h5>
 <div class="sect5">
-<h6 id="housekeeping12"><a class="anchor" href="#housekeeping12"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping13"><a class="anchor" href="#housekeeping13"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4792,7 +4894,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings5"><a class="anchor" href="#️refactorings5"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings6"><a class="anchor" href="#️refactorings6"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4802,7 +4904,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping13"><a class="anchor" href="#housekeeping13"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping14"><a class="anchor" href="#housekeeping14"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4867,7 +4969,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="build5"><a class="anchor" href="#build5"></a>🛠 Build</h6>
+<h6 id="build6"><a class="anchor" href="#build6"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4893,7 +4995,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping14"><a class="anchor" href="#housekeeping14"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping15"><a class="anchor" href="#housekeeping15"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4958,7 +5060,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 </div>
 </div>
 <div class="sect5">
-<h6 id="build6"><a class="anchor" href="#build6"></a>🛠 Build</h6>
+<h6 id="build7"><a class="anchor" href="#build7"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4984,7 +5086,7 @@ Always use the object returned by a step, for example <code>step = step.optional
 Merry Christmas and happy holidays. This release contains only updated dependencies.</p>
 </div>
 <div class="sect5">
-<h6 id="housekeeping15"><a class="anchor" href="#housekeeping15"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping16"><a class="anchor" href="#housekeeping16"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5034,7 +5136,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 <p>Thanks to @pecollet for finding another—and quite some nasty— bug in the way Cypher-DSL traverses Label expressions.</p>
 </div>
 <div class="sect5">
-<h6 id="features2"><a class="anchor" href="#features2"></a>🚀 Features</h6>
+<h6 id="features3"><a class="anchor" href="#features3"></a>🚀 Features</h6>
 
 </div>
 <div class="sect5">
@@ -5048,7 +5150,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings6"><a class="anchor" href="#️refactorings6"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings7"><a class="anchor" href="#️refactorings7"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5068,7 +5170,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping16"><a class="anchor" href="#housekeeping16"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping17"><a class="anchor" href="#housekeeping17"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5151,7 +5253,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 <p>No breaking changes in this release (as most of the time), only a small new feature needed for the <a href="https://github.com/neo4j/neo4j-jdbc">Neo4j JDBC Driver</a> which you definitely check out.</p>
 </div>
 <div class="sect5">
-<h6 id="features3"><a class="anchor" href="#features3"></a>🚀 Features</h6>
+<h6 id="features4"><a class="anchor" href="#features4"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5161,7 +5263,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings7"><a class="anchor" href="#️refactorings7"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings8"><a class="anchor" href="#️refactorings8"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5171,7 +5273,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping17"><a class="anchor" href="#housekeeping17"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping18"><a class="anchor" href="#housekeeping18"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5215,7 +5317,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 <div class="sect4">
 <h5 id="2025.1.0"><a class="anchor" href="#2025.1.0"></a>2025.1.0</h5>
 <div class="sect5">
-<h6 id="features4"><a class="anchor" href="#features4"></a>🚀 Features</h6>
+<h6 id="features5"><a class="anchor" href="#features5"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5235,7 +5337,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping18"><a class="anchor" href="#housekeeping18"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping19"><a class="anchor" href="#housekeeping19"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5303,7 +5405,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 <div class="sect4">
 <h5 id="2025.0.3"><a class="anchor" href="#2025.0.3"></a>2025.0.3</h5>
 <div class="sect5">
-<h6 id="features5"><a class="anchor" href="#features5"></a>🚀 Features</h6>
+<h6 id="features6"><a class="anchor" href="#features6"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5316,7 +5418,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping19"><a class="anchor" href="#housekeeping19"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping20"><a class="anchor" href="#housekeeping20"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5354,7 +5456,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 <div class="sect4">
 <h5 id="2025.0.2"><a class="anchor" href="#2025.0.2"></a>2025.0.2</h5>
 <div class="sect5">
-<h6 id="features6"><a class="anchor" href="#features6"></a>🚀 Features</h6>
+<h6 id="features7"><a class="anchor" href="#features7"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5386,7 +5488,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping20"><a class="anchor" href="#housekeeping20"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping21"><a class="anchor" href="#housekeeping21"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5439,7 +5541,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 <div class="sect4">
 <h5 id="2025.0.1"><a class="anchor" href="#2025.0.1"></a>2025.0.1</h5>
 <div class="sect5">
-<h6 id="️refactorings8"><a class="anchor" href="#️refactorings8"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings9"><a class="anchor" href="#️refactorings9"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5449,7 +5551,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping21"><a class="anchor" href="#housekeeping21"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping22"><a class="anchor" href="#housekeeping22"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5507,7 +5609,7 @@ They took inspiration of the Spring Data Neo4j annotation processor and started 
 A usecase might be in a Quarkus application.</p>
 </div>
 <div class="sect5">
-<h6 id="features7"><a class="anchor" href="#features7"></a>🚀 Features</h6>
+<h6 id="features8"><a class="anchor" href="#features8"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5533,7 +5635,7 @@ A usecase might be in a Quarkus application.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings9"><a class="anchor" href="#️refactorings9"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings10"><a class="anchor" href="#️refactorings10"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5555,7 +5657,7 @@ A usecase might be in a Quarkus application.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping22"><a class="anchor" href="#housekeeping22"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping23"><a class="anchor" href="#housekeeping23"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5605,7 +5707,7 @@ A usecase might be in a Quarkus application.</p>
 <div class="sect4">
 <h5 id="2024.7.4"><a class="anchor" href="#2024.7.4"></a>2024.7.4</h5>
 <div class="sect5">
-<h6 id="features8"><a class="anchor" href="#features8"></a>🚀 Features</h6>
+<h6 id="features9"><a class="anchor" href="#features9"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5641,7 +5743,7 @@ A usecase might be in a Quarkus application.</p>
 The next release will most likely be the first 2025.x release with some new features, removal of deprecations and some of the meta-annotations that we use.</p>
 </div>
 <div class="sect5">
-<h6 id="housekeeping23"><a class="anchor" href="#housekeeping23"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping24"><a class="anchor" href="#housekeeping24"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5712,7 +5814,7 @@ The next release will most likely be the first 2025.x release with some new feat
 <div class="sect4">
 <h5 id="2024.7.1"><a class="anchor" href="#2024.7.1"></a>2024.7.1</h5>
 <div class="sect5">
-<h6 id="documentation3"><a class="anchor" href="#documentation3"></a>📖 Documentation</h6>
+<h6 id="documentation4"><a class="anchor" href="#documentation4"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5722,7 +5824,7 @@ The next release will most likely be the first 2025.x release with some new feat
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping24"><a class="anchor" href="#housekeeping24"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping25"><a class="anchor" href="#housekeeping25"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5796,7 +5898,7 @@ The next release will most likely be the first 2025.x release with some new feat
 <p>This is a feature release that is fully compatible with the previous 2024.6 and earlier series.</p>
 </div>
 <div class="sect5">
-<h6 id="features9"><a class="anchor" href="#features9"></a>🚀 Features</h6>
+<h6 id="features10"><a class="anchor" href="#features10"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5806,7 +5908,7 @@ The next release will most likely be the first 2025.x release with some new feat
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping25"><a class="anchor" href="#housekeeping25"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping26"><a class="anchor" href="#housekeeping26"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5848,7 +5950,7 @@ The next release will most likely be the first 2025.x release with some new feat
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings10"><a class="anchor" href="#️refactorings10"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings11"><a class="anchor" href="#️refactorings11"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5858,7 +5960,7 @@ The next release will most likely be the first 2025.x release with some new feat
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping26"><a class="anchor" href="#housekeeping26"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping27"><a class="anchor" href="#housekeeping27"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5903,7 +6005,7 @@ The next release will most likely be the first 2025.x release with some new feat
 Removing them from Cypher-DSL avoid unnessary complexity in dependency management.</p>
 </div>
 <div class="sect5">
-<h6 id="️refactorings11"><a class="anchor" href="#️refactorings11"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings12"><a class="anchor" href="#️refactorings12"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5913,7 +6015,7 @@ Removing them from Cypher-DSL avoid unnessary complexity in dependency managemen
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping27"><a class="anchor" href="#housekeeping27"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping28"><a class="anchor" href="#housekeeping28"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6024,13 +6126,13 @@ Removing them from Cypher-DSL avoid unnessary complexity in dependency managemen
 Removing them from Cypher-DSL avoid unnessary complexity in dependency management.</p>
 </div>
 <div class="sect5">
-<h6 id="️refactorings12"><a class="anchor" href="#️refactorings12"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings13"><a class="anchor" href="#️refactorings13"></a>🔄️ Refactorings</h6>
 <div class="paragraph">
 <p>refactor: Deprecate all driver integrations from Cypher-DSL side. (#1211)</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping28"><a class="anchor" href="#housekeeping28"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping29"><a class="anchor" href="#housekeeping29"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6144,7 +6246,7 @@ Removing them from Cypher-DSL avoid unnessary complexity in dependency managemen
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation4"><a class="anchor" href="#documentation4"></a>📖 Documentation</h6>
+<h6 id="documentation5"><a class="anchor" href="#documentation5"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6154,7 +6256,7 @@ Removing them from Cypher-DSL avoid unnessary complexity in dependency managemen
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping29"><a class="anchor" href="#housekeeping29"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping30"><a class="anchor" href="#housekeeping30"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6207,7 +6309,7 @@ When configured, the renderer will prefix all queries with <code>CYPHER 5</code>
 It ensures that a future version of Neo4j will treat all queries generated with Cypher-DSL as Cypher 5, even when newer Cypher versions become available.</p>
 </div>
 <div class="sect5">
-<h6 id="features10"><a class="anchor" href="#features10"></a>🚀 Features</h6>
+<h6 id="features11"><a class="anchor" href="#features11"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6217,7 +6319,7 @@ It ensures that a future version of Neo4j will treat all queries generated with 
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping30"><a class="anchor" href="#housekeeping30"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping31"><a class="anchor" href="#housekeeping31"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6252,7 +6354,7 @@ It ensures that a future version of Neo4j will treat all queries generated with 
 </div>
 </div>
 <div class="sect5">
-<h6 id="build7"><a class="anchor" href="#build7"></a>🛠 Build</h6>
+<h6 id="build8"><a class="anchor" href="#build8"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6272,7 +6374,7 @@ It ensures that a future version of Neo4j will treat all queries generated with 
 Happy holidays and all the best for 2025, we are looking forward helping more projects with Cypher-DSL 2025 next year.</p>
 </div>
 <div class="sect5">
-<h6 id="features11"><a class="anchor" href="#features11"></a>🚀 Features</h6>
+<h6 id="features12"><a class="anchor" href="#features12"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6305,7 +6407,7 @@ Happy holidays and all the best for 2025, we are looking forward helping more pr
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping31"><a class="anchor" href="#housekeeping31"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping32"><a class="anchor" href="#housekeeping32"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6385,7 +6487,7 @@ Happy holidays and all the best for 2025, we are looking forward helping more pr
 </div>
 </div>
 <div class="sect5">
-<h6 id="build8"><a class="anchor" href="#build8"></a>🛠 Build</h6>
+<h6 id="build9"><a class="anchor" href="#build9"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6411,7 +6513,7 @@ Happy holidays and all the best for 2025, we are looking forward helping more pr
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping32"><a class="anchor" href="#housekeeping32"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping33"><a class="anchor" href="#housekeeping33"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6453,7 +6555,7 @@ Happy holidays and all the best for 2025, we are looking forward helping more pr
 <p>Thanks to @nk-coding for the idea of supporting label expressions as conditions.</p>
 </div>
 <div class="sect5">
-<h6 id="features12"><a class="anchor" href="#features12"></a>🚀 Features</h6>
+<h6 id="features13"><a class="anchor" href="#features13"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6463,7 +6565,7 @@ Happy holidays and all the best for 2025, we are looking forward helping more pr
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation5"><a class="anchor" href="#documentation5"></a>📖 Documentation</h6>
+<h6 id="documentation6"><a class="anchor" href="#documentation6"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6476,7 +6578,7 @@ Happy holidays and all the best for 2025, we are looking forward helping more pr
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping33"><a class="anchor" href="#housekeeping33"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping34"><a class="anchor" href="#housekeeping34"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6662,7 +6764,7 @@ I think this is wrong, and we changed this behaviour, hence a new minor is due.<
 Thank you!</p>
 </div>
 <div class="sect5">
-<h6 id="features13"><a class="anchor" href="#features13"></a>🚀 Features</h6>
+<h6 id="features14"><a class="anchor" href="#features14"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6691,7 +6793,7 @@ Thank you!</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation6"><a class="anchor" href="#documentation6"></a>📖 Documentation</h6>
+<h6 id="documentation7"><a class="anchor" href="#documentation7"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6701,7 +6803,7 @@ Thank you!</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping34"><a class="anchor" href="#housekeeping34"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping35"><a class="anchor" href="#housekeeping35"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6772,7 +6874,7 @@ While the former is still available in Neo4j 5.23, it will cause deprecation war
 No need to rewrite any query on your own.</p>
 </div>
 <div class="sect5">
-<h6 id="features14"><a class="anchor" href="#features14"></a>🚀 Features</h6>
+<h6 id="features15"><a class="anchor" href="#features15"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6792,7 +6894,7 @@ No need to rewrite any query on your own.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation7"><a class="anchor" href="#documentation7"></a>📖 Documentation</h6>
+<h6 id="documentation8"><a class="anchor" href="#documentation8"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6802,7 +6904,7 @@ No need to rewrite any query on your own.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping35"><a class="anchor" href="#housekeeping35"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping36"><a class="anchor" href="#housekeeping36"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6876,7 +6978,7 @@ No need to rewrite any query on your own.</p>
 <p>Thanks to @fbiville for his contribution to the documentation, @loveleif for his support and making the latest Neo4j Cypher parser and its improvements work on the module path again and to @Andy2003 for his latest suggestion of the unified property accessor.</p>
 </div>
 <div class="sect5">
-<h6 id="features15"><a class="anchor" href="#features15"></a>🚀 Features</h6>
+<h6 id="features16"><a class="anchor" href="#features16"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6886,7 +6988,7 @@ No need to rewrite any query on your own.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation8"><a class="anchor" href="#documentation8"></a>📖 Documentation</h6>
+<h6 id="documentation9"><a class="anchor" href="#documentation9"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6899,7 +7001,7 @@ No need to rewrite any query on your own.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping36"><a class="anchor" href="#housekeeping36"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping37"><a class="anchor" href="#housekeeping37"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6999,7 +7101,7 @@ What we have now on our todo list is to incorporate our <a href="http://neo4j.gi
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping37"><a class="anchor" href="#housekeeping37"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping38"><a class="anchor" href="#housekeeping38"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7040,7 +7142,7 @@ What we have now on our todo list is to incorporate our <a href="http://neo4j.gi
 </div>
 </div>
 <div class="sect5">
-<h6 id="build9"><a class="anchor" href="#build9"></a>🛠 Build</h6>
+<h6 id="build10"><a class="anchor" href="#build10"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7066,7 +7168,7 @@ What we have now on our todo list is to incorporate our <a href="http://neo4j.gi
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping38"><a class="anchor" href="#housekeeping38"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping39"><a class="anchor" href="#housekeeping39"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7102,7 +7204,7 @@ The biggest new feature in this release is that we now allow chaining statements
 <p>We also removed all deprecated constructs and methods we accumulated until now. If you ignored the warnings until now, you cannot do any longer. The latest SDN release is prepared for this Cypher-DSL release already, as we did the necessary changes over there already (See this <a href="https://github.com/spring-projects/spring-data-neo4j/commit/2861e771333d8b9443026669763ddccd5be7659d">commit</a> for the necessary changes for example).</p>
 </div>
 <div class="sect5">
-<h6 id="features16"><a class="anchor" href="#features16"></a>🚀 Features</h6>
+<h6 id="features17"><a class="anchor" href="#features17"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7125,7 +7227,7 @@ The biggest new feature in this release is that we now allow chaining statements
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping39"><a class="anchor" href="#housekeeping39"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping40"><a class="anchor" href="#housekeeping40"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7246,7 +7348,7 @@ The biggest new feature in this release is that we now allow chaining statements
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping40"><a class="anchor" href="#housekeeping40"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping41"><a class="anchor" href="#housekeeping41"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7290,7 +7392,7 @@ The biggest new feature in this release is that we now allow chaining statements
 </div>
 </div>
 <div class="sect5">
-<h6 id="build10"><a class="anchor" href="#build10"></a>🛠 Build</h6>
+<h6 id="build11"><a class="anchor" href="#build11"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7312,7 +7414,7 @@ With that change, the Cypher-DSL will have one single entry point for all operat
 Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and higher.</p>
 </div>
 <div class="sect5">
-<h6 id="features17"><a class="anchor" href="#features17"></a>🚀 Features</h6>
+<h6 id="features18"><a class="anchor" href="#features18"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7322,7 +7424,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping41"><a class="anchor" href="#housekeeping41"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping42"><a class="anchor" href="#housekeeping42"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7363,7 +7465,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 <div class="sect4">
 <h5 id="2023.9.5"><a class="anchor" href="#2023.9.5"></a>2023.9.5</h5>
 <div class="sect5">
-<h6 id="features18"><a class="anchor" href="#features18"></a>🚀 Features</h6>
+<h6 id="features19"><a class="anchor" href="#features19"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7373,7 +7475,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping42"><a class="anchor" href="#housekeeping42"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping43"><a class="anchor" href="#housekeeping43"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7444,7 +7546,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 <p>Thanks a lot @hindog, @fbiville and @Andy2003 for agreeing to relicense your contributions, too.</p>
 </div>
 <div class="sect5">
-<h6 id="documentation9"><a class="anchor" href="#documentation9"></a>📖 Documentation</h6>
+<h6 id="documentation10"><a class="anchor" href="#documentation10"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7454,7 +7556,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping43"><a class="anchor" href="#housekeeping43"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping44"><a class="anchor" href="#housekeeping44"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7528,7 +7630,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 <div class="sect4">
 <h5 id="2023.9.3"><a class="anchor" href="#2023.9.3"></a>2023.9.3</h5>
 <div class="sect5">
-<h6 id="features19"><a class="anchor" href="#features19"></a>🚀 Features</h6>
+<h6 id="features20"><a class="anchor" href="#features20"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7548,7 +7650,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping44"><a class="anchor" href="#housekeeping44"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping45"><a class="anchor" href="#housekeeping45"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7589,7 +7691,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 <p><strong>Please read the updated stance wrt calver/semver in the README. This release is current and the first one in 2024, including some new, additive and non-breaking features contributed by @Andy2003</strong></p>
 </div>
 <div class="sect5">
-<h6 id="features20"><a class="anchor" href="#features20"></a>🚀 Features</h6>
+<h6 id="features21"><a class="anchor" href="#features21"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7599,7 +7701,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings13"><a class="anchor" href="#️refactorings13"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings14"><a class="anchor" href="#️refactorings14"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7609,7 +7711,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation10"><a class="anchor" href="#documentation10"></a>📖 Documentation</h6>
+<h6 id="documentation11"><a class="anchor" href="#documentation11"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7629,7 +7731,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping45"><a class="anchor" href="#housekeeping45"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping46"><a class="anchor" href="#housekeeping46"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7707,7 +7809,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings14"><a class="anchor" href="#️refactorings14"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings15"><a class="anchor" href="#️refactorings15"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7717,7 +7819,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping46"><a class="anchor" href="#housekeeping46"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping47"><a class="anchor" href="#housekeeping47"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7798,7 +7900,7 @@ Until then, they are deprecated.</p>
 <p>It my sound like a broken record by now, but again: Thank you, @zakjan and @ikwattro for your input on QPP, now we are waiting for your bug-reports.</p>
 </div>
 <div class="sect5">
-<h6 id="features21"><a class="anchor" href="#features21"></a>🚀 Features</h6>
+<h6 id="features22"><a class="anchor" href="#features22"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7820,7 +7922,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation11"><a class="anchor" href="#documentation11"></a>📖 Documentation</h6>
+<h6 id="documentation12"><a class="anchor" href="#documentation12"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7830,7 +7932,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping47"><a class="anchor" href="#housekeeping47"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping48"><a class="anchor" href="#housekeeping48"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7892,7 +7994,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build11"><a class="anchor" href="#build11"></a>🛠 Build</h6>
+<h6 id="build12"><a class="anchor" href="#build12"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7918,7 +8020,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping48"><a class="anchor" href="#housekeeping48"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping49"><a class="anchor" href="#housekeeping49"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7959,7 +8061,7 @@ Until then, they are deprecated.</p>
 <p>The price for finding the most bugs in the scoping strategy applied for sub-queries in this release goes to @Andy2003, thank you!</p>
 </div>
 <div class="sect5">
-<h6 id="features22"><a class="anchor" href="#features22"></a>🚀 Features</h6>
+<h6 id="features23"><a class="anchor" href="#features23"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7985,7 +8087,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping49"><a class="anchor" href="#housekeeping49"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping50"><a class="anchor" href="#housekeeping50"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8026,7 +8128,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build12"><a class="anchor" href="#build12"></a>🛠 Build</h6>
+<h6 id="build13"><a class="anchor" href="#build13"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8055,7 +8157,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping50"><a class="anchor" href="#housekeeping50"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping51"><a class="anchor" href="#housekeeping51"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8147,7 +8249,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build13"><a class="anchor" href="#build13"></a>🛠 Build</h6>
+<h6 id="build14"><a class="anchor" href="#build14"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8163,7 +8265,7 @@ Until then, they are deprecated.</p>
 <div class="sect4">
 <h5 id="2023.7.0"><a class="anchor" href="#2023.7.0"></a>2023.7.0</h5>
 <div class="sect5">
-<h6 id="features23"><a class="anchor" href="#features23"></a>🚀 Features</h6>
+<h6 id="features24"><a class="anchor" href="#features24"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8185,7 +8287,7 @@ Until then, they are deprecated.</p>
 <div class="sect4">
 <h5 id="2023.6.1"><a class="anchor" href="#2023.6.1"></a>2023.6.1</h5>
 <div class="sect5">
-<h6 id="features24"><a class="anchor" href="#features24"></a>🚀 Features</h6>
+<h6 id="features25"><a class="anchor" href="#features25"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8205,7 +8307,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings15"><a class="anchor" href="#️refactorings15"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings16"><a class="anchor" href="#️refactorings16"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8215,7 +8317,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping51"><a class="anchor" href="#housekeeping51"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping52"><a class="anchor" href="#housekeeping52"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8280,7 +8382,7 @@ Until then, they are deprecated.</p>
 <div class="sect4">
 <h5 id="2023.6.0"><a class="anchor" href="#2023.6.0"></a>2023.6.0</h5>
 <div class="sect5">
-<h6 id="features25"><a class="anchor" href="#features25"></a>🚀 Features</h6>
+<h6 id="features26"><a class="anchor" href="#features26"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8290,7 +8392,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings16"><a class="anchor" href="#️refactorings16"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings17"><a class="anchor" href="#️refactorings17"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8300,7 +8402,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping52"><a class="anchor" href="#housekeeping52"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping53"><a class="anchor" href="#housekeeping53"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8361,7 +8463,7 @@ While these are not interfaces for you to implemented and the methods are defaul
 <p>Thanks to @israelstmz and ss with almost every release this year, to @ikwattro, for your input!</p>
 </div>
 <div class="sect5">
-<h6 id="features26"><a class="anchor" href="#features26"></a>🚀 Features</h6>
+<h6 id="features27"><a class="anchor" href="#features27"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8374,7 +8476,7 @@ While these are not interfaces for you to implemented and the methods are defaul
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping53"><a class="anchor" href="#housekeeping53"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping54"><a class="anchor" href="#housekeeping54"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8413,7 +8515,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <p>Thanks to our reporters, contributors and supporters @xdelox, @ikwattro, @nmervaillie and Rohan Kharwar.</p>
 </div>
 <div class="sect5">
-<h6 id="features27"><a class="anchor" href="#features27"></a>🚀 Features</h6>
+<h6 id="features28"><a class="anchor" href="#features28"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8445,7 +8547,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings17"><a class="anchor" href="#️refactorings17"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings18"><a class="anchor" href="#️refactorings18"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8458,7 +8560,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping54"><a class="anchor" href="#housekeeping54"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping55"><a class="anchor" href="#housekeeping55"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8530,7 +8632,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping55"><a class="anchor" href="#housekeeping55"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping56"><a class="anchor" href="#housekeeping56"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8595,7 +8697,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <div class="sect4">
 <h5 id="2023.3.1"><a class="anchor" href="#2023.3.1"></a>2023.3.1</h5>
 <div class="sect5">
-<h6 id="documentation12"><a class="anchor" href="#documentation12"></a>📖 Documentation</h6>
+<h6 id="documentation13"><a class="anchor" href="#documentation13"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8605,7 +8707,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping56"><a class="anchor" href="#housekeeping56"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping57"><a class="anchor" href="#housekeeping57"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8661,7 +8763,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <div class="sect4">
 <h5 id="2023.3.0"><a class="anchor" href="#2023.3.0"></a>2023.3.0</h5>
 <div class="sect5">
-<h6 id="features28"><a class="anchor" href="#features28"></a>🚀 Features</h6>
+<h6 id="features29"><a class="anchor" href="#features29"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8681,7 +8783,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings18"><a class="anchor" href="#️refactorings18"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings19"><a class="anchor" href="#️refactorings19"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8691,7 +8793,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping57"><a class="anchor" href="#housekeeping57"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping58"><a class="anchor" href="#housekeeping58"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8744,7 +8846,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="build14"><a class="anchor" href="#build14"></a>🛠 Build</h6>
+<h6 id="build15"><a class="anchor" href="#build15"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8760,7 +8862,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <div class="sect4">
 <h5 id="2023.2.1"><a class="anchor" href="#2023.2.1"></a>2023.2.1</h5>
 <div class="sect5">
-<h6 id="features29"><a class="anchor" href="#features29"></a>🚀 Features</h6>
+<h6 id="features30"><a class="anchor" href="#features30"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8773,7 +8875,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings19"><a class="anchor" href="#️refactorings19"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings20"><a class="anchor" href="#️refactorings20"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8783,7 +8885,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping58"><a class="anchor" href="#housekeeping58"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping59"><a class="anchor" href="#housekeeping59"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8883,7 +8985,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <p>Also thanks to @hindog for contributing map literals in #642 and to @sathishkumar294 for inspiring the new dedicated overloads for <code>type</code> and <code>labels</code> that now work with symbolic names, too.</p>
 </div>
 <div class="sect5">
-<h6 id="features30"><a class="anchor" href="#features30"></a>🚀 Features</h6>
+<h6 id="features31"><a class="anchor" href="#features31"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8911,7 +9013,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings20"><a class="anchor" href="#️refactorings20"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings21"><a class="anchor" href="#️refactorings21"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8930,7 +9032,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation13"><a class="anchor" href="#documentation13"></a>📖 Documentation</h6>
+<h6 id="documentation14"><a class="anchor" href="#documentation14"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8940,7 +9042,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping59"><a class="anchor" href="#housekeeping59"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping60"><a class="anchor" href="#housekeeping60"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8999,7 +9101,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="build15"><a class="anchor" href="#build15"></a>🛠 Build</h6>
+<h6 id="build16"><a class="anchor" href="#build16"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9039,7 +9141,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <p>Also: All AST elements will now render themselves to Cypher-Fragments when used in <code>toString()</code> scenarios. Apart from that, all bug fixes and dependency upgrades from 2022.8.5 and 2023.0.4 are included:</p>
 </div>
 <div class="sect5">
-<h6 id="features31"><a class="anchor" href="#features31"></a>🚀 Features</h6>
+<h6 id="features32"><a class="anchor" href="#features32"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9104,7 +9206,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings21"><a class="anchor" href="#️refactorings21"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings22"><a class="anchor" href="#️refactorings22"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9117,7 +9219,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation14"><a class="anchor" href="#documentation14"></a>📖 Documentation</h6>
+<h6 id="documentation15"><a class="anchor" href="#documentation15"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9130,7 +9232,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping60"><a class="anchor" href="#housekeeping60"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping61"><a class="anchor" href="#housekeeping61"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9240,7 +9342,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="build16"><a class="anchor" href="#build16"></a>🛠 Build</h6>
+<h6 id="build17"><a class="anchor" href="#build17"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9294,7 +9396,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping61"><a class="anchor" href="#housekeeping61"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping62"><a class="anchor" href="#housekeeping62"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9363,7 +9465,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping62"><a class="anchor" href="#housekeeping62"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping63"><a class="anchor" href="#housekeeping63"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9413,7 +9515,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <p>Thanks to @ikwattro, @lukaseder and @bonelli for their input!</p>
 </div>
 <div class="sect5">
-<h6 id="features32"><a class="anchor" href="#features32"></a>🚀 Features</h6>
+<h6 id="features33"><a class="anchor" href="#features33"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9439,7 +9541,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping63"><a class="anchor" href="#housekeeping63"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping64"><a class="anchor" href="#housekeeping64"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9459,7 +9561,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="build17"><a class="anchor" href="#build17"></a>🛠 Build</h6>
+<h6 id="build18"><a class="anchor" href="#build18"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9475,7 +9577,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <p>This patch releases adds a build-in <code>length</code> function for paths (thanks @Lukasmp3 for the request) and fixes issues when running Cypher-DSL on the module path (see c7747ca35 on main for more information).</p>
 </div>
 <div class="sect5">
-<h6 id="features33"><a class="anchor" href="#features33"></a>🚀 Features</h6>
+<h6 id="features34"><a class="anchor" href="#features34"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9485,7 +9587,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings22"><a class="anchor" href="#️refactorings22"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings23"><a class="anchor" href="#️refactorings23"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9513,7 +9615,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <p>Thanks a lot to our friend @ikwattro from @graphaware for his continuous and well appreciated feedback and input to this project.</p>
 </div>
 <div class="sect5">
-<h6 id="features34"><a class="anchor" href="#features34"></a>🚀 Features</h6>
+<h6 id="features35"><a class="anchor" href="#features35"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9539,7 +9641,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings23"><a class="anchor" href="#️refactorings23"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings24"><a class="anchor" href="#️refactorings24"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9561,7 +9663,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation15"><a class="anchor" href="#documentation15"></a>📖 Documentation</h6>
+<h6 id="documentation16"><a class="anchor" href="#documentation16"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9590,7 +9692,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping64"><a class="anchor" href="#housekeeping64"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping65"><a class="anchor" href="#housekeeping65"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9667,7 +9769,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="build18"><a class="anchor" href="#build18"></a>🛠 Build</h6>
+<h6 id="build19"><a class="anchor" href="#build19"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9701,7 +9803,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <div class="sect4">
 <h5 id="2022.11.0"><a class="anchor" href="#2022.11.0"></a>2022.11.0</h5>
 <div class="sect5">
-<h6 id="features35"><a class="anchor" href="#features35"></a>🚀 Features</h6>
+<h6 id="features36"><a class="anchor" href="#features36"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9721,7 +9823,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 We are glad that you and your team are users of this module.</p>
 </div>
 <div class="sect5">
-<h6 id="features36"><a class="anchor" href="#features36"></a>🚀 Features</h6>
+<h6 id="features37"><a class="anchor" href="#features37"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9737,7 +9839,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping65"><a class="anchor" href="#housekeeping65"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping66"><a class="anchor" href="#housekeeping66"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9763,7 +9865,7 @@ We are glad that you and your team are users of this module.</p>
 <div class="sect4">
 <h5 id="2022.9.2"><a class="anchor" href="#2022.9.2"></a>2022.9.2</h5>
 <div class="sect5">
-<h6 id="features37"><a class="anchor" href="#features37"></a>🚀 Features</h6>
+<h6 id="features38"><a class="anchor" href="#features38"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9783,7 +9885,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings24"><a class="anchor" href="#️refactorings24"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings25"><a class="anchor" href="#️refactorings25"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9803,7 +9905,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping66"><a class="anchor" href="#housekeeping66"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping67"><a class="anchor" href="#housekeeping67"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9838,7 +9940,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build19"><a class="anchor" href="#build19"></a>🛠 Build</h6>
+<h6 id="build20"><a class="anchor" href="#build20"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9864,7 +9966,7 @@ We are glad that you and your team are users of this module.</p>
 <div class="sect4">
 <h5 id="2022.9.0"><a class="anchor" href="#2022.9.0"></a>2022.9.0</h5>
 <div class="sect5">
-<h6 id="features38"><a class="anchor" href="#features38"></a>🚀 Features</h6>
+<h6 id="features39"><a class="anchor" href="#features39"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9874,7 +9976,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping67"><a class="anchor" href="#housekeeping67"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping68"><a class="anchor" href="#housekeeping68"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9913,7 +10015,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings25"><a class="anchor" href="#️refactorings25"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings26"><a class="anchor" href="#️refactorings26"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9923,7 +10025,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build20"><a class="anchor" href="#build20"></a>🛠 Build</h6>
+<h6 id="build21"><a class="anchor" href="#build21"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9946,7 +10048,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping68"><a class="anchor" href="#housekeeping68"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping69"><a class="anchor" href="#housekeeping69"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9999,7 +10101,7 @@ We are glad that you and your team are users of this module.</p>
 <div class="sect4">
 <h5 id="2022.8.3"><a class="anchor" href="#2022.8.3"></a>2022.8.3</h5>
 <div class="sect5">
-<h6 id="️refactorings26"><a class="anchor" href="#️refactorings26"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings27"><a class="anchor" href="#️refactorings27"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10009,7 +10111,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping69"><a class="anchor" href="#housekeeping69"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping70"><a class="anchor" href="#housekeeping70"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10054,7 +10156,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation16"><a class="anchor" href="#documentation16"></a>📝 Documentation</h6>
+<h6 id="documentation17"><a class="anchor" href="#documentation17"></a>📝 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10064,7 +10166,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build21"><a class="anchor" href="#build21"></a>🛠 Build</h6>
+<h6 id="build22"><a class="anchor" href="#build22"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10074,7 +10176,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping70"><a class="anchor" href="#housekeeping70"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping71"><a class="anchor" href="#housekeeping71"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10103,7 +10205,7 @@ We are glad that you and your team are users of this module.</p>
 <div class="sect4">
 <h5 id="2022.8.1"><a class="anchor" href="#2022.8.1"></a>2022.8.1</h5>
 <div class="sect5">
-<h6 id="️refactorings27"><a class="anchor" href="#️refactorings27"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings28"><a class="anchor" href="#️refactorings28"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10116,7 +10218,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping71"><a class="anchor" href="#housekeeping71"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping72"><a class="anchor" href="#housekeeping72"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10157,7 +10259,7 @@ We are glad that you and your team are users of this module.</p>
 <div class="sect4">
 <h5 id="2022.8.0"><a class="anchor" href="#2022.8.0"></a>2022.8.0</h5>
 <div class="sect5">
-<h6 id="features39"><a class="anchor" href="#features39"></a>🚀 Features</h6>
+<h6 id="features40"><a class="anchor" href="#features40"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10167,7 +10269,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation17"><a class="anchor" href="#documentation17"></a>📝 Documentation</h6>
+<h6 id="documentation18"><a class="anchor" href="#documentation18"></a>📝 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10177,7 +10279,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping72"><a class="anchor" href="#housekeeping72"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping73"><a class="anchor" href="#housekeeping73"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10242,7 +10344,7 @@ We are glad that you and your team are users of this module.</p>
 <div class="sect4">
 <h5 id="2022.7.3"><a class="anchor" href="#2022.7.3"></a>2022.7.3</h5>
 <div class="sect5">
-<h6 id="features40"><a class="anchor" href="#features40"></a>🚀 Features</h6>
+<h6 id="features41"><a class="anchor" href="#features41"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10252,7 +10354,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings28"><a class="anchor" href="#️refactorings28"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings29"><a class="anchor" href="#️refactorings29"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10262,7 +10364,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build22"><a class="anchor" href="#build22"></a>🛠 Build</h6>
+<h6 id="build23"><a class="anchor" href="#build23"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10272,7 +10374,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping73"><a class="anchor" href="#housekeeping73"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping74"><a class="anchor" href="#housekeeping74"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10364,7 +10466,7 @@ We are glad that you and your team are users of this module.</p>
 <p>Thanks to @AzuObs @AlexNeo4J and @robsdedude for their feedback on this work and also to @harshitp-fens for their inspiration of the <code>ON_DELETE_ITEM</code> parser callback.</p>
 </div>
 <div class="sect5">
-<h6 id="features41"><a class="anchor" href="#features41"></a>🚀 Features</h6>
+<h6 id="features42"><a class="anchor" href="#features42"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10377,7 +10479,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build23"><a class="anchor" href="#build23"></a>🛠 Build</h6>
+<h6 id="build24"><a class="anchor" href="#build24"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10387,7 +10489,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping74"><a class="anchor" href="#housekeeping74"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping75"><a class="anchor" href="#housekeeping75"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10438,7 +10540,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings29"><a class="anchor" href="#️refactorings29"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings30"><a class="anchor" href="#️refactorings30"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10448,7 +10550,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping75"><a class="anchor" href="#housekeeping75"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping76"><a class="anchor" href="#housekeeping76"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10493,7 +10595,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.6.1) on
 <p>Thanks to <a href="https://github.com/AakashSorathiya">@AakashSorathiya</a> and <a href="https://github.com/nmervaillie">Nicolas Mervaillie</a> for their input on this release.</p>
 </div>
 <div class="sect5">
-<h6 id="features42"><a class="anchor" href="#features42"></a>🚀 Features</h6>
+<h6 id="features43"><a class="anchor" href="#features43"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10506,7 +10608,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.6.1) on
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings30"><a class="anchor" href="#️refactorings30"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings31"><a class="anchor" href="#️refactorings31"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10516,7 +10618,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.6.1) on
 </div>
 </div>
 <div class="sect5">
-<h6 id="build24"><a class="anchor" href="#build24"></a>🛠 Build</h6>
+<h6 id="build25"><a class="anchor" href="#build25"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10526,7 +10628,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.6.1) on
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping76"><a class="anchor" href="#housekeeping76"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping77"><a class="anchor" href="#housekeeping77"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10574,7 +10676,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.6.1) on
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping77"><a class="anchor" href="#housekeeping77"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping78"><a class="anchor" href="#housekeeping78"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10623,7 +10725,7 @@ We are unsure if we will do this to <code>id()</code>, too (The method with the 
 be replaced by <code>elementId()</code>).</p>
 </div>
 <div class="sect5">
-<h6 id="features43"><a class="anchor" href="#features43"></a>🚀 Features</h6>
+<h6 id="features44"><a class="anchor" href="#features44"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10636,7 +10738,7 @@ be replaced by <code>elementId()</code>).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings31"><a class="anchor" href="#️refactorings31"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings32"><a class="anchor" href="#️refactorings32"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10646,7 +10748,7 @@ be replaced by <code>elementId()</code>).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping78"><a class="anchor" href="#housekeeping78"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping79"><a class="anchor" href="#housekeeping79"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10682,7 +10784,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.4.0) on
 <p>Thanks to @hindog, @bhspencer, @Hardu2203 and @irene221b for their input on this release.</p>
 </div>
 <div class="sect5">
-<h6 id="features44"><a class="anchor" href="#features44"></a>🚀 Features</h6>
+<h6 id="features45"><a class="anchor" href="#features45"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10695,7 +10797,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.4.0) on
 </div>
 </div>
 <div class="sect5">
-<h6 id="️refactorings32"><a class="anchor" href="#️refactorings32"></a>🔄️ Refactorings</h6>
+<h6 id="️refactorings33"><a class="anchor" href="#️refactorings33"></a>🔄️ Refactorings</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10705,7 +10807,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.4.0) on
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation18"><a class="anchor" href="#documentation18"></a>📝 Documentation</h6>
+<h6 id="documentation19"><a class="anchor" href="#documentation19"></a>📝 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10721,7 +10823,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.4.0) on
 </div>
 </div>
 <div class="sect5">
-<h6 id="build25"><a class="anchor" href="#build25"></a>🛠 Build</h6>
+<h6 id="build26"><a class="anchor" href="#build26"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10734,7 +10836,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.4.0) on
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping79"><a class="anchor" href="#housekeeping79"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping80"><a class="anchor" href="#housekeeping80"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10839,7 +10941,7 @@ This might break things if you have them changed inflight.</p>
 <p>Thanks to @Andy2003 for his input on this release.</p>
 </div>
 <div class="sect5">
-<h6 id="features45"><a class="anchor" href="#features45"></a>🚀 Features</h6>
+<h6 id="features46"><a class="anchor" href="#features46"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10862,7 +10964,7 @@ This might break things if you have them changed inflight.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build26"><a class="anchor" href="#build26"></a>🛠 Build</h6>
+<h6 id="build27"><a class="anchor" href="#build27"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10872,7 +10974,7 @@ This might break things if you have them changed inflight.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping80"><a class="anchor" href="#housekeeping80"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping81"><a class="anchor" href="#housekeeping81"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10937,7 +11039,7 @@ for the rationale behind it).</p>
 </ul>
 </div>
 <div class="sect5">
-<h6 id="features46"><a class="anchor" href="#features46"></a>🚀 Features</h6>
+<h6 id="features47"><a class="anchor" href="#features47"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10972,7 +11074,7 @@ for the rationale behind it).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation19"><a class="anchor" href="#documentation19"></a>📝 Documentation</h6>
+<h6 id="documentation20"><a class="anchor" href="#documentation20"></a>📝 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10982,7 +11084,7 @@ for the rationale behind it).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build27"><a class="anchor" href="#build27"></a>🛠 Build</h6>
+<h6 id="build28"><a class="anchor" href="#build28"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10998,7 +11100,7 @@ for the rationale behind it).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping81"><a class="anchor" href="#housekeeping81"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping82"><a class="anchor" href="#housekeeping82"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11042,7 +11144,7 @@ for the rationale behind it).</p>
 <p><strong>No breaking changes</strong>.</p>
 </div>
 <div class="sect5">
-<h6 id="features47"><a class="anchor" href="#features47"></a>🚀 Features</h6>
+<h6 id="features48"><a class="anchor" href="#features48"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11071,7 +11173,7 @@ for the rationale behind it).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation20"><a class="anchor" href="#documentation20"></a>📝 Documentation</h6>
+<h6 id="documentation21"><a class="anchor" href="#documentation21"></a>📝 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11081,7 +11183,7 @@ for the rationale behind it).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping82"><a class="anchor" href="#housekeeping82"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping83"><a class="anchor" href="#housekeeping83"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11152,7 +11254,7 @@ for the rationale behind it).</p>
 <p>Thanks to @ikwattro for his input and feedback in this release.</p>
 </div>
 <div class="sect5">
-<h6 id="features48"><a class="anchor" href="#features48"></a>🚀 Features</h6>
+<h6 id="features49"><a class="anchor" href="#features49"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11165,7 +11267,7 @@ for the rationale behind it).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation21"><a class="anchor" href="#documentation21"></a>📝 Documentation</h6>
+<h6 id="documentation22"><a class="anchor" href="#documentation22"></a>📝 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11181,7 +11283,7 @@ for the rationale behind it).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="build28"><a class="anchor" href="#build28"></a>🛠 Build</h6>
+<h6 id="build29"><a class="anchor" href="#build29"></a>🛠 Build</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11197,7 +11299,7 @@ for the rationale behind it).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping83"><a class="anchor" href="#housekeeping83"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping84"><a class="anchor" href="#housekeeping84"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11255,7 +11357,7 @@ Thanks, <a href="https://github.com/meistermeier">Gerrit</a>, for integrating it
 </div>
 </div>
 <div class="sect5">
-<h6 id="features49"><a class="anchor" href="#features49"></a>🚀 Features</h6>
+<h6 id="features50"><a class="anchor" href="#features50"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11265,7 +11367,7 @@ Thanks, <a href="https://github.com/meistermeier">Gerrit</a>, for integrating it
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping84"><a class="anchor" href="#housekeeping84"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping85"><a class="anchor" href="#housekeeping85"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11365,7 +11467,7 @@ And last but not least, we added the <em>Contributor Covenant Code of Conduct</e
 </div>
 </div>
 <div class="sect5">
-<h6 id="features50"><a class="anchor" href="#features50"></a>🚀 Features</h6>
+<h6 id="features51"><a class="anchor" href="#features51"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11388,7 +11490,7 @@ And last but not least, we added the <em>Contributor Covenant Code of Conduct</e
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping85"><a class="anchor" href="#housekeeping85"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping86"><a class="anchor" href="#housekeeping86"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11454,7 +11556,7 @@ And last but not least, we added the <em>Contributor Covenant Code of Conduct</e
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping86"><a class="anchor" href="#housekeeping86"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping87"><a class="anchor" href="#housekeeping87"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11473,13 +11575,13 @@ And last but not least, we added the <em>Contributor Covenant Code of Conduct</e
 <div class="sect4">
 <h5 id="2021.4.1"><a class="anchor" href="#2021.4.1"></a>2021.4.1</h5>
 <div class="sect5">
-<h6 id="features51"><a class="anchor" href="#features51"></a>🚀 Features</h6>
+<h6 id="features52"><a class="anchor" href="#features52"></a>🚀 Features</h6>
 <div class="paragraph">
 <p>GH-230 - Add a way for a programmatic sort definition on expressions.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping87"><a class="anchor" href="#housekeeping87"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping88"><a class="anchor" href="#housekeeping88"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11505,7 +11607,7 @@ module name is however different from the generated one, it will be a breaking c
 we bump our version, too.</p>
 </div>
 <div class="sect5">
-<h6 id="housekeeping88"><a class="anchor" href="#housekeeping88"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping89"><a class="anchor" href="#housekeeping89"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11549,7 +11651,7 @@ vie <a href="https://sonarcloud.io">Sonarcloud</a> and are happy to announce tha
 <p>In addition, we finally invited <a href="https://dependabot.com">Dependabot</a> taking care of at least creating the PRs.</p>
 </div>
 <div class="sect5">
-<h6 id="housekeeping89"><a class="anchor" href="#housekeeping89"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping90"><a class="anchor" href="#housekeeping90"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11568,7 +11670,7 @@ vie <a href="https://sonarcloud.io">Sonarcloud</a> and are happy to announce tha
 <div class="sect4">
 <h5 id="2021.3.2"><a class="anchor" href="#2021.3.2"></a>2021.3.2</h5>
 <div class="sect5">
-<h6 id="features52"><a class="anchor" href="#features52"></a>🚀 Features</h6>
+<h6 id="features53"><a class="anchor" href="#features53"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11581,7 +11683,7 @@ vie <a href="https://sonarcloud.io">Sonarcloud</a> and are happy to announce tha
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping90"><a class="anchor" href="#housekeeping90"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping91"><a class="anchor" href="#housekeeping91"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11696,7 +11798,7 @@ a looking for your feedback.</p>
 release. Those are brought in now so that they can be benefial to others without bumping a major version.</p>
 </div>
 <div class="sect5">
-<h6 id="features53"><a class="anchor" href="#features53"></a>🚀 Features</h6>
+<h6 id="features54"><a class="anchor" href="#features54"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11730,7 +11832,7 @@ release. Those are brought in now so that they can be benefial to others without
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation22"><a class="anchor" href="#documentation22"></a>📖 Documentation</h6>
+<h6 id="documentation23"><a class="anchor" href="#documentation23"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11762,7 +11864,7 @@ release. Those are brought in now so that they can be benefial to others without
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping91"><a class="anchor" href="#housekeeping91"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping92"><a class="anchor" href="#housekeeping92"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11790,7 +11892,7 @@ release. Those are brought in now so that they can be benefial to others without
 <div class="sect4">
 <h5 id="2021.2.2"><a class="anchor" href="#2021.2.2"></a>2021.2.2</h5>
 <div class="sect5">
-<h6 id="features54"><a class="anchor" href="#features54"></a>🚀 Features</h6>
+<h6 id="features55"><a class="anchor" href="#features55"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11818,7 +11920,7 @@ release. Those are brought in now so that they can be benefial to others without
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation23"><a class="anchor" href="#documentation23"></a>📖 Documentation</h6>
+<h6 id="documentation24"><a class="anchor" href="#documentation24"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11841,7 +11943,7 @@ release. Those are brought in now so that they can be benefial to others without
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping92"><a class="anchor" href="#housekeeping92"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping93"><a class="anchor" href="#housekeeping93"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11857,7 +11959,7 @@ release. Those are brought in now so that they can be benefial to others without
 <div class="sect4">
 <h5 id="2021.2.1"><a class="anchor" href="#2021.2.1"></a>2021.2.1</h5>
 <div class="sect5">
-<h6 id="features55"><a class="anchor" href="#features55"></a>🚀 Features</h6>
+<h6 id="features56"><a class="anchor" href="#features56"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11907,7 +12009,7 @@ Cypher literals giving you much more flexibility in regards what to pass to the 
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping93"><a class="anchor" href="#housekeeping93"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping94"><a class="anchor" href="#housekeeping94"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12007,7 +12109,7 @@ From 2021.1.2 onwards you <strong>must</strong> use the returned value:</p>
 up truly immutable statements. One pattern that is mutable like the above invalides the whole guarantee about the statement.</p>
 </div>
 <div class="sect5">
-<h6 id="features56"><a class="anchor" href="#features56"></a>🚀 Features</h6>
+<h6 id="features57"><a class="anchor" href="#features57"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12023,7 +12125,7 @@ up truly immutable statements. One pattern that is mutable like the above invali
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation24"><a class="anchor" href="#documentation24"></a>📖 Documentation</h6>
+<h6 id="documentation25"><a class="anchor" href="#documentation25"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12046,7 +12148,7 @@ up truly immutable statements. One pattern that is mutable like the above invali
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping94"><a class="anchor" href="#housekeeping94"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping95"><a class="anchor" href="#housekeeping95"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12100,7 +12202,7 @@ This is a feature that is driven by Spring Data Neo4j 6.1 in which we build upon
 Find more in <a href="#query-dsl-support">this section of the manual</a>.</p>
 </div>
 <div class="sect5">
-<h6 id="features57"><a class="anchor" href="#features57"></a>🚀 Features</h6>
+<h6 id="features58"><a class="anchor" href="#features58"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12133,7 +12235,7 @@ after rendering).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation25"><a class="anchor" href="#documentation25"></a>📖 Documentation</h6>
+<h6 id="documentation26"><a class="anchor" href="#documentation26"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12159,7 +12261,7 @@ after rendering).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping95"><a class="anchor" href="#housekeeping95"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping96"><a class="anchor" href="#housekeeping96"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12196,7 +12298,7 @@ This will already be the last release of the 2021.0 line.
 </table>
 </div>
 <div class="sect5">
-<h6 id="features58"><a class="anchor" href="#features58"></a>🚀 Features</h6>
+<h6 id="features59"><a class="anchor" href="#features59"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12221,7 +12323,7 @@ This will already be the last release of the 2021.0 line.
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation26"><a class="anchor" href="#documentation26"></a>📖 Documentation</h6>
+<h6 id="documentation27"><a class="anchor" href="#documentation27"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12244,7 +12346,7 @@ This will already be the last release of the 2021.0 line.
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping96"><a class="anchor" href="#housekeeping96"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping97"><a class="anchor" href="#housekeeping97"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12263,7 +12365,7 @@ This will already be the last release of the 2021.0 line.
 <div class="sect4">
 <h5 id="2021.0.1"><a class="anchor" href="#2021.0.1"></a>2021.0.1</h5>
 <div class="sect5">
-<h6 id="features59"><a class="anchor" href="#features59"></a>🚀 Features</h6>
+<h6 id="features60"><a class="anchor" href="#features60"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12375,7 +12477,7 @@ assertThat(parameters).containsEntry(<span class="string"><span class="delimiter
 </div>
 </div>
 <div class="sect5">
-<h6 id="features60"><a class="anchor" href="#features60"></a>🚀 Features</h6>
+<h6 id="features61"><a class="anchor" href="#features61"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12418,7 +12520,7 @@ assertThat(parameters).containsEntry(<span class="string"><span class="delimiter
 </div>
 </div>
 <div class="sect5">
-<h6 id="documentation27"><a class="anchor" href="#documentation27"></a>📖 Documentation</h6>
+<h6 id="documentation28"><a class="anchor" href="#documentation28"></a>📖 Documentation</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12444,7 +12546,7 @@ assertThat(parameters).containsEntry(<span class="string"><span class="delimiter
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping97"><a class="anchor" href="#housekeeping97"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping98"><a class="anchor" href="#housekeeping98"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12479,7 +12581,7 @@ Re-released 2020.1.5 due downtime and staging issues of oss.sonatype.org.</p>
 <div class="sect4">
 <h5 id="2020.1.5"><a class="anchor" href="#2020.1.5"></a>2020.1.5</h5>
 <div class="sect5">
-<h6 id="features61"><a class="anchor" href="#features61"></a>🚀 Features</h6>
+<h6 id="features62"><a class="anchor" href="#features62"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12498,7 +12600,7 @@ Re-released 2020.1.5 due downtime and staging issues of oss.sonatype.org.</p>
 <div class="sect4">
 <h5 id="2020.1.4"><a class="anchor" href="#2020.1.4"></a>2020.1.4</h5>
 <div class="sect5">
-<h6 id="features62"><a class="anchor" href="#features62"></a>🚀 Features</h6>
+<h6 id="features63"><a class="anchor" href="#features63"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12514,7 +12616,7 @@ Re-released 2020.1.5 due downtime and staging issues of oss.sonatype.org.</p>
 <div class="sect4">
 <h5 id="2020.1.3"><a class="anchor" href="#2020.1.3"></a>2020.1.3</h5>
 <div class="sect5">
-<h6 id="features63"><a class="anchor" href="#features63"></a>🚀 Features</h6>
+<h6 id="features64"><a class="anchor" href="#features64"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12537,7 +12639,7 @@ Re-released 2020.1.5 due downtime and staging issues of oss.sonatype.org.</p>
 <div class="sect4">
 <h5 id="2020.1.2"><a class="anchor" href="#2020.1.2"></a>2020.1.2</h5>
 <div class="sect5">
-<h6 id="features64"><a class="anchor" href="#features64"></a>🚀 Features</h6>
+<h6 id="features65"><a class="anchor" href="#features65"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12563,7 +12665,7 @@ Re-released 2020.1.5 due downtime and staging issues of oss.sonatype.org.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping98"><a class="anchor" href="#housekeeping98"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping99"><a class="anchor" href="#housekeeping99"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12611,7 +12713,7 @@ including the <a href="http://neo4j-contrib.github.io/cypher-dsl/current/project
 <div class="sect4">
 <h5 id="2020.1.1"><a class="anchor" href="#2020.1.1"></a>2020.1.1</h5>
 <div class="sect5">
-<h6 id="features65"><a class="anchor" href="#features65"></a>🚀 Features</h6>
+<h6 id="features66"><a class="anchor" href="#features66"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12624,7 +12726,7 @@ including the <a href="http://neo4j-contrib.github.io/cypher-dsl/current/project
 <div class="sect4">
 <h5 id="2020.1.0"><a class="anchor" href="#2020.1.0"></a>2020.1.0</h5>
 <div class="sect5">
-<h6 id="features66"><a class="anchor" href="#features66"></a>🚀 Features</h6>
+<h6 id="features67"><a class="anchor" href="#features67"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12675,7 +12777,7 @@ including the <a href="http://neo4j-contrib.github.io/cypher-dsl/current/project
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping99"><a class="anchor" href="#housekeeping99"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping100"><a class="anchor" href="#housekeeping100"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12715,7 +12817,7 @@ including the <a href="http://neo4j-contrib.github.io/cypher-dsl/current/project
 <p>This is the first patch release for the rebooted Cypher-DSL project.</p>
 </div>
 <div class="sect5">
-<h6 id="features67"><a class="anchor" href="#features67"></a>🚀 Features</h6>
+<h6 id="features68"><a class="anchor" href="#features68"></a>🚀 Features</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12731,7 +12833,7 @@ including the <a href="http://neo4j-contrib.github.io/cypher-dsl/current/project
 </div>
 </div>
 <div class="sect5">
-<h6 id="housekeeping100"><a class="anchor" href="#housekeeping100"></a>🧹 Housekeeping</h6>
+<h6 id="housekeeping101"><a class="anchor" href="#housekeeping101"></a>🧹 Housekeeping</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12767,7 +12869,7 @@ since early 2020 (see <a href="https://spring.io/blog/2020/04/30/updates-to-spri
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-11 17:24:57 UTC
+Last updated 2026-12-11 17:30:07 UTC
 </div>
 </div>
 </body>
