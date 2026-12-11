@@ -25,8 +25,10 @@ import org.apiguardian.api.API;
 import static org.apiguardian.api.API.Status.STABLE;
 
 /**
- * A container having properties. A property container must be {@link Named} with a non
- * empty name to be able to refer to properties.
+ * A container having properties. A property container is {@link Named}, but that does not
+ * imply it has a name: containers such as {@link Node nodes} and {@link Relationship
+ * relationships} are anonymous by default. A container must have a symbolic name to be
+ * able to refer to its properties or to create operations or projections from it.
  *
  * @author Andreas Berger
  * @author Michael J. Simons

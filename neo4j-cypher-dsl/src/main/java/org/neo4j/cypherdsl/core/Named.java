@@ -25,7 +25,20 @@ import org.apiguardian.api.API;
 import static org.apiguardian.api.API.Status.STABLE;
 
 /**
- * A named thing exposes {@link #getSymbolicName()}, making the thing identifiable.
+ * A thing that can be identified by a {@link SymbolicName symbolic name}. Despite the
+ * name of this interface, implementing it does not mean an instance actually has a name:
+ * {@link #getSymbolicName()} returns an {@link Optional} that is empty for anonymous
+ * elements.
+ * <p>
+ * The most prominent implementations are {@link Node nodes} and {@link Relationship
+ * relationships} (via {@link PropertyContainer}), which are not named by default: a node
+ * created through {@link Cypher#node(String, String...)} stays anonymous until it is
+ * given a name with {@link Node#named(String)}. A {@link NamedPath}, on the other hand,
+ * always has a name.
+ * <p>
+ * Operations that need to refer to the element, such as {@link #asExpression()} or
+ * {@link #getRequiredSymbolicName()}, throw an {@link IllegalStateException} when used on
+ * an element without a name.
  *
  * @author Michael J. Simons
  * @since 1.0
