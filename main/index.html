@@ -719,7 +719,8 @@ the further building methods they offer.</p>
 </td>
 <td class="content">
 The AST parts and intermediate build steps are immutable. That is, the methods create new intermediate steps.
-For example, you cannot reuse an <code>ExposesLimit</code> step, but have to use the returned object from its <code>skip</code> method.
+For example, calling <code>skip</code> on an <code>ExposesLimit</code> step won&#8217;t change that step, you have to use the returned object from its <code>skip</code> method.
+In turn, any intermediate step can safely be reused to derive several, independent statements from it.
 </td>
 </tr>
 </table>
@@ -3801,11 +3802,70 @@ The <code>ast</code> and <code>utils</code> packages however should not have dep
 <div class="sect2">
 <h3 id="changelog"><a class="anchor" href="#changelog"></a>Change log</h3>
 <div class="sect3">
+<h4 id="2026.0"><a class="anchor" href="#2026.0"></a>2026.0</h4>
+<div class="sect4">
+<h5 id="2026.0.0"><a class="anchor" href="#2026.0.0"></a>2026.0.0</h5>
+<div class="sect5">
+<h6 id="noteworthy"><a class="anchor" href="#noteworthy"></a>Noteworthy</h6>
+<div class="paragraph">
+<p>The statement builder is now immutable, as the documentation always stated.
+Each step returns a new builder that no longer can accidentally change prior steps it has been invoked on.
+In turn, any intermediate step can be reused to derive several, independent statements from it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="type">var</span> node = Cypher.anyNode().named(<span class="string"><span class="delimiter">&quot;</span><span class="content">foo</span><span class="delimiter">&quot;</span></span>);
+<span class="type">var</span> match = Cypher.match(node);
+
+<span class="type">var</span> first = match.with(node).returning(node.property(<span class="string"><span class="delimiter">&quot;</span><span class="content">foo</span><span class="delimiter">&quot;</span></span>)).build(); <span class="comment">// MATCH (foo) WITH foo RETURN foo.foo</span>
+<span class="type">var</span> second = match.returning(Cypher.asterisk()).build();              <span class="comment">// MATCH (foo) RETURN *</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+This is a breaking change for code that ignores the result of a step and keeps on using the previous one.
+Such a step has no effect anymore.
+Always use the object returned by a step, for example <code>step = step.optionalMatch(node)</code> instead of <code>step.optionalMatch(node)</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect5">
+<h6 id="bugfixes"><a class="anchor" href="#bugfixes"></a>🐛 Bug Fixes</h6>
+<div class="ulist">
+<ul>
+<li>
+<p>Make the statement builder and all its intermediate steps immutable. (#907)</p>
+</li>
+<li>
+<p>Don&#8217;t drop the <code>WITH</code> clause and in-query procedure calls when finishing a statement with <code>FINISH</code>.</p>
+</li>
+<li>
+<p>Render <code>FINISH</code> after standalone procedure calls yielding items.</p>
+</li>
+<li>
+<p>Don&#8217;t drop the preceding clauses when using <code>withFieldTerminator</code> after <code>LOAD CSV</code>.</p>
+</li>
+<li>
+<p>Don&#8217;t lose the sort items when building a statement twice from the same step.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
 <h4 id="2025.4"><a class="anchor" href="#2025.4"></a>2025.4</h4>
 <div class="sect4">
 <h5 id="2025.4.1"><a class="anchor" href="#2025.4.1"></a>2025.4.1</h5>
 <div class="sect5">
-<h6 id="bugfixes"><a class="anchor" href="#bugfixes"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes2"><a class="anchor" href="#bugfixes2"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -3935,7 +3995,7 @@ The <code>ast</code> and <code>utils</code> packages however should not have dep
 <div class="sect4">
 <h5 id="2025.3.6"><a class="anchor" href="#2025.3.6"></a>2025.3.6</h5>
 <div class="sect5">
-<h6 id="bugfixes2"><a class="anchor" href="#bugfixes2"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes3"><a class="anchor" href="#bugfixes3"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4084,7 +4144,7 @@ The <code>ast</code> and <code>utils</code> packages however should not have dep
 <div class="sect4">
 <h5 id="2025.3.3"><a class="anchor" href="#2025.3.3"></a>2025.3.3</h5>
 <div class="sect5">
-<h6 id="bugfixes3"><a class="anchor" href="#bugfixes3"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes4"><a class="anchor" href="#bugfixes4"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4158,7 +4218,7 @@ The <code>ast</code> and <code>utils</code> packages however should not have dep
 <p>This is a recommended security update for all users. The main change is that parameter names and procedure names are also escaped when necessary.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes4"><a class="anchor" href="#bugfixes4"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes5"><a class="anchor" href="#bugfixes5"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4722,7 +4782,7 @@ The <code>ast</code> and <code>utils</code> packages however should not have dep
 <div class="sect4">
 <h5 id="2025.2.4"><a class="anchor" href="#2025.2.4"></a>2025.2.4</h5>
 <div class="sect5">
-<h6 id="bugfixes5"><a class="anchor" href="#bugfixes5"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes6"><a class="anchor" href="#bugfixes6"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -4978,7 +5038,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 
 </div>
 <div class="sect5">
-<h6 id="bugfixes6"><a class="anchor" href="#bugfixes6"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes7"><a class="anchor" href="#bugfixes7"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5165,7 +5225,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes7"><a class="anchor" href="#bugfixes7"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes8"><a class="anchor" href="#bugfixes8"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5316,7 +5376,7 @@ Merry Christmas and happy holidays. This release contains only updated dependenc
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes8"><a class="anchor" href="#bugfixes8"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes9"><a class="anchor" href="#bugfixes9"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5460,7 +5520,7 @@ A usecase might be in a Quarkus application.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes9"><a class="anchor" href="#bugfixes9"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes10"><a class="anchor" href="#bugfixes10"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5558,7 +5618,7 @@ A usecase might be in a Quarkus application.</p>
 <div class="sect4">
 <h5 id="2024.7.3"><a class="anchor" href="#2024.7.3"></a>2024.7.3</h5>
 <div class="sect5">
-<h6 id="bugfixes10"><a class="anchor" href="#bugfixes10"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes11"><a class="anchor" href="#bugfixes11"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -5778,7 +5838,7 @@ The next release will most likely be the first 2025.x release with some new feat
 <div class="sect4">
 <h5 id="2024.6.1"><a class="anchor" href="#2024.6.1"></a>2024.6.1</h5>
 <div class="sect5">
-<h6 id="bugfixes11"><a class="anchor" href="#bugfixes11"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes12"><a class="anchor" href="#bugfixes12"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6074,7 +6134,7 @@ Removing them from Cypher-DSL avoid unnessary complexity in dependency managemen
 <div class="sect4">
 <h5 id="2024.5.1"><a class="anchor" href="#2024.5.1"></a>2024.5.1</h5>
 <div class="sect5">
-<h6 id="bugfixes12"><a class="anchor" href="#bugfixes12"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes13"><a class="anchor" href="#bugfixes13"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6222,7 +6282,7 @@ Happy holidays and all the best for 2025, we are looking forward helping more pr
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes13"><a class="anchor" href="#bugfixes13"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes14"><a class="anchor" href="#bugfixes14"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6341,7 +6401,7 @@ Happy holidays and all the best for 2025, we are looking forward helping more pr
 <div class="sect4">
 <h5 id="2024.3.2"><a class="anchor" href="#2024.3.2"></a>2024.3.2</h5>
 <div class="sect5">
-<h6 id="bugfixes14"><a class="anchor" href="#bugfixes14"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes15"><a class="anchor" href="#bugfixes15"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6377,7 +6437,7 @@ Happy holidays and all the best for 2025, we are looking forward helping more pr
 <div class="sect4">
 <h5 id="2024.3.1"><a class="anchor" href="#2024.3.1"></a>2024.3.1</h5>
 <div class="sect5">
-<h6 id="bugfixes15"><a class="anchor" href="#bugfixes15"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes16"><a class="anchor" href="#bugfixes16"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6615,7 +6675,7 @@ Thank you!</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes16"><a class="anchor" href="#bugfixes16"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes17"><a class="anchor" href="#bugfixes17"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6722,7 +6782,7 @@ No need to rewrite any query on your own.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes17"><a class="anchor" href="#bugfixes17"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes18"><a class="anchor" href="#bugfixes18"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6929,7 +6989,7 @@ What we have now on our todo list is to incorporate our <a href="http://neo4j.gi
 <p>Thanks to @stumoore for supporting this!</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes18"><a class="anchor" href="#bugfixes18"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes19"><a class="anchor" href="#bugfixes19"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -6996,7 +7056,7 @@ What we have now on our todo list is to incorporate our <a href="http://neo4j.gi
 <p>This is a pure bug-fix release. Thanks to @Andy2003 for spotting yet another scoping issue.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes19"><a class="anchor" href="#bugfixes19"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes20"><a class="anchor" href="#bugfixes20"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7055,7 +7115,7 @@ The biggest new feature in this release is that we now allow chaining statements
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes20"><a class="anchor" href="#bugfixes20"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes21"><a class="anchor" href="#bugfixes21"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7157,7 +7217,7 @@ The biggest new feature in this release is that we now allow chaining statements
 <div class="sect4">
 <h5 id="2023.9.8"><a class="anchor" href="#2023.9.8"></a>2023.9.8</h5>
 <div class="sect5">
-<h6 id="bugfixes21"><a class="anchor" href="#bugfixes21"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes22"><a class="anchor" href="#bugfixes22"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7173,7 +7233,7 @@ The biggest new feature in this release is that we now allow chaining statements
 <p>Not everything goes as planned ;) Another 2023.9 release, enjoy.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes22"><a class="anchor" href="#bugfixes22"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes23"><a class="anchor" href="#bugfixes23"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7478,7 +7538,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes23"><a class="anchor" href="#bugfixes23"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes24"><a class="anchor" href="#bugfixes24"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7637,7 +7697,7 @@ Cypher-DSL 2024 will still require JDK 17, and will run just fine on JDK 21 and 
 <div class="sect4">
 <h5 id="2023.9.1"><a class="anchor" href="#2023.9.1"></a>2023.9.1</h5>
 <div class="sect5">
-<h6 id="bugfixes24"><a class="anchor" href="#bugfixes24"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes25"><a class="anchor" href="#bugfixes25"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7848,7 +7908,7 @@ Until then, they are deprecated.</p>
 <div class="sect4">
 <h5 id="2023.8.1"><a class="anchor" href="#2023.8.1"></a>2023.8.1</h5>
 <div class="sect5">
-<h6 id="bugfixes25"><a class="anchor" href="#bugfixes25"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes26"><a class="anchor" href="#bugfixes26"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7912,7 +7972,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes26"><a class="anchor" href="#bugfixes26"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes27"><a class="anchor" href="#bugfixes27"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -7985,7 +8045,7 @@ Until then, they are deprecated.</p>
 <p>Thanks to @jrsperry for a great bug-report and the fix for <code>includesAll</code> and <code>includesAny</code>.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes27"><a class="anchor" href="#bugfixes27"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes28"><a class="anchor" href="#bugfixes28"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8135,7 +8195,7 @@ Until then, they are deprecated.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes28"><a class="anchor" href="#bugfixes28"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes29"><a class="anchor" href="#bugfixes29"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8375,7 +8435,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes29"><a class="anchor" href="#bugfixes29"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes30"><a class="anchor" href="#bugfixes30"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8460,7 +8520,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <div class="sect4">
 <h5 id="2023.3.2"><a class="anchor" href="#2023.3.2"></a>2023.3.2</h5>
 <div class="sect5">
-<h6 id="bugfixes30"><a class="anchor" href="#bugfixes30"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes31"><a class="anchor" href="#bugfixes31"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -8611,7 +8671,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes31"><a class="anchor" href="#bugfixes31"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes32"><a class="anchor" href="#bugfixes32"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9010,7 +9070,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes32"><a class="anchor" href="#bugfixes32"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes33"><a class="anchor" href="#bugfixes33"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9199,7 +9259,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <div class="sect4">
 <h5 id="2023.0.5"><a class="anchor" href="#2023.0.5"></a>2023.0.5</h5>
 <div class="sect5">
-<h6 id="bugfixes33"><a class="anchor" href="#bugfixes33"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes34"><a class="anchor" href="#bugfixes34"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9215,7 +9275,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <p>2023.0.4 is a bug fix release and fully compatible with 2023.0.3.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes34"><a class="anchor" href="#bugfixes34"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes35"><a class="anchor" href="#bugfixes35"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9287,7 +9347,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 <p>Thanks to @Andy2003 for their input on several bugs!</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes35"><a class="anchor" href="#bugfixes35"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes36"><a class="anchor" href="#bugfixes36"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9366,7 +9426,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes36"><a class="anchor" href="#bugfixes36"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes37"><a class="anchor" href="#bugfixes37"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9469,7 +9529,7 @@ As we deprecated two things (the <code>DEFAULT</code> dialect and <code>org.neo4
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes37"><a class="anchor" href="#bugfixes37"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes38"><a class="anchor" href="#bugfixes38"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9713,7 +9773,7 @@ We are glad that you and your team are users of this module.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes38"><a class="anchor" href="#bugfixes38"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes39"><a class="anchor" href="#bugfixes39"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9791,7 +9851,7 @@ We are glad that you and your team are users of this module.</p>
 <div class="sect4">
 <h5 id="2022.9.1"><a class="anchor" href="#2022.9.1"></a>2022.9.1</h5>
 <div class="sect5">
-<h6 id="bugfixes39"><a class="anchor" href="#bugfixes39"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes40"><a class="anchor" href="#bugfixes40"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9843,7 +9903,7 @@ We are glad that you and your team are users of this module.</p>
 <div class="sect4">
 <h5 id="2022.8.5"><a class="anchor" href="#2022.8.5"></a>2022.8.5</h5>
 <div class="sect5">
-<h6 id="bugfixes40"><a class="anchor" href="#bugfixes40"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes41"><a class="anchor" href="#bugfixes41"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9876,7 +9936,7 @@ We are glad that you and your team are users of this module.</p>
 <div class="sect4">
 <h5 id="2022.8.4"><a class="anchor" href="#2022.8.4"></a>2022.8.4</h5>
 <div class="sect5">
-<h6 id="bugfixes41"><a class="anchor" href="#bugfixes41"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes42"><a class="anchor" href="#bugfixes42"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -9984,7 +10044,7 @@ We are glad that you and your team are users of this module.</p>
 <p>Thanks to @ikwattro from @graphaware for investing his time and creating valuable tickets for this release.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes42"><a class="anchor" href="#bugfixes42"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes43"><a class="anchor" href="#bugfixes43"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10368,7 +10428,7 @@ We are glad that you and your team are users of this module.</p>
 <p><strong>No breaking changes</strong>. This is an important bug-fix release and a safe drop-in replacement for 2022.7.0 and all 2022.6 releases. If you can life with some deprecation warnings, it can be used as a drop-in for the 2022.5 and 2022.4 series, too.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes43"><a class="anchor" href="#bugfixes43"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes44"><a class="anchor" href="#bugfixes44"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10504,7 +10564,7 @@ This release is - again - a safe drop-in replacement for the prior (2022.6.1) on
 <div class="sect4">
 <h5 id="2022.6.1"><a class="anchor" href="#2022.6.1"></a>2022.6.1</h5>
 <div class="sect5">
-<h6 id="bugfixes44"><a class="anchor" href="#bugfixes44"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes45"><a class="anchor" href="#bugfixes45"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10789,7 +10849,7 @@ This might break things if you have them changed inflight.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes45"><a class="anchor" href="#bugfixes45"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes46"><a class="anchor" href="#bugfixes46"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10896,7 +10956,7 @@ for the rationale behind it).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes46"><a class="anchor" href="#bugfixes46"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes47"><a class="anchor" href="#bugfixes47"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -10995,7 +11055,7 @@ for the rationale behind it).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes47"><a class="anchor" href="#bugfixes47"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes48"><a class="anchor" href="#bugfixes48"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11188,7 +11248,7 @@ for the rationale behind it).</p>
 shouldn&#8217;t concern you as a user though, as they are not meant to be implemented by you.</p>
 </div>
 <div class="sect5">
-<h6 id="noteworthy"><a class="anchor" href="#noteworthy"></a>Noteworthy</h6>
+<h6 id="noteworthy2"><a class="anchor" href="#noteworthy2"></a>Noteworthy</h6>
 <div class="paragraph">
 <p>Our integration tests on GitHub now uses the official GraalVM action: <a href="https://github.com/marketplace/actions/github-action-for-graalvm" class="bare">https://github.com/marketplace/actions/github-action-for-graalvm</a>.
 Thanks, <a href="https://github.com/meistermeier">Gerrit</a>, for integrating it.</p>
@@ -11297,7 +11357,7 @@ Thanks, <a href="https://github.com/meistermeier">Gerrit</a>, for integrating it
 <p>Starting with the 2022 release line, all current experimental warnings have been removed, and we consider our API stable.</p>
 </div>
 <div class="sect5">
-<h6 id="noteworthy2"><a class="anchor" href="#noteworthy2"></a>Noteworthy</h6>
+<h6 id="noteworthy3"><a class="anchor" href="#noteworthy3"></a>Noteworthy</h6>
 <div class="paragraph">
 <p>As we have marked the API as stable we do enforce semantic versioning in our builds now.
 The parser module <code>neo4j-cypher-dsl-parser</code> has been updated to the Neo4j 4.4 parser and therefore doesn&#8217;t bring in Scala dependencies anymore.
@@ -11315,7 +11375,7 @@ And last but not least, we added the <em>Contributor Covenant Code of Conduct</e
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes48"><a class="anchor" href="#bugfixes48"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes49"><a class="anchor" href="#bugfixes49"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11381,7 +11441,7 @@ And last but not least, we added the <em>Contributor Covenant Code of Conduct</e
 <div class="sect4">
 <h5 id="2021.4.2"><a class="anchor" href="#2021.4.2"></a>2021.4.2</h5>
 <div class="sect5">
-<h6 id="bugfixes49"><a class="anchor" href="#bugfixes49"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes50"><a class="anchor" href="#bugfixes50"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11464,7 +11524,7 @@ we bump our version, too.</p>
 <p>2021.3.4 is a pure bug fix release.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes50"><a class="anchor" href="#bugfixes50"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes51"><a class="anchor" href="#bugfixes51"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11550,7 +11610,7 @@ vie <a href="https://sonarcloud.io">Sonarcloud</a> and are happy to announce tha
 will fail, as the <code>@API</code>-annotation has runtime and not class retention.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes51"><a class="anchor" href="#bugfixes51"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes52"><a class="anchor" href="#bugfixes52"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11619,7 +11679,7 @@ a looking for your feedback.</p>
 <p>2021.2.4 is a pure bug fix release.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes52"><a class="anchor" href="#bugfixes52"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes53"><a class="anchor" href="#bugfixes53"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11683,7 +11743,7 @@ release. Those are brought in now so that they can be benefial to others without
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes53"><a class="anchor" href="#bugfixes53"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes54"><a class="anchor" href="#bugfixes54"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11768,7 +11828,7 @@ release. Those are brought in now so that they can be benefial to others without
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes54"><a class="anchor" href="#bugfixes54"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes55"><a class="anchor" href="#bugfixes55"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11834,7 +11894,7 @@ Cypher literals giving you much more flexibility in regards what to pass to the 
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes55"><a class="anchor" href="#bugfixes55"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes56"><a class="anchor" href="#bugfixes56"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -11973,7 +12033,7 @@ up truly immutable statements. One pattern that is mutable like the above invali
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes56"><a class="anchor" href="#bugfixes56"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes57"><a class="anchor" href="#bugfixes57"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12006,7 +12066,7 @@ up truly immutable statements. One pattern that is mutable like the above invali
 for which no test was in place. This and the bug has been fixed.</p>
 </div>
 <div class="sect5">
-<h6 id="bugfixes57"><a class="anchor" href="#bugfixes57"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes58"><a class="anchor" href="#bugfixes58"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12086,7 +12146,7 @@ after rendering).</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes58"><a class="anchor" href="#bugfixes58"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes59"><a class="anchor" href="#bugfixes59"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12171,7 +12231,7 @@ This will already be the last release of the 2021.0 line.
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes59"><a class="anchor" href="#bugfixes59"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes60"><a class="anchor" href="#bugfixes60"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12265,7 +12325,7 @@ It can be used from a wide variety of frameworks.</p>
 <p>Of course thanks for your input in form of tickets and discussions go out to @utnaf, @aaramg, @K-Lovelace and @maximelovino as well!</p>
 </div>
 <div class="sect5">
-<h6 id="noteworthy3"><a class="anchor" href="#noteworthy3"></a>Noteworthy</h6>
+<h6 id="noteworthy4"><a class="anchor" href="#noteworthy4"></a>Noteworthy</h6>
 <div class="paragraph">
 <p>Two things should be mentioned:</p>
 </div>
@@ -12368,7 +12428,7 @@ assertThat(parameters).containsEntry(<span class="string"><span class="delimiter
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes60"><a class="anchor" href="#bugfixes60"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes61"><a class="anchor" href="#bugfixes61"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12464,7 +12524,7 @@ Re-released 2020.1.5 due downtime and staging issues of oss.sonatype.org.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes61"><a class="anchor" href="#bugfixes61"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes62"><a class="anchor" href="#bugfixes62"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12493,7 +12553,7 @@ Re-released 2020.1.5 due downtime and staging issues of oss.sonatype.org.</p>
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes62"><a class="anchor" href="#bugfixes62"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes63"><a class="anchor" href="#bugfixes63"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12596,7 +12656,7 @@ including the <a href="http://neo4j-contrib.github.io/cypher-dsl/current/project
 </div>
 </div>
 <div class="sect5">
-<h6 id="bugfixes63"><a class="anchor" href="#bugfixes63"></a>🐛 Bug Fixes</h6>
+<h6 id="bugfixes64"><a class="anchor" href="#bugfixes64"></a>🐛 Bug Fixes</h6>
 <div class="ulist">
 <ul>
 <li>
@@ -12707,7 +12767,7 @@ since early 2020 (see <a href="https://spring.io/blog/2020/04/30/updates-to-spri
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-11 06:44:38 UTC
+Last updated 2026-12-11 07:59:52 UTC
 </div>
 </div>
 </body>
