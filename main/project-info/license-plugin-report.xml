@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<licensePluginReport goal="CHECK" timestamp="1797009620248">
+<licensePluginReport goal="CHECK" timestamp="1797010008248">
     <module artifactId="neo4j-cypher-dsl" groupId="org.neo4j" version="2026.0.0-SNAPSHOT"/>
     <files>
         <file path="pom.xml" result="PRESENT"/>
@@ -77,7 +77,6 @@
         <file path="src/main/java/org/neo4j/cypherdsl/core/InternalPropertyImpl.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/InternalRelationshipImpl.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/KeyValueMapEntry.java" result="PRESENT"/>
-        <file path="src/main/java/org/neo4j/cypherdsl/core/LabelExpression.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/Labels.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/LetClause.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/LetItem.java" result="PRESENT"/>

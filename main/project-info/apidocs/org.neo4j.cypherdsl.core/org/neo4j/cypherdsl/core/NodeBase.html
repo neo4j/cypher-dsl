@@ -91,7 +91,6 @@ initTheme();
 <li><a href="#getSymbolicName()" tabindex="0">getSymbolicName()</a></li>
 <li><a href="#getRequiredSymbolicName()" tabindex="0">getRequiredSymbolicName()</a></li>
 <li><a href="#accept(org.neo4j.cypherdsl.core.ast.Visitor)" tabindex="0">accept(Visitor)</a></li>
-<li><a href="#hasLabels(org.neo4j.cypherdsl.core.LabelExpression)" tabindex="0">hasLabels(LabelExpression)</a></li>
 <li><a href="#hasLabels(java.lang.String...)" tabindex="0">hasLabels(String...)</a></li>
 <li><a href="#hasLabels(org.neo4j.cypherdsl.core.Labels)" tabindex="0">hasLabels(Labels)</a></li>
 <li><a href="#isEqualTo(org.neo4j.cypherdsl.core.Node)" tabindex="0">isEqualTo(Node)</a></li>
@@ -187,7 +186,7 @@ set of properties.</div>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button><button id="method-summary-table-tab6" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab6', 3)" class="table-tab">Deprecated Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
@@ -239,144 +238,139 @@ set of properties.</div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">A condition that checks for the presence of labels on a node.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6"><code><a href="#hasLabels(org.neo4j.cypherdsl.core.LabelExpression)" class="member-name-link">hasLabels</a><wbr>(<a href="LabelExpression.html" title="class in org.neo4j.cypherdsl.core">LabelExpression</a>&nbsp;labels)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4 method-summary-table-tab6">
-<div class="block"><span class="deprecated-label">Deprecated, for removal: This API element is subject to removal in a future version.</span></div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasLabels(org.neo4j.cypherdsl.core.Labels)" class="member-name-link">hasLabels</a><wbr>(<a href="Labels.html" title="class in org.neo4j.cypherdsl.core">Labels</a>&nbsp;labels)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hasLabels(org.neo4j.cypherdsl.core.Labels)" class="member-name-link">hasLabels</a><wbr>(<a href="Labels.html" title="class in org.neo4j.cypherdsl.core">Labels</a>&nbsp;labels)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a condition that checks for the presence of a label expression on a node.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#internalId()" class="member-name-link">internalId</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#internalId()" class="member-name-link">internalId</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a new function invocation returning the internal id of this node.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isEqualTo(org.neo4j.cypherdsl.core.Node)" class="member-name-link">isEqualTo</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;otherNode)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isEqualTo(org.neo4j.cypherdsl.core.Node)" class="member-name-link">isEqualTo</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;otherNode)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates a new condition whether this node is equal to otherNode.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isNotEqualTo(org.neo4j.cypherdsl.core.Node)" class="member-name-link">isNotEqualTo</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;otherNode)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isNotEqualTo(org.neo4j.cypherdsl.core.Node)" class="member-name-link">isNotEqualTo</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;otherNode)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates a new condition whether this node is not equal to otherNode.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isNotNull()" class="member-name-link">isNotNull</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isNotNull()" class="member-name-link">isNotNull</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates a new condition based on this node whether it is not null.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isNull()" class="member-name-link">isNull</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isNull()" class="member-name-link">isNull</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates a new condition based on this node whether it is null.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#labels()" class="member-name-link">labels</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#labels()" class="member-name-link">labels</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a new function invocation returning the labels of this node.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Operation.html" title="class in org.neo4j.cypherdsl.core">Operation</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mutate(org.neo4j.cypherdsl.core.MapExpression)" class="member-name-link">mutate</a><wbr>(<a href="MapExpression.html" title="class in org.neo4j.cypherdsl.core">MapExpression</a>&nbsp;properties)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Creates an <a href="Operation.html" title="class in org.neo4j.cypherdsl.core"><code>Operation</code></a> mutating the properties of this container to a new
-value.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Operation.html" title="class in org.neo4j.cypherdsl.core">Operation</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mutate(org.neo4j.cypherdsl.core.Parameter)" class="member-name-link">mutate</a><wbr>(<a href="Parameter.html" title="class in org.neo4j.cypherdsl.core">Parameter</a>&lt;?&gt;&nbsp;parameter)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mutate(org.neo4j.cypherdsl.core.MapExpression)" class="member-name-link">mutate</a><wbr>(<a href="MapExpression.html" title="class in org.neo4j.cypherdsl.core">MapExpression</a>&nbsp;properties)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates an <a href="Operation.html" title="class in org.neo4j.cypherdsl.core"><code>Operation</code></a> mutating the properties of this container to a new
 value.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="#type-param-SELF" title="type parameter in NodeBase">SELF</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#named(java.lang.String)" class="member-name-link">named</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;newSymbolicName)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Operation.html" title="class in org.neo4j.cypherdsl.core">Operation</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#mutate(org.neo4j.cypherdsl.core.Parameter)" class="member-name-link">mutate</a><wbr>(<a href="Parameter.html" title="class in org.neo4j.cypherdsl.core">Parameter</a>&lt;?&gt;&nbsp;parameter)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Creates an <a href="Operation.html" title="class in org.neo4j.cypherdsl.core"><code>Operation</code></a> mutating the properties of this container to a new
+value.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="#type-param-SELF" title="type parameter in NodeBase">SELF</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#named(java.lang.String)" class="member-name-link">named</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;newSymbolicName)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates a copy of this node with a new symbolic name.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract <a href="#type-param-SELF" title="type parameter in NodeBase">SELF</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#named(org.neo4j.cypherdsl.core.SymbolicName)" class="member-name-link">named</a><wbr>(<a href="SymbolicName.html" title="class in org.neo4j.cypherdsl.core">SymbolicName</a>&nbsp;newSymbolicName)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract <a href="#type-param-SELF" title="type parameter in NodeBase">SELF</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#named(org.neo4j.cypherdsl.core.SymbolicName)" class="member-name-link">named</a><wbr>(<a href="SymbolicName.html" title="class in org.neo4j.cypherdsl.core">SymbolicName</a>&nbsp;newSymbolicName)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">This method needs to be implemented to provide new, type safe instances of this
 node.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="MapProjection.html" title="class in org.neo4j.cypherdsl.core">MapProjection</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#project(java.lang.Object...)" class="member-name-link">project</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>...&nbsp;entries)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="MapProjection.html" title="class in org.neo4j.cypherdsl.core">MapProjection</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#project(java.lang.Object...)" class="member-name-link">project</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>...&nbsp;entries)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates a map projection based on this container.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="MapProjection.html" title="class in org.neo4j.cypherdsl.core">MapProjection</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#project(java.util.List)" class="member-name-link">project</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>&gt;&nbsp;entries)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="MapProjection.html" title="class in org.neo4j.cypherdsl.core">MapProjection</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#project(java.util.List)" class="member-name-link">project</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>&gt;&nbsp;entries)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Unwraps the list of entries into an array before creating a projection out of it.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Property.html" title="interface in org.neo4j.cypherdsl.core">Property</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#property(java.lang.String)" class="member-name-link">property</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Property.html" title="interface in org.neo4j.cypherdsl.core">Property</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#property(java.lang.String)" class="member-name-link">property</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates a new <a href="Property.html" title="interface in org.neo4j.cypherdsl.core"><code>Property</code></a> associated with this element.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Property.html" title="interface in org.neo4j.cypherdsl.core">Property</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#property(java.lang.String...)" class="member-name-link">property</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>...&nbsp;names)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Property.html" title="interface in org.neo4j.cypherdsl.core">Property</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#property(java.lang.String...)" class="member-name-link">property</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>...&nbsp;names)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a new <a href="Property.html" title="interface in org.neo4j.cypherdsl.core"><code>Property</code></a> associated with this element.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Property.html" title="interface in org.neo4j.cypherdsl.core">Property</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#property(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">property</a><wbr>(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;lookup)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Property.html" title="interface in org.neo4j.cypherdsl.core">Property</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#property(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">property</a><wbr>(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;lookup)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates a new <a href="Property.html" title="interface in org.neo4j.cypherdsl.core"><code>Property</code></a> associated with this element.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Relationship.html" title="interface in org.neo4j.cypherdsl.core">Relationship</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#relationshipBetween(org.neo4j.cypherdsl.core.Node,java.lang.String...)" class="member-name-link">relationshipBetween</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;other,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Relationship.html" title="interface in org.neo4j.cypherdsl.core">Relationship</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#relationshipBetween(org.neo4j.cypherdsl.core.Node,java.lang.String...)" class="member-name-link">relationshipBetween</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;other,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>...&nbsp;types)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Starts building an undirected relationship between this <a href="Node.html" title="interface in org.neo4j.cypherdsl.core"><code>node</code></a> and the
 <code>other</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Relationship.html" title="interface in org.neo4j.cypherdsl.core">Relationship</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#relationshipFrom(org.neo4j.cypherdsl.core.Node,java.lang.String...)" class="member-name-link">relationshipFrom</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;other,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Relationship.html" title="interface in org.neo4j.cypherdsl.core">Relationship</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#relationshipFrom(org.neo4j.cypherdsl.core.Node,java.lang.String...)" class="member-name-link">relationshipFrom</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;other,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>...&nbsp;types)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Starts building an incoming relationship starting at the <code>other</code> <a href="Node.html" title="interface in org.neo4j.cypherdsl.core"><code>node</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Relationship.html" title="interface in org.neo4j.cypherdsl.core">Relationship</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#relationshipTo(org.neo4j.cypherdsl.core.Node,java.lang.String...)" class="member-name-link">relationshipTo</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;other,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Relationship.html" title="interface in org.neo4j.cypherdsl.core">Relationship</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#relationshipTo(org.neo4j.cypherdsl.core.Node,java.lang.String...)" class="member-name-link">relationshipTo</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;other,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>...&nbsp;types)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Starts building an outgoing relationship to the <code>other</code> <a href="Node.html" title="interface in org.neo4j.cypherdsl.core"><code>node</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Operation.html" title="class in org.neo4j.cypherdsl.core">Operation</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#set(org.neo4j.cypherdsl.core.MapExpression)" class="member-name-link">set</a><wbr>(<a href="MapExpression.html" title="class in org.neo4j.cypherdsl.core">MapExpression</a>&nbsp;properties)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Creates an <a href="Operation.html" title="class in org.neo4j.cypherdsl.core"><code>SET operation</code></a> setting the properties of this container
-to a new value.</div>
-</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Operation.html" title="class in org.neo4j.cypherdsl.core">Operation</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#set(org.neo4j.cypherdsl.core.Parameter)" class="member-name-link">set</a><wbr>(<a href="Parameter.html" title="class in org.neo4j.cypherdsl.core">Parameter</a>&lt;?&gt;&nbsp;parameter)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#set(org.neo4j.cypherdsl.core.MapExpression)" class="member-name-link">set</a><wbr>(<a href="MapExpression.html" title="class in org.neo4j.cypherdsl.core">MapExpression</a>&nbsp;properties)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates an <a href="Operation.html" title="class in org.neo4j.cypherdsl.core"><code>SET operation</code></a> setting the properties of this container
 to a new value.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="Operation.html" title="class in org.neo4j.cypherdsl.core">Operation</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#set(org.neo4j.cypherdsl.core.Parameter)" class="member-name-link">set</a><wbr>(<a href="Parameter.html" title="class in org.neo4j.cypherdsl.core">Parameter</a>&lt;?&gt;&nbsp;parameter)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Creates an <a href="Operation.html" title="class in org.neo4j.cypherdsl.core"><code>SET operation</code></a> setting the properties of this container
+to a new value.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Most <a href="ast/Visitable.html" title="interface in org.neo4j.cypherdsl.core.ast"><code>visitables</code></a> will render themselves into a Cypher fragment
 preceded with the actual classname.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="#type-param-SELF" title="type parameter in NodeBase">SELF</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withProperties(java.lang.Object...)" class="member-name-link">withProperties</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>...&nbsp;keysAndValues)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="#type-param-SELF" title="type parameter in NodeBase">SELF</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withProperties(java.lang.Object...)" class="member-name-link">withProperties</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>...&nbsp;keysAndValues)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates a copy of this property container with additional properties.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="#type-param-SELF" title="type parameter in NodeBase">SELF</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withProperties(java.util.Map)" class="member-name-link">withProperties</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>&gt;&nbsp;newProperties)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="#type-param-SELF" title="type parameter in NodeBase">SELF</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withProperties(java.util.Map)" class="member-name-link">withProperties</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>&gt;&nbsp;newProperties)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">A new object with a new set of properties.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract <a href="#type-param-SELF" title="type parameter in NodeBase">SELF</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#withProperties(org.neo4j.cypherdsl.core.MapExpression)" class="member-name-link">withProperties</a><wbr>(<a href="MapExpression.html" title="class in org.neo4j.cypherdsl.core">MapExpression</a>&nbsp;newProperties)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract <a href="#type-param-SELF" title="type parameter in NodeBase">SELF</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#withProperties(org.neo4j.cypherdsl.core.MapExpression)" class="member-name-link">withProperties</a><wbr>(<a href="MapExpression.html" title="class in org.neo4j.cypherdsl.core">MapExpression</a>&nbsp;newProperties)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">This method needs to be implemented to provide new, type safe instances of this
 node.</div>
 </div>
@@ -663,26 +657,6 @@ properties).</dd>
 <dd><code><a href="ast/Visitable.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)">accept</a></code>&nbsp;in interface&nbsp;<code><a href="ast/Visitable.html" title="interface in org.neo4j.cypherdsl.core.ast">Visitable</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>visitor</code> - the visitor to notify, must not be null.</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="hasLabels(org.neo4j.cypherdsl.core.LabelExpression)">
-<h3>hasLabels</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html" title="annotation interface in java.lang" class="external-link">@Deprecated</a>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html#forRemoval()" class="external-link">forRemoval</a>=true)
-</span><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></span>&nbsp;<span class="element-name">hasLabels</span><wbr><span class="parameters">(<a href="LabelExpression.html" title="class in org.neo4j.cypherdsl.core">LabelExpression</a>&nbsp;labels)</span></div>
-<div class="deprecation-block"><span class="deprecated-label">Deprecated, for removal: This API element is subject to removal in a future version.</span></div>
-<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="Node.html#hasLabels(org.neo4j.cypherdsl.core.LabelExpression)">Node</a></code></span></div>
-<div class="block">Returns a condition that checks for the presence of a label expression on a node.</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="Node.html#hasLabels(org.neo4j.cypherdsl.core.LabelExpression)">hasLabels</a></code>&nbsp;in interface&nbsp;<code><a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a></code></dd>
-<dt>Parameters:</dt>
-<dd><code>labels</code> - the labels to check</dd>
-<dt>Returns:</dt>
-<dd>a condition that checks whether this node has all the labels to query</dd>
 </dl>
 </div>
 </section>

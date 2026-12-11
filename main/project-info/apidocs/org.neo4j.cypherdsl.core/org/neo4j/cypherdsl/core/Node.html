@@ -80,7 +80,6 @@ initTheme();
 <li><a href="#named(java.lang.String)" tabindex="0">named(String)</a></li>
 <li><a href="#named(org.neo4j.cypherdsl.core.SymbolicName)" tabindex="0">named(SymbolicName)</a></li>
 <li><a href="#hasLabels(java.lang.String...)" tabindex="0">hasLabels(String...)</a></li>
-<li><a href="#hasLabels(org.neo4j.cypherdsl.core.LabelExpression)" tabindex="0">hasLabels(LabelExpression)</a></li>
 <li><a href="#hasLabels(org.neo4j.cypherdsl.core.Labels)" tabindex="0">hasLabels(Labels)</a></li>
 <li><a href="#isEqualTo(org.neo4j.cypherdsl.core.Node)" tabindex="0">isEqualTo(Node)</a></li>
 <li><a href="#isNotEqualTo(org.neo4j.cypherdsl.core.Node)" tabindex="0">isNotEqualTo(Node)</a></li>
@@ -168,58 +167,51 @@ extends <a href="PatternElement.html" title="interface in org.neo4j.cypherdsl.co
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">A condition that checks for the presence of labels on a node.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3 method-summary-table-tab6"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3 method-summary-table-tab6"><code><a href="#hasLabels(org.neo4j.cypherdsl.core.LabelExpression)" class="member-name-link">hasLabels</a><wbr>(<a href="LabelExpression.html" title="class in org.neo4j.cypherdsl.core">LabelExpression</a>&nbsp;labels)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3 method-summary-table-tab6">
-<div class="block"><span class="deprecated-label">Deprecated, for removal: This API element is subject to removal in a future version.</span>
-<div class="deprecation-comment">use <a href="#hasLabels(org.neo4j.cypherdsl.core.Labels)"><code>hasLabels(Labels)</code></a></div>
-</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#hasLabels(org.neo4j.cypherdsl.core.Labels)" class="member-name-link">hasLabels</a><wbr>(<a href="Labels.html" title="class in org.neo4j.cypherdsl.core">Labels</a>&nbsp;labels)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#hasLabels(org.neo4j.cypherdsl.core.Labels)" class="member-name-link">hasLabels</a><wbr>(<a href="Labels.html" title="class in org.neo4j.cypherdsl.core">Labels</a>&nbsp;labels)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Returns a condition that checks for the presence of a label expression on a node.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3 method-summary-table-tab6"><code><a href="FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3 method-summary-table-tab6"><code><a href="#internalId()" class="member-name-link">internalId</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3 method-summary-table-tab6">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3 method-summary-table-tab6"><code><a href="FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3 method-summary-table-tab6"><code><a href="#internalId()" class="member-name-link">internalId</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3 method-summary-table-tab6">
 <div class="block"><span class="deprecated-label">Deprecated.</span>
 <div class="deprecation-comment">Use <a href="#elementId()"><code>elementId()</code></a></div>
 </div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#isEqualTo(org.neo4j.cypherdsl.core.Node)" class="member-name-link">isEqualTo</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;otherNode)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#isEqualTo(org.neo4j.cypherdsl.core.Node)" class="member-name-link">isEqualTo</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;otherNode)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Creates a new condition whether this node is equal to otherNode.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#isNotEqualTo(org.neo4j.cypherdsl.core.Node)" class="member-name-link">isNotEqualTo</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;otherNode)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#isNotEqualTo(org.neo4j.cypherdsl.core.Node)" class="member-name-link">isNotEqualTo</a><wbr>(<a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a>&nbsp;otherNode)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Creates a new condition whether this node is not equal to otherNode.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#isNotNull()" class="member-name-link">isNotNull</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#isNotNull()" class="member-name-link">isNotNull</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Creates a new condition based on this node whether it is not null.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#isNull()" class="member-name-link">isNull</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#isNull()" class="member-name-link">isNull</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Creates a new condition based on this node whether it is null.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#labels()" class="member-name-link">labels</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#labels()" class="member-name-link">labels</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Returns a new function invocation returning the labels of this node.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#named(java.lang.String)" class="member-name-link">named</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;newSymbolicName)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#named(java.lang.String)" class="member-name-link">named</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;newSymbolicName)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Creates a copy of this node with a new symbolic name.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#named(org.neo4j.cypherdsl.core.SymbolicName)" class="member-name-link">named</a><wbr>(<a href="SymbolicName.html" title="class in org.neo4j.cypherdsl.core">SymbolicName</a>&nbsp;newSymbolicName)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Node.html" title="interface in org.neo4j.cypherdsl.core">Node</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#named(org.neo4j.cypherdsl.core.SymbolicName)" class="member-name-link">named</a><wbr>(<a href="SymbolicName.html" title="class in org.neo4j.cypherdsl.core">SymbolicName</a>&nbsp;newSymbolicName)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Creates a copy of this node with a new symbolic name.</div>
 </div>
 </div>
@@ -476,27 +468,6 @@ preceded with the actual classname.</div>
 <dd><code>labelsToQuery</code> - a list of labels to query</dd>
 <dt>Returns:</dt>
 <dd>a condition that checks whether this node has all the labels to query</dd>
-</dl>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="hasLabels(org.neo4j.cypherdsl.core.LabelExpression)">
-<h3>hasLabels</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html" title="annotation interface in java.lang" class="external-link">@Deprecated</a>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html#forRemoval()" class="external-link">forRemoval</a>=true)
-</span><span class="return-type"><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></span>&nbsp;<span class="element-name">hasLabels</span><wbr><span class="parameters">(<a href="LabelExpression.html" title="class in org.neo4j.cypherdsl.core">LabelExpression</a>&nbsp;labels)</span></div>
-<div class="deprecation-block"><span class="deprecated-label">Deprecated, for removal: This API element is subject to removal in a future version.</span>
-<div class="deprecation-comment">use <a href="#hasLabels(org.neo4j.cypherdsl.core.Labels)"><code>hasLabels(Labels)</code></a></div>
-</div>
-<div class="block">Returns a condition that checks for the presence of a label expression on a node.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>labels</code> - the labels to check</dd>
-<dt>Returns:</dt>
-<dd>a condition that checks whether this node has all the labels to query</dd>
-<dt>Since:</dt>
-<dd>2024.3.0</dd>
 </dl>
 </div>
 </section>
