@@ -97,7 +97,19 @@ initTheme();
      since="1.0")
 </span><span class="modifiers">public non-sealed interface </span><span class="element-name type-name-label">Named</span><span class="extends-implements">
 extends <a href="IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a></span></div>
-<div class="block">A named thing exposes <a href="#getSymbolicName()"><code>getSymbolicName()</code></a>, making the thing identifiable.</div>
+<div class="block">A thing that can be identified by a <a href="SymbolicName.html" title="class in org.neo4j.cypherdsl.core"><code>symbolic name</code></a>. Despite the
+name of this interface, implementing it does not mean an instance actually has a name:
+<a href="#getSymbolicName()"><code>getSymbolicName()</code></a> returns an <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Optional.html" title="class in java.util" class="external-link"><code>Optional</code></a> that is empty for anonymous
+elements.
+<p>
+The most prominent implementations are <a href="Node.html" title="interface in org.neo4j.cypherdsl.core"><code>nodes</code></a> and <a href="Relationship.html" title="interface in org.neo4j.cypherdsl.core"><code>relationships</code></a> (via <a href="PropertyContainer.html" title="interface in org.neo4j.cypherdsl.core"><code>PropertyContainer</code></a>), which are not named by default: a node
+created through <a href="Cypher.html#node(java.lang.String,java.lang.String...)"><code>Cypher.node(String, String...)</code></a> stays anonymous until it is
+given a name with <a href="Node.html#named(java.lang.String)"><code>Node.named(String)</code></a>. A <a href="NamedPath.html" title="class in org.neo4j.cypherdsl.core"><code>NamedPath</code></a>, on the other hand,
+always has a name.
+<p>
+Operations that need to refer to the element, such as <a href="#asExpression()"><code>asExpression()</code></a> or
+<a href="#getRequiredSymbolicName()"><code>getRequiredSymbolicName()</code></a>, throw an <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalStateException.html" title="class in java.lang" class="external-link"><code>IllegalStateException</code></a> when used on
+an element without a name.</div>
 <dl class="notes">
 <dt>Since:</dt>
 <dd>1.0</dd>

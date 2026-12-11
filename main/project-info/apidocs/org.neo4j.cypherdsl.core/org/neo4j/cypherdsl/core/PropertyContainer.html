@@ -100,8 +100,9 @@ initTheme();
      since="1.1")
 </span><span class="modifiers">public interface </span><span class="element-name type-name-label">PropertyContainer</span><span class="extends-implements">
 extends <a href="Named.html" title="interface in org.neo4j.cypherdsl.core">Named</a>, <a href="PropertyAccessor.html" title="interface in org.neo4j.cypherdsl.core">PropertyAccessor</a></span></div>
-<div class="block">A container having properties. A property container must be <a href="Named.html" title="interface in org.neo4j.cypherdsl.core"><code>Named</code></a> with a non
-empty name to be able to refer to properties.</div>
+<div class="block">A container having properties. A property container is <a href="Named.html" title="interface in org.neo4j.cypherdsl.core"><code>Named</code></a>, but that does not
+imply it has a name: containers such as <a href="Node.html" title="interface in org.neo4j.cypherdsl.core"><code>nodes</code></a> and <a href="Relationship.html" title="interface in org.neo4j.cypherdsl.core"><code>relationships</code></a> are anonymous by default. A container must have a symbolic name to be
+able to refer to its properties or to create operations or projections from it.</div>
 <dl class="notes">
 <dt>Since:</dt>
 <dd>1.1</dd>
