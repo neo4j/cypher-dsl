@@ -65,17 +65,6 @@ public interface Node
 	 * Returns a condition that checks for the presence of a label expression on a node.
 	 * @param labels the labels to check
 	 * @return a condition that checks whether this node has all the labels to query
-	 * @since 2024.3.0
-	 * @deprecated use {@link #hasLabels(Labels)}
-	 */
-	@Deprecated(forRemoval = true)
-	@SuppressWarnings("removal")
-	Condition hasLabels(LabelExpression labels);
-
-	/**
-	 * Returns a condition that checks for the presence of a label expression on a node.
-	 * @param labels the labels to check
-	 * @return a condition that checks whether this node has all the labels to query
 	 * @since 2025.1.0
 	 */
 	Condition hasLabels(Labels labels);
