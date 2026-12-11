@@ -102,17 +102,51 @@ initTheme();
 <div class="col-last odd-row-color">
 <div class="block">Creates an alias for this node.</div>
 </div>
+<div class="col-first even-row-color"><code><a href="../AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">LetItem.</span><code><a href="../LetItem.html#getBinding()" class="member-name-link">getBinding</a>()</code></div>
+<div class="col-last even-row-color">
+<div class="block">Returns the expression bound to a variable, the variable is the alias.</div>
+</div>
 </div>
 <div class="caption"><span>Methods in <a href="../package-summary.html">org.neo4j.cypherdsl.core</a> with parameters of type <a href="../AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a></span></div>
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static <a href="../StatementBuilder.OngoingReading.html" title="interface in org.neo4j.cypherdsl.core">StatementBuilder.OngoingReading</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#let(org.neo4j.cypherdsl.core.AliasedExpression...)" class="member-name-link">let</a><wbr>(<a href="../AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a>...&nbsp;items)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Starts building a statement starting with a <code>LET</code> clause, binding each
+expression to its alias.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="../StatementBuilder.OngoingReading.html" title="interface in org.neo4j.cypherdsl.core">StatementBuilder.OngoingReading</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">ExposesLet.</span><code><a href="../ExposesLet.html#let(org.neo4j.cypherdsl.core.AliasedExpression...)" class="member-name-link">let</a><wbr>(<a href="../AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a>...&nbsp;items)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Adds a <code>LET</code> clause, binding each expression to its alias, for example
+<code>let(n.property("name").as("name"))</code> renders as <code>LET name = n.name</code>.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="../ExposesCall.ExposesYield.html#type-param-T" title="type parameter in ExposesCall.ExposesYield">T</a></code></div>
 <div class="col-second even-row-color"><span class="type-name-label">ExposesCall.ExposesYield.</span><code><a href="../ExposesCall.ExposesYield.html#yield(org.neo4j.cypherdsl.core.AliasedExpression...)" class="member-name-link">yield</a><wbr>(<a href="../AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a>...&nbsp;aliasedResultFields)</code></div>
 <div class="col-last even-row-color">
 <div class="block">Adds the given items to the YIELD clause of the generated call and
 uses new aliases in the generated call.</div>
+</div>
+</div>
+<div class="caption"><span>Method parameters in <a href="../package-summary.html">org.neo4j.cypherdsl.core</a> with type arguments of type <a href="../AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a></span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Method</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#let(java.util.List)" class="member-name-link">let</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="../AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a>&gt;&nbsp;items)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates a <a href="../LetClause.html" title="class in org.neo4j.cypherdsl.core"><code>LET clause</code></a>, binding each of the aliased expressions to
+its alias.</div>
+</div>
+<div class="col-first odd-row-color"><code>default <a href="../StatementBuilder.OngoingReading.html" title="interface in org.neo4j.cypherdsl.core">StatementBuilder.OngoingReading</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">ExposesLet.</span><code><a href="../ExposesLet.html#let(java.util.Collection)" class="member-name-link">let</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a>&gt;&nbsp;items)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Adds a <code>LET</code> clause, binding each expression to its alias.</div>
 </div>
 </div>
 </section>

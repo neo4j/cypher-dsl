@@ -74,6 +74,8 @@ initTheme();
 <li><a href="#with(org.neo4j.cypherdsl.core.Return,org.neo4j.cypherdsl.core.Where)" tabindex="0">with(Return, Where)</a></li>
 <li><a href="#remove(java.util.List)" tabindex="0">remove(List)</a></li>
 <li><a href="#set(java.util.List)" tabindex="0">set(List)</a></li>
+<li><a href="#filter(org.neo4j.cypherdsl.core.Expression)" tabindex="0">filter(Expression)</a></li>
+<li><a href="#let(java.util.List)" tabindex="0">let(List)</a></li>
 <li><a href="#unwind(org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.SymbolicName)" tabindex="0">unwind(Expression, SymbolicName)</a></li>
 <li><a href="#loadCSV(boolean,org.neo4j.cypherdsl.core.StringLiteral,org.neo4j.cypherdsl.core.SymbolicName,java.lang.String)" tabindex="0">loadCSV(boolean, StringLiteral, SymbolicName, String)</a></li>
 <li><a href="#callClause(java.util.List,java.lang.String,java.util.List,java.util.List,org.neo4j.cypherdsl.core.Where)" tabindex="0">callClause(List, String, List, List, Where)</a></li>
@@ -163,11 +165,22 @@ given variables, such as <code>CALL (a, b) {}</code>.</div>
 <div class="block">Builds a <code>DELETE</code> clause.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#forEach(org.neo4j.cypherdsl.core.SymbolicName,org.neo4j.cypherdsl.core.Expression,java.util.List)" class="member-name-link">forEach</a><wbr>(<a href="SymbolicName.html" title="class in org.neo4j.cypherdsl.core">SymbolicName</a>&nbsp;v,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#filter(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">filter</a><wbr>(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;condition)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Creates a <a href="FilterClause.html" title="class in org.neo4j.cypherdsl.core"><code>FILTER clause</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#forEach(org.neo4j.cypherdsl.core.SymbolicName,org.neo4j.cypherdsl.core.Expression,java.util.List)" class="member-name-link">forEach</a><wbr>(<a href="SymbolicName.html" title="class in org.neo4j.cypherdsl.core">SymbolicName</a>&nbsp;v,
  <a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a>&gt;&nbsp;updatingClauses)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Creates a literal for each clause.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#let(java.util.List)" class="member-name-link">let</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a>&gt;&nbsp;items)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Creates a <a href="LetClause.html" title="class in org.neo4j.cypherdsl.core"><code>LET clause</code></a>, binding each of the aliased expressions to
+its alias.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#loadCSV(boolean,org.neo4j.cypherdsl.core.StringLiteral,org.neo4j.cypherdsl.core.SymbolicName,java.lang.String)" class="member-name-link">loadCSV</a><wbr>(boolean&nbsp;withHeaders,
@@ -392,6 +405,42 @@ shall be removed</dd>
 shall be set</dd>
 <dt>Returns:</dt>
 <dd>an immutable set clause</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="filter(org.neo4j.cypherdsl.core.Expression)">
+<h3>filter</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></span>&nbsp;<span class="element-name">filter</span><wbr><span class="parameters">(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;condition)</span></div>
+<div class="block">Creates a <a href="FilterClause.html" title="class in org.neo4j.cypherdsl.core"><code>FILTER clause</code></a>. <code>FILTER</code> is a Cypher 25
+construct.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>condition</code> - the condition to filter on</dd>
+<dt>Returns:</dt>
+<dd>an immutable filter clause</dd>
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="let(java.util.List)">
+<h3>let</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></span>&nbsp;<span class="element-name">let</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a>&gt;&nbsp;items)</span></div>
+<div class="block">Creates a <a href="LetClause.html" title="class in org.neo4j.cypherdsl.core"><code>LET clause</code></a>, binding each of the aliased expressions to
+its alias. <code>LET</code> is a Cypher 25 construct.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>items</code> - the expressions to bind, must not be empty</dd>
+<dt>Returns:</dt>
+<dd>an immutable let clause</dd>
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
 </dl>
 </div>
 </section>

@@ -87,6 +87,8 @@ initTheme();
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ConstantCondition.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ConstantCondition.html" title="class in org.neo4j.cypherdsl.core">ConstantCondition</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/FilterClause.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/FilterClause.html" title="class in org.neo4j.cypherdsl.core">FilterClause</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Finish.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Finish.html" title="class in org.neo4j.cypherdsl.core">Finish</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Foreach.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Foreach.html" title="class in org.neo4j.cypherdsl.core">Foreach</a></dt>
@@ -102,6 +104,10 @@ initTheme();
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/KeyValueMapEntry.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/KeyValueMapEntry.html" title="class in org.neo4j.cypherdsl.core">KeyValueMapEntry</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Labels.Value.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in record class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Labels.Value.html" title="class in org.neo4j.cypherdsl.core">Labels.Value</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetClause.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetClause.html" title="class in org.neo4j.cypherdsl.core">LetClause</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetItem.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetItem.html" title="class in org.neo4j.cypherdsl.core">LetItem</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Limit.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Limit.html" title="class in org.neo4j.cypherdsl.core">Limit</a></dt>
 <dd>&nbsp;</dd>
@@ -1402,6 +1408,10 @@ definition.</div>
 <dd>
 <div class="block">A step exposing a <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesCreate.html#create(org.neo4j.cypherdsl.core.PatternElement...)"><code>ExposesCreate.create(PatternElement...)</code></a> method.</div>
 </dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesFilter.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">ExposesFilter</a> - Interface in <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/package-summary.html">org.neo4j.cypherdsl.core</a></dt>
+<dd>
+<div class="block">A step exposing a <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesFilter.html#filter(org.neo4j.cypherdsl.core.Condition)"><code>ExposesFilter.filter(Condition)</code></a> method.</div>
+</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesFinish.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">ExposesFinish</a> - Interface in <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/package-summary.html">org.neo4j.cypherdsl.core</a></dt>
 <dd>
 <div class="block">A step to finish the query without the need to return anything.</div>
@@ -1410,6 +1420,10 @@ definition.</div>
 <dd>
 <div class="block">A step exposing a several <code>using</code> methods that are provide entry points of adding
 advanced query hints.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLet.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">ExposesLet</a> - Interface in <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/package-summary.html">org.neo4j.cypherdsl.core</a></dt>
+<dd>
+<div class="block">A step exposing a <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLet.html#let(org.neo4j.cypherdsl.core.AliasedExpression...)"><code>ExposesLet.let(AliasedExpression...)</code></a> method.</div>
 </dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLoadCSV.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">ExposesLoadCSV</a> - Interface in <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/package-summary.html">org.neo4j.cypherdsl.core</a></dt>
 <dd>
@@ -1488,6 +1502,30 @@ etc.</div>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html#file()" class="member-name-link">file()</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html" title="class in org.neo4j.cypherdsl.core">Cypher</a></dt>
 <dd>
 <div class="block">Creates a function invocation for <code>file({})</code>.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html#filter(org.neo4j.cypherdsl.core.Condition)" class="member-name-link">filter(Condition)</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html" title="class in org.neo4j.cypherdsl.core">Cypher</a></dt>
+<dd>
+<div class="block">Starts building a statement starting with a <code>FILTER</code> clause.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesFilter.html#filter(org.neo4j.cypherdsl.core.Condition)" class="member-name-link">filter(Condition)</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesFilter.html" title="interface in org.neo4j.cypherdsl.core">ExposesFilter</a></dt>
+<dd>
+<div class="block">Adds a <code>FILTER</code> clause, filtering the rows of the query so far.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Clauses.html#filter(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">filter(Expression)</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Clauses.html" title="class in org.neo4j.cypherdsl.core">Clauses</a></dt>
+<dd>
+<div class="block">Creates a <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/FilterClause.html" title="class in org.neo4j.cypherdsl.core"><code>FILTER clause</code></a>.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesFilter.html#filter(org.neo4j.cypherdsl.core.RelationshipPattern)" class="member-name-link">filter(RelationshipPattern)</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesFilter.html" title="interface in org.neo4j.cypherdsl.core">ExposesFilter</a></dt>
+<dd>
+<div class="block">Adds a <code>FILTER</code> clause based on a path pattern.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/StatementCatalog.Clause.html#FILTER" class="member-name-link">FILTER</a> - Enum constant in enum class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/StatementCatalog.Clause.html" title="enum class in org.neo4j.cypherdsl.core">StatementCatalog.Clause</a></dt>
+<dd>
+<div class="block">The comparison was used in a <code>FILTER</code> clause.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/FilterClause.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">FilterClause</a> - Class in <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/package-summary.html">org.neo4j.cypherdsl.core</a></dt>
+<dd>
+<div class="block">The <code>FILTER</code> clause, filtering the rows of a query.</div>
 </dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesFinish.html#finish()" class="member-name-link">finish()</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesFinish.html" title="interface in org.neo4j.cypherdsl.core">ExposesFinish</a></dt>
 <dd>&nbsp;</dd>
@@ -1582,6 +1620,10 @@ condition as keys and a set of all comparisons they appeared in.</div>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/StatementCatalog.html#getAllTokens()" class="member-name-link">getAllTokens()</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/StatementCatalog.html" title="interface in org.neo4j.cypherdsl.core">StatementCatalog</a></dt>
 <dd>
 <div class="block">Returns a collection of all tokens used in the analyzed statement.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetItem.html#getBinding()" class="member-name-link">getBinding()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetItem.html" title="class in org.neo4j.cypherdsl.core">LetItem</a></dt>
+<dd>
+<div class="block">Returns the expression bound to a variable, the variable is the alias.</div>
 </dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Statement.html#getCatalog()" class="member-name-link">getCatalog()</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a></dt>
 <dd>
@@ -2501,6 +2543,50 @@ expression resolves to.</div>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Operator.html#LESS_THAN_OR_EQUAL_TO" class="member-name-link">LESS_THAN_OR_EQUAL_TO</a> - Enum constant in enum class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a></dt>
 <dd>
 <div class="block">&le; comparison.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html#let(java.lang.String,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">let(String, Expression)</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html" title="class in org.neo4j.cypherdsl.core">Cypher</a></dt>
+<dd>
+<div class="block">Starts building a statement starting with a <code>LET</code> clause, binding a single
+value to a variable.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLet.html#let(java.lang.String,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">let(String, Expression)</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLet.html" title="interface in org.neo4j.cypherdsl.core">ExposesLet</a></dt>
+<dd>
+<div class="block">Adds a <code>LET</code> clause, binding a single value to a variable, for example
+<code>let("name", n.property("name"))</code> renders as <code>LET name = n.name</code>.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLet.html#let(java.util.Collection)" class="member-name-link">let(Collection)</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLet.html" title="interface in org.neo4j.cypherdsl.core">ExposesLet</a></dt>
+<dd>
+<div class="block">Adds a <code>LET</code> clause, binding each expression to its alias.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Clauses.html#let(java.util.List)" class="member-name-link">let(List)</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Clauses.html" title="class in org.neo4j.cypherdsl.core">Clauses</a></dt>
+<dd>
+<div class="block">Creates a <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetClause.html" title="class in org.neo4j.cypherdsl.core"><code>LET clause</code></a>, binding each of the aliased expressions to
+its alias.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html#let(org.neo4j.cypherdsl.core.AliasedExpression...)" class="member-name-link">let(AliasedExpression...)</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html" title="class in org.neo4j.cypherdsl.core">Cypher</a></dt>
+<dd>
+<div class="block">Starts building a statement starting with a <code>LET</code> clause, binding each
+expression to its alias.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLet.html#let(org.neo4j.cypherdsl.core.AliasedExpression...)" class="member-name-link">let(AliasedExpression...)</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLet.html" title="interface in org.neo4j.cypherdsl.core">ExposesLet</a></dt>
+<dd>
+<div class="block">Adds a <code>LET</code> clause, binding each expression to its alias, for example
+<code>let(n.property("name").as("name"))</code> renders as <code>LET name = n.name</code>.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLet.html#let(org.neo4j.cypherdsl.core.SymbolicName,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">let(SymbolicName, Expression)</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesLet.html" title="interface in org.neo4j.cypherdsl.core">ExposesLet</a></dt>
+<dd>
+<div class="block">Adds a <code>LET</code> clause, binding a single value to a variable, for example
+<code>let(Cypher.name("name"), n.property("name"))</code> renders as
+<code>LET name = n.name</code>.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetClause.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">LetClause</a> - Class in <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/package-summary.html">org.neo4j.cypherdsl.core</a></dt>
+<dd>
+<div class="block">The <code>LET</code> clause, binding the values of expressions to new variables while
+keeping all variables already in scope.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetItem.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">LetItem</a> - Class in <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/package-summary.html">org.neo4j.cypherdsl.core</a></dt>
+<dd>
+<div class="block">A single item of a <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetClause.html" title="class in org.neo4j.cypherdsl.core"><code>LET clause</code></a>, binding an expression to a variable.</div>
 </dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LabelExpression.html#lhs()" class="member-name-link">lhs()</a> - Method in record class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LabelExpression.html" title="class in org.neo4j.cypherdsl.core">LabelExpression</a></dt>
 <dd>
@@ -4856,7 +4942,11 @@ understands it.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Delete.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Delete.html" title="class in org.neo4j.cypherdsl.core">Delete</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/FilterClause.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/FilterClause.html" title="class in org.neo4j.cypherdsl.core">FilterClause</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Foreach.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Foreach.html" title="class in org.neo4j.cypherdsl.core">Foreach</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetClause.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetClause.html" title="class in org.neo4j.cypherdsl.core">LetClause</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Match.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Match.html" title="class in org.neo4j.cypherdsl.core">Match</a></dt>
 <dd>&nbsp;</dd>
@@ -4898,6 +4988,8 @@ preceded with the actual classname.</div>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetItem.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LetItem.html" title="class in org.neo4j.cypherdsl.core">LetItem</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Limit.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Limit.html" title="class in org.neo4j.cypherdsl.core">Limit</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ListExpression.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ListExpression.html" title="class in org.neo4j.cypherdsl.core">ListExpression</a></dt>

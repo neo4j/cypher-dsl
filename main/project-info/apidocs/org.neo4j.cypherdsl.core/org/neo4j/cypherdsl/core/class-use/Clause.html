@@ -115,15 +115,26 @@ CALL subquery.</div>
 <div class="block">See <a href="https://s3.amazonaws.com/artifacts.opencypher.org/M15/railroad/Delete.html">Delete</a>.</div>
 </div>
 <div class="col-first even-row-color"><code>final class&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../Finish.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">Finish</a></code></div>
+<div class="col-second even-row-color"><code><a href="../FilterClause.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">FilterClause</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Representation of the <code>FINISH</code> clause.</div>
+<div class="block">The <code>FILTER</code> clause, filtering the rows of a query.</div>
 </div>
 <div class="col-first odd-row-color"><code>final class&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../Foreach.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">Foreach</a></code></div>
+<div class="col-second odd-row-color"><code><a href="../Finish.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">Finish</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">Representation of the <code>FINISH</code> clause.</div>
+</div>
+<div class="col-first even-row-color"><code>final class&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../Foreach.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">Foreach</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Represents the FOREACH clause and is currently only producible via the
 Cypher-Parser.</div>
+</div>
+<div class="col-first odd-row-color"><code>final class&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="../LetClause.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">LetClause</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The <code>LET</code> clause, binding the values of expressions to new variables while
+keeping all variables already in scope.</div>
 </div>
 <div class="col-first even-row-color"><code>final class&nbsp;</code></div>
 <div class="col-second even-row-color"><code><a href="../Match.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">Match</a></code></div>
@@ -215,11 +226,22 @@ given variables, such as <code>CALL (a, b) {}</code>.</div>
 <div class="block">Builds a <code>DELETE</code> clause.</div>
 </div>
 <div class="col-first even-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#forEach(org.neo4j.cypherdsl.core.SymbolicName,org.neo4j.cypherdsl.core.Expression,java.util.List)" class="member-name-link">forEach</a><wbr>(<a href="../SymbolicName.html" title="class in org.neo4j.cypherdsl.core">SymbolicName</a>&nbsp;v,
+<div class="col-second even-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#filter(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">filter</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;condition)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates a <a href="../FilterClause.html" title="class in org.neo4j.cypherdsl.core"><code>FILTER clause</code></a>.</div>
+</div>
+<div class="col-first odd-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#forEach(org.neo4j.cypherdsl.core.SymbolicName,org.neo4j.cypherdsl.core.Expression,java.util.List)" class="member-name-link">forEach</a><wbr>(<a href="../SymbolicName.html" title="class in org.neo4j.cypherdsl.core">SymbolicName</a>&nbsp;v,
  <a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;list,
  <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a>&gt;&nbsp;updatingClauses)</code></div>
-<div class="col-last even-row-color">
+<div class="col-last odd-row-color">
 <div class="block">Creates a literal for each clause.</div>
+</div>
+<div class="col-first even-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#let(java.util.List)" class="member-name-link">let</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="../AliasedExpression.html" title="class in org.neo4j.cypherdsl.core">AliasedExpression</a>&gt;&nbsp;items)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates a <a href="../LetClause.html" title="class in org.neo4j.cypherdsl.core"><code>LET clause</code></a>, binding each of the aliased expressions to
+its alias.</div>
 </div>
 <div class="col-first odd-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
 <div class="col-second odd-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#loadCSV(boolean,org.neo4j.cypherdsl.core.StringLiteral,org.neo4j.cypherdsl.core.SymbolicName,java.lang.String)" class="member-name-link">loadCSV</a><wbr>(boolean&nbsp;withHeaders,

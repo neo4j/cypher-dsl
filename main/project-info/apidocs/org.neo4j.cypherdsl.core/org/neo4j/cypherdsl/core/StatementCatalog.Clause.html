@@ -74,6 +74,7 @@ initTheme();
 <li><a href="#MERGE" tabindex="0">MERGE</a></li>
 <li><a href="#DELETE" tabindex="0">DELETE</a></li>
 <li><a href="#WITH" tabindex="0">WITH</a></li>
+<li><a href="#FILTER" tabindex="0">FILTER</a></li>
 <li><a href="#UNKNOWN" tabindex="0">UNKNOWN</a></li>
 </ol>
 </li>
@@ -144,20 +145,24 @@ initTheme();
 <div class="col-last odd-row-color">
 <div class="block">The comparison was used in a <code>DELETE</code> clause.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#MATCH" class="member-name-link">MATCH</a></code></div>
+<div class="col-first even-row-color"><code><a href="#FILTER" class="member-name-link">FILTER</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">The comparison was used in a <code>FILTER</code> clause.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#MATCH" class="member-name-link">MATCH</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The comparison was used in a <code>MATCH</code> clause.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#MERGE" class="member-name-link">MERGE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#MERGE" class="member-name-link">MERGE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The comparison was used in a <code>MERGE</code> clause.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#UNKNOWN" class="member-name-link">UNKNOWN</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#UNKNOWN" class="member-name-link">UNKNOWN</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Used in case the analysis could not determine a clause.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#WITH" class="member-name-link">WITH</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#WITH" class="member-name-link">WITH</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The comparison was used in a <code>WITH</code> clause.</div>
 </div>
 </div>
@@ -249,6 +254,19 @@ the order they are declared.</div>
 <div class="block">The comparison was used in a <code>WITH</code> clause. The <code>WITH</code> clause is
 different to the <code>WHERE</code> clause as here "WHERE simply filters the
 results." (quoting from <a href="https://neo4j.com/docs/cypher-manual/current/clauses/where/">where</a>).</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="FILTER">
+<h3>FILTER</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="StatementCatalog.Clause.html" title="enum class in org.neo4j.cypherdsl.core">StatementCatalog.Clause</a></span>&nbsp;<span class="element-name">FILTER</span></div>
+<div class="block">The comparison was used in a <code>FILTER</code> clause.</div>
+<dl class="notes">
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
 </div>
 </section>
 </li>
