@@ -4,6 +4,14 @@
 
 ==== Noteworthy
 
+===== Support for parsing Cypher 25 proper
+
+We use the same Antlr grammar that Neo4j has been using for a while. This allows our parser module to parse Cypher 25 from now on. The surface to our parser did not change and all previous functions such as listeners and elements that are enforced, still work exactly as before. Thanks a ton to my colleague and friend @loveleif for nudging me now for a while to do this AND to do it the right way (using the grammar directly, instead of the Neo4j generated classes and applying the Antlr visitor approach).
+
+To make this a bit meaningful, our own AST learned a bunch of new constructs, such as the `NEXT`, `LET` and `FILTER` clauses plus the new temporal conditions coming with Neo4j 2026.11.
+
+===== Immutable statement builder
+
 The statement builder is now immutable, as the documentation always stated.
 Each step returns a new builder that no longer can accidentally change prior steps it has been invoked on.
 In turn, any intermediate step can be reused to derive several, independent statements from it:
@@ -21,6 +29,13 @@ WARNING: This is a breaking change for code that ignores the result of a step an
 Such a step has no effect anymore.
 Always use the object returned by a step, for example `step = step.optionalMatch(node)` instead of `step.optionalMatch(node)`.
 
+==== 🚀 Features
+
+* Add new `NEO4J_2026' dialect and support for sequential queries (`NEXT`). (#1685)
+* Replace the JavaCC parser with Neo4j's ANTLR based Cypher 25 parser. (#1684)
+* Add support for the Cypher 25 temporal comparison operators. (#1688)
+* Add support for the Cypher 25 `FILTER` and `LET` clauses. (#1687)
+
 ==== 🐛 Bug Fixes
 
 * Make the statement builder and all its intermediate steps immutable. (#907)
@@ -28,3 +43,28 @@ Always use the object returned by a step, for example `step = step.optionalMatch
 * Render `FINISH` after standalone procedure calls yielding items.
 * Don't drop the preceding clauses when using `withFieldTerminator` after `LOAD CSV`.
 * Don't lose the sort items when building a statement twice from the same step.
+* Translate extended simple `CASE` expressions correctly. (#1689)
+
+==== 🔄️ Refactorings
+
+* Remove deprecated constructs. (#1691)
+
+==== 📖 Documentation
+
+* Clarify that `Named` does not imply an actual name. (#1690)
+
+==== 🧹 Housekeeping
+
+* Dependency upgrades:
+** Bump org.checkerframework:checker-qual (#1675)
+** Bump org.codehaus.mojo:flatten-maven-plugin (#1677)
+** Bump com.puppycrawl.tools:checkstyle from 14.4.0 to 14.5.0 (#1676)
+** Bump com.google.guava:guava (#1678)
+** Bump com.github.siom79.japicmp:japicmp-maven-plugin (#1679)
+** Bump org.codehaus.mojo:exec-maven-plugin (#1680)
+** Bump org.apache.maven:apache-maven from 3.10.0 to 3.10.2 (#1681)
+** Bump org.graalvm.buildtools:native-maven-plugin (#1682)
+
+==== 🛠 Build
+
+* Don't run Quarkus tests on JDK 17. (#1674)
