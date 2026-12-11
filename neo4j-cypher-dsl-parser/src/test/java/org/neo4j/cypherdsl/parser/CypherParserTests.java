@@ -41,15 +41,18 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.cypherdsl.core.AliasedExpression;
 import org.neo4j.cypherdsl.core.Clause;
 import org.neo4j.cypherdsl.core.Clauses;
+import org.neo4j.cypherdsl.core.Comparison;
 import org.neo4j.cypherdsl.core.Cypher;
 import org.neo4j.cypherdsl.core.Expression;
 import org.neo4j.cypherdsl.core.FunctionInvocation;
 import org.neo4j.cypherdsl.core.Literal;
 import org.neo4j.cypherdsl.core.Match;
 import org.neo4j.cypherdsl.core.Node;
+import org.neo4j.cypherdsl.core.Operator;
 import org.neo4j.cypherdsl.core.Parameter;
 import org.neo4j.cypherdsl.core.RelationshipPattern;
 import org.neo4j.cypherdsl.core.Statement;
+import org.neo4j.cypherdsl.core.StatementCatalog;
 import org.neo4j.cypherdsl.core.Where;
 import org.neo4j.cypherdsl.core.renderer.Configuration;
 import org.neo4j.cypherdsl.core.renderer.Dialect;
@@ -767,6 +770,41 @@ class CypherParserTests {
 					""")
 	void filterAndLet(String input, String expected) {
 		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiterString = "=>",
+			textBlock = """
+					MATCH (n) WHERE n.a IS BEFORE n.b RETURN n                              => MATCH (n) WHERE n.a IS BEFORE n.b RETURN n
+					MATCH (n) WHERE n.a IS AFTER n.b RETURN n                               => MATCH (n) WHERE n.a IS AFTER n.b RETURN n
+					MATCH (n) WHERE n.a IS SAME INSTANT n.b RETURN n                        => MATCH (n) WHERE n.a IS SAME INSTANT n.b RETURN n
+					MATCH (n) WHERE n.a IS SAME REPRESENTATION n.b RETURN n                 => MATCH (n) WHERE n.a IS SAME REPRESENTATION n.b RETURN n
+					match (n) where n.a is same representation $b return n                  => MATCH (n) WHERE n.a IS SAME REPRESENTATION $b RETURN n
+					MATCH (n) WHERE n.a IS NOT BEFORE n.b RETURN n                          => MATCH (n) WHERE NOT (n.a IS BEFORE n.b) RETURN n
+					MATCH (n) WHERE n.a IS NOT AFTER n.b RETURN n                           => MATCH (n) WHERE NOT (n.a IS AFTER n.b) RETURN n
+					MATCH (n) WHERE n.a IS NOT SAME INSTANT n.b RETURN n                    => MATCH (n) WHERE NOT (n.a IS SAME INSTANT n.b) RETURN n
+					MATCH (n) WHERE n.a IS NOT SAME REPRESENTATION n.b RETURN n             => MATCH (n) WHERE NOT (n.a IS SAME REPRESENTATION n.b) RETURN n
+					MATCH (n) WHERE n.a IS AFTER $from AND n.a IS BEFORE $to RETURN n       => MATCH (n) WHERE (n.a IS AFTER $from AND n.a IS BEFORE $to) RETURN n
+					RETURN datetime() IS AFTER date() AS x                                  => RETURN datetime() IS AFTER date() AS x
+					RETURN n.a + duration('P1D') IS BEFORE n.b AS x                         => RETURN (n.a + duration('P1D')) IS BEFORE n.b AS x
+					MATCH (n) FILTER n.a IS SAME INSTANT n.b RETURN n                       => MATCH (n) FILTER n.a IS SAME INSTANT n.b RETURN n
+					""")
+	void temporalComparisons(String input, String expected) {
+		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
+	}
+
+	@Test
+	void temporalComparisonsShouldBeParsedIntoComparisons() {
+
+		var expression = CypherParser.parseExpression("n.a IS SAME INSTANT n.b");
+		assertThat(expression).isInstanceOf(Comparison.class);
+		assertThat(((Comparison) expression).getComparator()).isEqualTo(Operator.IS_SAME_INSTANT);
+
+		var catalog = CypherParser.parse("MATCH (n:Event) WHERE n.start IS BEFORE $end RETURN n").getCatalog();
+		assertThat(catalog.getAllPropertyFilters()).hasSize(1)
+			.allSatisfy((property, filters) -> assertThat(filters).singleElement()
+				.extracting(StatementCatalog.PropertyFilter::operator)
+				.isEqualTo(Operator.IS_BEFORE));
 	}
 
 	@Test

@@ -102,6 +102,36 @@ public enum Operator implements Visitable {
 	 */
 	IS_NOT_NULL("IS NOT NULL", Type.POSTFIX),
 
+	// Temporal comparison operators
+	/**
+	 * Temporal comparison {@code IS BEFORE}, checking whether the left-hand side is
+	 * chronologically before the right-hand side. This is a Cypher 25 operator, available
+	 * since Neo4j 2026.10.
+	 * @since 2026.0.0
+	 */
+	IS_BEFORE("IS BEFORE"),
+	/**
+	 * Temporal comparison {@code IS AFTER}, checking whether the left-hand side is
+	 * chronologically after the right-hand side. This is a Cypher 25 operator, available
+	 * since Neo4j 2026.10.
+	 * @since 2026.0.0
+	 */
+	IS_AFTER("IS AFTER"),
+	/**
+	 * Temporal comparison {@code IS SAME INSTANT}, checking whether both sides denote the
+	 * same instant in time, regardless of their representation (for example, their time
+	 * zone). This is a Cypher 25 operator, available since Neo4j 2026.10.
+	 * @since 2026.0.0
+	 */
+	IS_SAME_INSTANT("IS SAME INSTANT"),
+	/**
+	 * Temporal comparison {@code IS SAME REPRESENTATION}, checking whether both sides
+	 * denote the same instant in time with the same representation (for example, the same
+	 * time zone). This is a Cypher 25 operator, available since Neo4j 2026.10.
+	 * @since 2026.0.0
+	 */
+	IS_SAME_REPRESENTATION("IS SAME REPRESENTATION"),
+
 	/**
 	 * String operator for {@code STARTS WITH}.
 	 */

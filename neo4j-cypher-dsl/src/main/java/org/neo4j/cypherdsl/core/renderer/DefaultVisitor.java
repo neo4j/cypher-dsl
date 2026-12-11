@@ -134,6 +134,9 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 	protected static final Map<Class<? extends Visitable>, String> CYPHER_25_ONLY = Map.of(NextClause.class, "NEXT",
 			FilterClause.class, "FILTER", LetClause.class, "LET");
 
+	private static final EnumSet<Operator> CYPHER_25_ONLY_OPERATORS = EnumSet.of(Operator.IS_BEFORE, Operator.IS_AFTER,
+			Operator.IS_SAME_INSTANT, Operator.IS_SAME_REPRESENTATION);
+
 	private static final EnumSet<Operator> SKIP_SPACES = EnumSet.of(Operator.EXPONENTIATION, Operator.UNARY_MINUS,
 			Operator.UNARY_PLUS);
 
@@ -333,6 +336,12 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 			throw new IllegalArgumentException(("%s is a Cypher 25 construct and cannot be rendered with dialect %s, "
 					+ "use NEO4J_2026, NEO4J_5_CYPHER_25 or NEO4J_5_DEFAULT_CYPHER instead.")
 				.formatted(CYPHER_25_ONLY.get(visitable.getClass()), this.dialect.name()));
+		}
+		if (visitable instanceof Operator operator && CYPHER_25_ONLY_OPERATORS.contains(operator)
+				&& !this.dialect.supportsCypher25()) {
+			throw new IllegalArgumentException(("The operator %s is a Cypher 25 construct and cannot be rendered with "
+					+ "dialect %s, use NEO4J_2026, NEO4J_5_CYPHER_25 or NEO4J_5_DEFAULT_CYPHER instead.")
+				.formatted(operator.getRepresentation(), this.dialect.name()));
 		}
 		if (visitable instanceof Subquery subquery && subquery.importsAll()
 				&& !this.dialect.supportsVariableScopeClauses()) {

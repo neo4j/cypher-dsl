@@ -987,6 +987,29 @@ final class CypherDslParseTreeWalker extends Cypher25ParserBaseVisitor<Object> {
 	}
 
 	@Override
+	public UnaryOperator<Expression> visitChronologicalComparison(Cypher25Parser.ChronologicalComparisonContext ctx) {
+		var p = pos(ctx);
+		var operator = ctx.chronologicalOperator();
+		var rhs = visitExpression6(ctx.expression6());
+		return lhs -> {
+			Expression result;
+			if (operator.BEFORE() != null) {
+				result = this.factory.isBefore(p, lhs, rhs);
+			}
+			else if (operator.AFTER() != null) {
+				result = this.factory.isAfter(p, lhs, rhs);
+			}
+			else if (operator.INSTANT() != null) {
+				result = this.factory.isSameInstant(p, lhs, rhs);
+			}
+			else {
+				result = this.factory.isSameRepresentation(p, lhs, rhs);
+			}
+			return (ctx.NOT() != null) ? this.factory.not(p, result) : result;
+		};
+	}
+
+	@Override
 	public Expression visitExpression6(Cypher25Parser.Expression6Context ctx) {
 		Expression result = null;
 		Token operator = null;

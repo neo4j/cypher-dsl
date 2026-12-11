@@ -1547,6 +1547,60 @@ public final class Cypher {
 	}
 
 	/**
+	 * Creates an {@code IS BEFORE} condition that checks whether the {@code lhs} is
+	 * chronologically before the {@code rhs}. This is a Cypher 25 operator, available
+	 * since Neo4j 2026.10, dialects not supporting Cypher 25 will refuse to render it.
+	 * @param lhs the left hand side of the comparison
+	 * @param rhs the right hand side of the comparison
+	 * @return a new condition.
+	 * @since 2026.0.0
+	 */
+	public static Condition isBefore(Expression lhs, Expression rhs) {
+		return Conditions.isBefore(lhs, rhs);
+	}
+
+	/**
+	 * Creates an {@code IS AFTER} condition that checks whether the {@code lhs} is
+	 * chronologically after the {@code rhs}. This is a Cypher 25 operator, available
+	 * since Neo4j 2026.10, dialects not supporting Cypher 25 will refuse to render it.
+	 * @param lhs the left hand side of the comparison
+	 * @param rhs the right hand side of the comparison
+	 * @return a new condition.
+	 * @since 2026.0.0
+	 */
+	public static Condition isAfter(Expression lhs, Expression rhs) {
+		return Conditions.isAfter(lhs, rhs);
+	}
+
+	/**
+	 * Creates an {@code IS SAME INSTANT} condition that checks whether the {@code lhs} is
+	 * the same instant in time as the {@code rhs}. This is a Cypher 25 operator,
+	 * available since Neo4j 2026.10, dialects not supporting Cypher 25 will refuse to
+	 * render it.
+	 * @param lhs the left hand side of the comparison
+	 * @param rhs the right hand side of the comparison
+	 * @return a new condition.
+	 * @since 2026.0.0
+	 */
+	public static Condition isSameInstant(Expression lhs, Expression rhs) {
+		return Conditions.isSameInstant(lhs, rhs);
+	}
+
+	/**
+	 * Creates an {@code IS SAME REPRESENTATION} condition that checks whether the
+	 * {@code lhs} is the same instant in time with the same representation (for example,
+	 * the same time zone) as the {@code rhs}. This is a Cypher 25 operator, available
+	 * since Neo4j 2026.10, dialects not supporting Cypher 25 will refuse to render it.
+	 * @param lhs the left hand side of the comparison
+	 * @param rhs the right hand side of the comparison
+	 * @return a new condition.
+	 * @since 2026.0.0
+	 */
+	public static Condition isSameRepresentation(Expression lhs, Expression rhs) {
+		return Conditions.isSameRepresentation(lhs, rhs);
+	}
+
+	/**
 	 * Creates a placeholder condition which is not rendered in the final statement but is
 	 * useful while chaining conditions together.
 	 * @return a placeholder condition.
