@@ -54,6 +54,38 @@ public interface Case extends Expression, ProvidesAffixes {
 	OngoingWhenThen when(Expression nextExpression);
 
 	/**
+	 * Creates a new extended {@code WHEN} block for a simple case expression, comparing
+	 * the subject of the case expression with the given expression using the given
+	 * operator, for example {@code CASE x WHEN > 5 THEN ...}. Supported operators are the
+	 * comparison operators ({@code =}, {@code <>}, {@code <}, {@code >}, {@code <=},
+	 * {@code >=}), the string and list operators ({@code STARTS WITH}, {@code ENDS WITH},
+	 * {@code CONTAINS}, {@code =~} and {@code IN}) and the temporal comparison operators.
+	 * @param operator the operator to compare the subject of the case expression with the
+	 * given expression
+	 * @param expression the expression to compare with
+	 * @return an ongoing when builder.
+	 * @throws IllegalArgumentException if this is not a simple case expression or the
+	 * operator is not supported
+	 * @since 2026.0.0
+	 */
+	@CheckReturnValue
+	OngoingWhenThen when(Operator operator, Expression expression);
+
+	/**
+	 * Creates a new extended {@code WHEN} block for a simple case expression, applying
+	 * the given postfix operator to the subject of the case expression, for example
+	 * {@code CASE x WHEN IS NULL THEN ...}. Supported operators are
+	 * {@link Operator#IS_NULL} and {@link Operator#IS_NOT_NULL}.
+	 * @param operator the postfix operator to apply to the subject of the case expression
+	 * @return an ongoing when builder.
+	 * @throws IllegalArgumentException if this is not a simple case expression or the
+	 * operator is not supported
+	 * @since 2026.0.0
+	 */
+	@CheckReturnValue
+	OngoingWhenThen when(Operator operator);
+
+	/**
 	 * Extension the {@link Case} interface to support simple case with an initial
 	 * expression / condition.
 	 */

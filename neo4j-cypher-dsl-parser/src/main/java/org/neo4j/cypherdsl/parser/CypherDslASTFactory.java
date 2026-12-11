@@ -36,7 +36,6 @@ import org.neo4j.cypherdsl.core.AliasedExpression;
 import org.neo4j.cypherdsl.core.Case;
 import org.neo4j.cypherdsl.core.Clause;
 import org.neo4j.cypherdsl.core.Clauses;
-import org.neo4j.cypherdsl.core.Comparison;
 import org.neo4j.cypherdsl.core.Cypher;
 import org.neo4j.cypherdsl.core.ExposesRelationships;
 import org.neo4j.cypherdsl.core.Expression;
@@ -1282,31 +1281,47 @@ final class CypherDslASTFactory {
 		return Cypher.asterisk();
 	}
 
-	Expression caseExpression(InputPosition p, Expression e, List<Expression> whens, List<Expression> thens,
-			Expression elze) {
+	Expression caseExpression(InputPosition p, List<Expression> whens, List<Expression> thens, Expression elze) {
 
-		if (whens != null && thens != null && whens.size() != thens.size()) {
+		if (whens.size() != thens.size()) {
 			throw new IllegalArgumentException("Cannot combine lists of whens with a different sized list of thens.");
 		}
 
-		var aCase = Cypher.caseExpression(e);
-		if (whens != null && thens != null) {
-			var iteratorWhens = whens.iterator();
-			var iteratorThens = thens.iterator();
-			while (iteratorWhens.hasNext() && iteratorThens.hasNext()) {
-				var when = iteratorWhens.next();
-				if (e != null && when instanceof Comparison comparison
-						&& comparison.getComparator().equals(Operator.EQUALITY) && e.equals(comparison.getLeft())) {
-					aCase = aCase.when(comparison.getRight()).then(iteratorThens.next());
-				}
-				else {
-					aCase = aCase.when(when).then(iteratorThens.next());
-				}
+		Case aCase = Cypher.caseExpression();
+		for (int i = 0; i < whens.size(); ++i) {
+			aCase = aCase.when(whens.get(i)).then(thens.get(i));
+		}
+		return caseElse(aCase, elze);
+	}
+
+	Expression extendedCaseExpression(InputPosition p, Expression e, List<ExtendedWhen> whens, List<Expression> thens,
+			Expression elze) {
+
+		if (whens.size() != thens.size()) {
+			throw new IllegalArgumentException("Cannot combine lists of whens with a different sized list of thens.");
+		}
+
+		Case aCase = Cypher.caseExpression(e);
+		for (int i = 0; i < whens.size(); ++i) {
+			var when = whens.get(i);
+			Case.OngoingWhenThen ongoingWhenThen;
+			if (when.operator() == null) {
+				ongoingWhenThen = aCase.when(when.expression());
 			}
-			if (elze != null) {
-				return ((Case.CaseEnding) aCase).elseDefault(elze);
+			else if (when.expression() == null) {
+				ongoingWhenThen = aCase.when(when.operator());
 			}
-			return aCase;
+			else {
+				ongoingWhenThen = aCase.when(when.operator(), when.expression());
+			}
+			aCase = ongoingWhenThen.then(thens.get(i));
+		}
+		return caseElse(aCase, elze);
+	}
+
+	private static Expression caseElse(Case aCase, Expression elze) {
+		if (elze != null && aCase instanceof Case.CaseEnding caseEnding) {
+			return caseEnding.elseDefault(elze);
 		}
 		return aCase;
 	}
@@ -1326,6 +1341,17 @@ final class CypherDslASTFactory {
 			return Cypher.allLabels(e);
 		}
 		return Cypher.anyLabel(e);
+	}
+
+	/**
+	 * A {@code WHEN} operand of an extended simple {@code CASE} expression.
+	 *
+	 * @param operator the operator comparing the subject of the case expression with the
+	 * expression, {@literal null} for a plain {@code WHEN} operand
+	 * @param expression the expression to compare with, {@literal null} for postfix
+	 * operators
+	 */
+	record ExtendedWhen(Operator operator, Expression expression) {
 	}
 
 	/**

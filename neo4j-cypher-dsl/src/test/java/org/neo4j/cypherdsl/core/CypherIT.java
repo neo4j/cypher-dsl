@@ -4290,6 +4290,109 @@ class CypherIT {
 				.isEqualTo("MATCH (n) RETURN CASE n.eyes WHEN 'blue' THEN 1 WHEN 'brown' THEN 2 ELSE 3 END AS result");
 		}
 
+		// from
+		// https://neo4j.com/docs/cypher-manual/current/expressions/conditional-expressions/#case-extended-simple
+		@Test
+		void extendedSimpleCase() {
+			Node node = Cypher.anyNode("n");
+			Statement statement = Cypher.match(node)
+				.returning(node.property("name"),
+						Cypher.caseExpression(node.property("age"))
+							.when(Operator.IS_NULL)
+							.then(Cypher.literalOf("Unknown"))
+							.when(Operator.LESS_THAN, Cypher.literalOf(13))
+							.then(Cypher.literalOf("Child"))
+							.when(Operator.LESS_THAN, Cypher.literalOf(20))
+							.then(Cypher.literalOf("Teenager"))
+							.when(Cypher.literalOf(20))
+							.then(Cypher.literalOf("Twenty"))
+							.elseDefault(Cypher.literalOf("Adult"))
+							.as("ageGroup"))
+				.build();
+
+			assertThat(cypherRenderer.render(statement)).isEqualTo(
+					"MATCH (n) RETURN n.name, CASE n.age WHEN IS NULL THEN 'Unknown' WHEN < 13 THEN 'Child' WHEN < 20 THEN 'Teenager' WHEN 20 THEN 'Twenty' ELSE 'Adult' END AS ageGroup");
+		}
+
+		static Stream<Arguments> extendedWhenOperators() {
+			return Stream.of(Arguments.of(Operator.EQUALITY, "= $x"), Arguments.of(Operator.INEQUALITY, "<> $x"),
+					Arguments.of(Operator.LESS_THAN, "< $x"), Arguments.of(Operator.GREATER_THAN, "> $x"),
+					Arguments.of(Operator.LESS_THAN_OR_EQUAL_TO, "<= $x"),
+					Arguments.of(Operator.GREATER_THAN_OR_EQUAL_TO, ">= $x"),
+					Arguments.of(Operator.STARTS_WITH, "STARTS WITH $x"),
+					Arguments.of(Operator.ENDS_WITH, "ENDS WITH $x"), Arguments.of(Operator.CONTAINS, "CONTAINS $x"),
+					Arguments.of(Operator.MATCHES, "=~ $x"), Arguments.of(Operator.IN, "IN $x"),
+					Arguments.of(Operator.IS_BEFORE, "IS BEFORE $x"), Arguments.of(Operator.IS_AFTER, "IS AFTER $x"),
+					Arguments.of(Operator.IS_SAME_INSTANT, "IS SAME INSTANT $x"),
+					Arguments.of(Operator.IS_SAME_REPRESENTATION, "IS SAME REPRESENTATION $x"),
+					Arguments.of(Operator.IS_NULL, "IS NULL"), Arguments.of(Operator.IS_NOT_NULL, "IS NOT NULL"));
+		}
+
+		@ParameterizedTest
+		@MethodSource("extendedWhenOperators")
+		void extendedWhenOperatorsShouldBeRendered(Operator operator, String expected) {
+			var simpleCase = Cypher.caseExpression(Cypher.parameter("v"));
+			var ongoingWhen = (operator.getType() == Operator.Type.POSTFIX) ? simpleCase.when(operator)
+					: simpleCase.when(operator, Cypher.parameter("x"));
+			var statement = Cypher.returning(ongoingWhen.then(Cypher.literalTrue()).as("r")).build();
+
+			assertThat(cypherRenderer.render(statement))
+				.isEqualTo("RETURN CASE $v WHEN %s THEN true END AS r".formatted(expected));
+		}
+
+		@Test
+		void conditionsInExtendedWhenShouldBeNested() {
+			var statement = Cypher
+				.returning(Cypher.caseExpression(Cypher.parameter("v"))
+					.when(Operator.EQUALITY, Cypher.parameter("a").gt(Cypher.parameter("b")))
+					.then(Cypher.literalTrue())
+					.as("r"))
+				.build();
+
+			assertThat(cypherRenderer.render(statement))
+				.isEqualTo("RETURN CASE $v WHEN = ($a > $b) THEN true END AS r");
+		}
+
+		@Test
+		void extendedWhenRequiresSimpleCase() {
+			var genericCase = Cypher.caseExpression();
+			var value = Cypher.literalOf(1);
+			assertThatIllegalArgumentException().isThrownBy(() -> genericCase.when(Operator.LESS_THAN, value))
+				.withMessage("Extended WHEN blocks are only supported in simple case expressions.");
+			assertThatIllegalArgumentException().isThrownBy(() -> genericCase.when(Operator.IS_NULL))
+				.withMessage("Extended WHEN blocks are only supported in simple case expressions.");
+		}
+
+		@Test
+		void extendedWhenRequiresSupportedOperators() {
+			var simpleCase = Cypher.caseExpression(Cypher.parameter("v"));
+			var value = Cypher.literalOf(1);
+			assertThatIllegalArgumentException().isThrownBy(() -> simpleCase.when(Operator.ADDITION, value))
+				.withMessage("The operator ADDITION is not supported in an extended WHEN block.");
+			assertThatIllegalArgumentException().isThrownBy(() -> simpleCase.when(Operator.IS_NULL, value))
+				.withMessage("The operator IS_NULL is not supported in an extended WHEN block.");
+			assertThatIllegalArgumentException().isThrownBy(() -> simpleCase.when(Operator.LESS_THAN))
+				.withMessage(
+						"The operator LESS_THAN is not supported in an extended WHEN block without an expression.");
+			assertThatIllegalArgumentException().isThrownBy(() -> simpleCase.when(Operator.LESS_THAN, null))
+				.withMessage("The expression must not be null.");
+		}
+
+		@Test
+		void temporalOperatorsInExtendedWhenRequireCypher25() {
+			var statement = Cypher
+				.returning(Cypher.caseExpression(Cypher.parameter("v"))
+					.when(Operator.IS_BEFORE, Cypher.parameter("x"))
+					.then(Cypher.literalTrue())
+					.as("r"))
+				.build();
+			var renderer = Renderer.getRenderer(Configuration.newConfig().withDialect(Dialect.NEO4J_5).build());
+
+			assertThatIllegalArgumentException().isThrownBy(() -> renderer.render(statement))
+				.withMessage("The operator IS BEFORE is a Cypher 25 construct and cannot be rendered with "
+						+ "dialect NEO4J_5, use NEO4J_2026, NEO4J_5_CYPHER_25 or NEO4J_5_DEFAULT_CYPHER instead.");
+		}
+
 	}
 
 	@Nested

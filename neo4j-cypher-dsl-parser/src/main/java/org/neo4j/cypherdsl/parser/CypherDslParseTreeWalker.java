@@ -35,6 +35,7 @@ import org.neo4j.cypherdsl.core.AliasedExpression;
 import org.neo4j.cypherdsl.core.Expression;
 import org.neo4j.cypherdsl.core.Hint;
 import org.neo4j.cypherdsl.core.Labels;
+import org.neo4j.cypherdsl.core.Operator;
 import org.neo4j.cypherdsl.core.Parameter;
 import org.neo4j.cypherdsl.core.PatternElement;
 import org.neo4j.cypherdsl.core.PatternSelector;
@@ -43,6 +44,7 @@ import org.neo4j.cypherdsl.core.QuantifiedPathPattern;
 import org.neo4j.cypherdsl.core.SortItem;
 import org.neo4j.cypherdsl.core.Statement;
 import org.neo4j.cypherdsl.core.Where;
+import org.neo4j.cypherdsl.parser.CypherDslASTFactory.ExtendedWhen;
 import org.neo4j.cypherdsl.parser.CypherDslASTFactory.HintIndexType;
 import org.neo4j.cypherdsl.parser.CypherDslASTFactory.MergeActionType;
 import org.neo4j.cypherdsl.parser.CypherDslASTFactory.StringPos;
@@ -989,24 +991,30 @@ final class CypherDslParseTreeWalker extends Cypher25ParserBaseVisitor<Object> {
 	@Override
 	public UnaryOperator<Expression> visitChronologicalComparison(Cypher25Parser.ChronologicalComparisonContext ctx) {
 		var p = pos(ctx);
-		var operator = ctx.chronologicalOperator();
+		var operator = chronologicalOperator(ctx.chronologicalOperator());
 		var rhs = visitExpression6(ctx.expression6());
 		return lhs -> {
-			Expression result;
-			if (operator.BEFORE() != null) {
-				result = this.factory.isBefore(p, lhs, rhs);
-			}
-			else if (operator.AFTER() != null) {
-				result = this.factory.isAfter(p, lhs, rhs);
-			}
-			else if (operator.INSTANT() != null) {
-				result = this.factory.isSameInstant(p, lhs, rhs);
-			}
-			else {
-				result = this.factory.isSameRepresentation(p, lhs, rhs);
-			}
+			var result = switch (operator) {
+				case IS_BEFORE -> this.factory.isBefore(p, lhs, rhs);
+				case IS_AFTER -> this.factory.isAfter(p, lhs, rhs);
+				case IS_SAME_INSTANT -> this.factory.isSameInstant(p, lhs, rhs);
+				default -> this.factory.isSameRepresentation(p, lhs, rhs);
+			};
 			return (ctx.NOT() != null) ? this.factory.not(p, result) : result;
 		};
+	}
+
+	private static Operator chronologicalOperator(Cypher25Parser.ChronologicalOperatorContext operator) {
+		if (operator.BEFORE() != null) {
+			return Operator.IS_BEFORE;
+		}
+		else if (operator.AFTER() != null) {
+			return Operator.IS_AFTER;
+		}
+		else if (operator.INSTANT() != null) {
+			return Operator.IS_SAME_INSTANT;
+		}
+		return Operator.IS_SAME_REPRESENTATION;
 	}
 
 	@Override
@@ -1210,18 +1218,18 @@ final class CypherDslParseTreeWalker extends Cypher25ParserBaseVisitor<Object> {
 			thens.add(visitExpression(alternative.expression(1)));
 		}
 		Expression elseExpression = visitOrNull(ctx.expression());
-		return this.factory.caseExpression(pos(ctx), null, whens, thens, elseExpression);
+		return this.factory.caseExpression(pos(ctx), whens, thens, elseExpression);
 	}
 
 	@Override
 	public Expression visitExtendedCaseExpression(Cypher25Parser.ExtendedCaseExpressionContext ctx) {
 		var caseExpression = visitExpression(ctx.expression(0));
-		var whens = new ArrayList<Expression>();
+		var whens = new ArrayList<ExtendedWhen>();
 		var thens = new ArrayList<Expression>();
 		for (var alternative : ctx.extendedCaseAlternative()) {
 			var operands = alternative.extendedWhen();
 			for (var operand : operands) {
-				whens.add(operator(operand).apply(caseExpression));
+				whens.add((ExtendedWhen) visit(operand));
 			}
 			var then = visitExpression(alternative.expression());
 			for (int i = 0; i < operands.size(); ++i) {
@@ -1229,25 +1237,88 @@ final class CypherDslParseTreeWalker extends Cypher25ParserBaseVisitor<Object> {
 			}
 		}
 		Expression elseExpression = visitOrNull(ctx.elseExp);
-		return this.factory.caseExpression(pos(ctx), caseExpression, whens, thens, elseExpression);
+		return this.factory.extendedCaseExpression(pos(ctx), caseExpression, whens, thens, elseExpression);
+	}
+
+	/**
+	 * Translates a simple comparison as operand of a {@code WHEN} in an extended simple
+	 * {@code CASE} expression. The operand is kept in its extended form (for example
+	 * {@code WHEN > 5}), as it is compared with the subject of the case expression.
+	 * @param ctx the operand
+	 * @return the operator and the expression of the operand
+	 */
+	@Override
+	public ExtendedWhen visitWhenSimpleComparison(Cypher25Parser.WhenSimpleComparisonContext ctx) {
+		var operator = switch (((TerminalNode) ctx.getChild(0)).getSymbol().getType()) {
+			case Cypher25Parser.EQ -> Operator.EQUALITY;
+			case Cypher25Parser.NEQ, Cypher25Parser.INVALID_NEQ -> Operator.INEQUALITY;
+			case Cypher25Parser.LE -> Operator.LESS_THAN_OR_EQUAL_TO;
+			case Cypher25Parser.GE -> Operator.GREATER_THAN_OR_EQUAL_TO;
+			case Cypher25Parser.LT -> Operator.LESS_THAN;
+			case Cypher25Parser.GT -> Operator.GREATER_THAN;
+			default -> throw new UnsupportedOperationException();
+		};
+		return new ExtendedWhen(operator, visitExpression7(ctx.expression7()));
+	}
+
+	/**
+	 * Translates an advanced comparison as operand of a {@code WHEN} in an extended
+	 * simple {@code CASE} expression, see
+	 * {@link #visitWhenSimpleComparison(Cypher25Parser.WhenSimpleComparisonContext)}.
+	 * @param ctx the operand
+	 * @return the operator and the expression of the operand
+	 */
+	@Override
+	public ExtendedWhen visitWhenAdvancedComparison(Cypher25Parser.WhenAdvancedComparisonContext ctx) {
+		var comparison = ctx.comparisonExpression6();
+		if (comparison instanceof Cypher25Parser.StringAndListComparisonContext stringAndList) {
+			Operator operator;
+			if (stringAndList.REGEQ() != null) {
+				operator = Operator.MATCHES;
+			}
+			else if (stringAndList.STARTS() != null) {
+				operator = Operator.STARTS_WITH;
+			}
+			else if (stringAndList.ENDS() != null) {
+				operator = Operator.ENDS_WITH;
+			}
+			else if (stringAndList.CONTAINS() != null) {
+				operator = Operator.CONTAINS;
+			}
+			else {
+				operator = Operator.IN;
+			}
+			return new ExtendedWhen(operator, visitExpression6(stringAndList.expression6()));
+		}
+		else if (comparison instanceof Cypher25Parser.NullComparisonContext nullComparison) {
+			return new ExtendedWhen((nullComparison.NOT() != null) ? Operator.IS_NOT_NULL : Operator.IS_NULL, null);
+		}
+		else if (comparison instanceof Cypher25Parser.ChronologicalComparisonContext chronologicalComparison) {
+			if (chronologicalComparison.NOT() != null) {
+				throw new UnsupportedOperationException(
+						"Negated temporal comparisons (IS NOT BEFORE, IS NOT AFTER, IS NOT SAME INSTANT, IS NOT SAME REPRESENTATION) are not supported as operands of an extended WHEN.");
+			}
+			return new ExtendedWhen(chronologicalOperator(chronologicalComparison.chronologicalOperator()),
+					visitExpression6(chronologicalComparison.expression6()));
+		}
+		else if (comparison instanceof Cypher25Parser.LabelComparisonContext) {
+			throw new UnsupportedOperationException(
+					"Label expressions are not supported as operands of an extended WHEN.");
+		}
+		else if (comparison instanceof Cypher25Parser.TypeComparisonContext) {
+			throw new UnsupportedOperationException(
+					"Type predicates are not supported as operands of an extended WHEN.");
+		}
+		else if (comparison instanceof Cypher25Parser.NormalFormComparisonContext) {
+			throw new UnsupportedOperationException(
+					"Normalization predicates are not supported as operands of an extended WHEN.");
+		}
+		throw new UnsupportedOperationException();
 	}
 
 	@Override
-	public UnaryOperator<Expression> visitWhenSimpleComparison(Cypher25Parser.WhenSimpleComparisonContext ctx) {
-		var operator = ((TerminalNode) ctx.getChild(0)).getSymbol();
-		var rhs = visitExpression7(ctx.expression7());
-		return lhs -> comparison(operator, lhs, rhs);
-	}
-
-	@Override
-	public UnaryOperator<Expression> visitWhenAdvancedComparison(Cypher25Parser.WhenAdvancedComparisonContext ctx) {
-		return operator(ctx.comparisonExpression6());
-	}
-
-	@Override
-	public UnaryOperator<Expression> visitWhenEquals(Cypher25Parser.WhenEqualsContext ctx) {
-		var rhs = visitExpression(ctx.expression());
-		return lhs -> this.factory.eq(pos(ctx), lhs, rhs);
+	public ExtendedWhen visitWhenEquals(Cypher25Parser.WhenEqualsContext ctx) {
+		return new ExtendedWhen(null, visitExpression(ctx.expression()));
 	}
 
 	@Override

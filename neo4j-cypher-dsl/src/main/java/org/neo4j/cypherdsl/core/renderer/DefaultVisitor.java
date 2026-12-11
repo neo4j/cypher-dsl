@@ -337,11 +337,11 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 					+ "use NEO4J_2026, NEO4J_5_CYPHER_25 or NEO4J_5_DEFAULT_CYPHER instead.")
 				.formatted(CYPHER_25_ONLY.get(visitable.getClass()), this.dialect.name()));
 		}
-		if (visitable instanceof Operator operator && CYPHER_25_ONLY_OPERATORS.contains(operator)
-				&& !this.dialect.supportsCypher25()) {
-			throw new IllegalArgumentException(("The operator %s is a Cypher 25 construct and cannot be rendered with "
-					+ "dialect %s, use NEO4J_2026, NEO4J_5_CYPHER_25 or NEO4J_5_DEFAULT_CYPHER instead.")
-				.formatted(operator.getRepresentation(), this.dialect.name()));
+		if (visitable instanceof Operator operator) {
+			assertDialectSupports(operator);
+		}
+		else if (visitable instanceof CaseWhenThen caseWhenThen && caseWhenThen.getOperator() != null) {
+			assertDialectSupports(caseWhenThen.getOperator());
 		}
 		if (visitable instanceof Subquery subquery && subquery.importsAll()
 				&& !this.dialect.supportsVariableScopeClauses()) {
@@ -349,6 +349,15 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 					"Importing all variables into a subquery with CALL (*) {} requires dialect "
 							+ "NEO4J_5_23 or later, dialect " + this.dialect.name()
 							+ " does not support variable scope clauses.");
+		}
+	}
+
+	private void assertDialectSupports(Operator operator) {
+
+		if (CYPHER_25_ONLY_OPERATORS.contains(operator) && !this.dialect.supportsCypher25()) {
+			throw new IllegalArgumentException(("The operator %s is a Cypher 25 construct and cannot be rendered with "
+					+ "dialect %s, use NEO4J_2026, NEO4J_5_CYPHER_25 or NEO4J_5_DEFAULT_CYPHER instead.")
+				.formatted(operator.getRepresentation(), this.dialect.name()));
 		}
 	}
 
@@ -1029,6 +1038,13 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 
 	void enter(CaseWhenThen caseWhenExpression) {
 		this.builder.append(" WHEN ");
+		var operator = caseWhenExpression.getOperator();
+		if (operator != null) {
+			this.builder.append(operator.getRepresentation());
+			if (operator.getType() != Operator.Type.POSTFIX) {
+				this.builder.append(" ");
+			}
+		}
 	}
 
 	void leave(CaseWhenThen caseWhenExpression) {

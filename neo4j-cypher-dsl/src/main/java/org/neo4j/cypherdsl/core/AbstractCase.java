@@ -20,13 +20,16 @@ package org.neo4j.cypherdsl.core;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.neo4j.cypherdsl.core.annotations.CheckReturnValue;
 import org.neo4j.cypherdsl.core.ast.Visitor;
 import org.neo4j.cypherdsl.core.internal.CaseElse;
 import org.neo4j.cypherdsl.core.internal.CaseWhenThen;
+import org.neo4j.cypherdsl.core.utils.Assertions;
 
 /**
  * Abstract base class for a {@link Case}.
@@ -36,6 +39,15 @@ import org.neo4j.cypherdsl.core.internal.CaseWhenThen;
  * @since 2021.2.3
  */
 abstract class AbstractCase implements Case {
+
+	private static final Set<Operator> EXTENDED_WHEN_BINARY_OPERATORS = EnumSet.of(Operator.EQUALITY,
+			Operator.INEQUALITY, Operator.LESS_THAN, Operator.GREATER_THAN, Operator.LESS_THAN_OR_EQUAL_TO,
+			Operator.GREATER_THAN_OR_EQUAL_TO, Operator.STARTS_WITH, Operator.ENDS_WITH, Operator.CONTAINS,
+			Operator.MATCHES, Operator.IN, Operator.IS_BEFORE, Operator.IS_AFTER, Operator.IS_SAME_INSTANT,
+			Operator.IS_SAME_REPRESENTATION);
+
+	private static final Set<Operator> EXTENDED_WHEN_POSTFIX_OPERATORS = EnumSet.of(Operator.IS_NULL,
+			Operator.IS_NOT_NULL);
 
 	private final List<CaseWhenThen> caseWhenThens;
 
@@ -69,7 +81,38 @@ abstract class AbstractCase implements Case {
 	@CheckReturnValue
 	public OngoingWhenThen when(Expression nextExpression) {
 
-		return new DefaultOngoingWhenThen(nextExpression);
+		return new DefaultOngoingWhenThen(null, nextExpression);
+	}
+
+	@Override
+	@CheckReturnValue
+	public OngoingWhenThen when(Operator operator, Expression expression) {
+
+		assertSimpleCase();
+		Assertions.notNull(operator, "The operator must not be null.");
+		Assertions.isTrue(EXTENDED_WHEN_BINARY_OPERATORS.contains(operator),
+				"The operator " + operator.name() + " is not supported in an extended WHEN block.");
+		Assertions.notNull(expression, "The expression must not be null.");
+
+		return new DefaultOngoingWhenThen(operator,
+				(expression instanceof Condition) ? new NestedExpression(expression) : expression);
+	}
+
+	@Override
+	@CheckReturnValue
+	public OngoingWhenThen when(Operator operator) {
+
+		assertSimpleCase();
+		Assertions.notNull(operator, "The operator must not be null.");
+		Assertions.isTrue(EXTENDED_WHEN_POSTFIX_OPERATORS.contains(operator), "The operator " + operator.name()
+				+ " is not supported in an extended WHEN block without an expression.");
+
+		return new DefaultOngoingWhenThen(operator, null);
+	}
+
+	private void assertSimpleCase() {
+		Assertions.isTrue(getCaseExpression() != null,
+				"Extended WHEN blocks are only supported in simple case expressions.");
 	}
 
 	@Override
@@ -179,9 +222,12 @@ abstract class AbstractCase implements Case {
 
 	private final class DefaultOngoingWhenThen implements OngoingWhenThen {
 
+		final Operator operator;
+
 		final Expression whenExpression;
 
-		private DefaultOngoingWhenThen(Expression whenExpression) {
+		private DefaultOngoingWhenThen(Operator operator, Expression whenExpression) {
+			this.operator = operator;
 			this.whenExpression = whenExpression;
 		}
 
@@ -194,7 +240,7 @@ abstract class AbstractCase implements Case {
 		@CheckReturnValue
 		public CaseEnding then(Expression expression) {
 
-			CaseWhenThen caseWhenThen = new CaseWhenThen(this.whenExpression, expression);
+			CaseWhenThen caseWhenThen = new CaseWhenThen(this.operator, this.whenExpression, expression);
 			AbstractCase.this.caseWhenThens.add(caseWhenThen);
 			if (getCaseExpression() != null) {
 				return new SimpleCaseImpl.EndingSimpleCase(AbstractCase.this.getCaseExpression(),

@@ -701,6 +701,11 @@ class CypherParserTests {
 					RETURN 1 IS :: INTEGER AS x                                                               | Type predicates (IS :: TYPED) are not supported.
 					RETURN 'a' IS NORMALIZED AS x                                                             | Normalization predicates (IS NORMALIZED) are not supported.
 					RETURN normalize('a') AS x                                                                | The normalize() function is not supported.
+					MATCH (n) RETURN CASE n WHEN IS A THEN 1 END                                              | Label expressions are not supported as operands of an extended WHEN.
+					MATCH (n) RETURN CASE n WHEN :A THEN 1 END                                                | Label expressions are not supported as operands of an extended WHEN.
+					RETURN CASE $v WHEN IS :: INTEGER THEN 1 END                                              | Type predicates are not supported as operands of an extended WHEN.
+					RETURN CASE $v WHEN IS NORMALIZED THEN 1 END                                              | Normalization predicates are not supported as operands of an extended WHEN.
+					RETURN CASE $v WHEN IS NOT BEFORE $x THEN 1 END                                           | Negated temporal comparisons (IS NOT BEFORE, IS NOT AFTER, IS NOT SAME INSTANT, IS NOT SAME REPRESENTATION) are not supported as operands of an extended WHEN.
 					""")
 	void unsupportedCypher25Constructs(String input, String reason) {
 		assertThatExceptionOfType(UnsupportedCypherException.class).isThrownBy(() -> CypherParser.parse(input))
@@ -790,6 +795,32 @@ class CypherParserTests {
 					MATCH (n) FILTER n.a IS SAME INSTANT n.b RETURN n                       => MATCH (n) FILTER n.a IS SAME INSTANT n.b RETURN n
 					""")
 	void temporalComparisons(String input, String expected) {
+		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiterString = "=>",
+			textBlock = """
+					RETURN CASE $v WHEN 1 THEN 'a' END                                       => RETURN CASE $v WHEN 1 THEN 'a' END
+					RETURN CASE $v WHEN 1, 2 THEN 'a' ELSE 'b' END                           => RETURN CASE $v WHEN 1 THEN 'a' WHEN 2 THEN 'a' ELSE 'b' END
+					RETURN CASE $v WHEN $v = 1 THEN 'a' END                                  => RETURN CASE $v WHEN $v = 1 THEN 'a' END
+					RETURN CASE $v WHEN $v > 1 THEN 'a' END                                  => RETURN CASE $v WHEN $v > 1 THEN 'a' END
+					RETURN CASE $v WHEN = 1 THEN 'a' END                                     => RETURN CASE $v WHEN = 1 THEN 'a' END
+					RETURN CASE $v WHEN <> 1 THEN 'a' END                                    => RETURN CASE $v WHEN <> 1 THEN 'a' END
+					RETURN CASE $v WHEN != 1 THEN 'a' END                                    => RETURN CASE $v WHEN <> 1 THEN 'a' END
+					RETURN CASE $v WHEN < 1 THEN 'a' WHEN <= 2 THEN 'b' END                  => RETURN CASE $v WHEN < 1 THEN 'a' WHEN <= 2 THEN 'b' END
+					RETURN CASE $v WHEN > 1 THEN 'a' WHEN >= 2 THEN 'b' END                  => RETURN CASE $v WHEN > 1 THEN 'a' WHEN >= 2 THEN 'b' END
+					RETURN CASE $v WHEN > 1 + 2 THEN 'a' END                                 => RETURN CASE $v WHEN > (1 + 2) THEN 'a' END
+					RETURN CASE $v WHEN IS NULL THEN 'a' WHEN IS NOT NULL THEN 'b' END       => RETURN CASE $v WHEN IS NULL THEN 'a' WHEN IS NOT NULL THEN 'b' END
+					RETURN CASE $v WHEN STARTS WITH 'a' THEN 1 WHEN ENDS WITH 'b' THEN 2 END => RETURN CASE $v WHEN STARTS WITH 'a' THEN 1 WHEN ENDS WITH 'b' THEN 2 END
+					RETURN CASE $v WHEN CONTAINS 'a' THEN 1 WHEN =~ 'b.*' THEN 2 END         => RETURN CASE $v WHEN CONTAINS 'a' THEN 1 WHEN =~ 'b.*' THEN 2 END
+					RETURN CASE $v WHEN IN [1, 2] THEN 1 END                                 => RETURN CASE $v WHEN IN [1, 2] THEN 1 END
+					RETURN CASE $v WHEN IS BEFORE $x THEN 1 WHEN IS AFTER $y THEN 2 END      => RETURN CASE $v WHEN IS BEFORE $x THEN 1 WHEN IS AFTER $y THEN 2 END
+					RETURN CASE $v WHEN IS SAME INSTANT $x, IS SAME REPRESENTATION $y THEN 1 END => RETURN CASE $v WHEN IS SAME INSTANT $x THEN 1 WHEN IS SAME REPRESENTATION $y THEN 1 END
+					RETURN CASE $v WHEN IS NULL, 1, < 0 THEN 'a' ELSE 'b' END                => RETURN CASE $v WHEN IS NULL THEN 'a' WHEN 1 THEN 'a' WHEN < 0 THEN 'a' ELSE 'b' END
+					RETURN CASE WHEN $v > 1 THEN 'a' ELSE 'b' END                            => RETURN CASE WHEN $v > 1 THEN 'a' ELSE 'b' END
+					""")
+	void extendedSimpleCase(String input, String expected) {
 		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
 	}
 
