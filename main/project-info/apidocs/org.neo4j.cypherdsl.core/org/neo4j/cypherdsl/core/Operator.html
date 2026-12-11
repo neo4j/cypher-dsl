@@ -84,6 +84,10 @@ initTheme();
 <li><a href="#GREATER_THAN_OR_EQUAL_TO" tabindex="0">GREATER_THAN_OR_EQUAL_TO</a></li>
 <li><a href="#IS_NULL" tabindex="0">IS_NULL</a></li>
 <li><a href="#IS_NOT_NULL" tabindex="0">IS_NOT_NULL</a></li>
+<li><a href="#IS_BEFORE" tabindex="0">IS_BEFORE</a></li>
+<li><a href="#IS_AFTER" tabindex="0">IS_AFTER</a></li>
+<li><a href="#IS_SAME_INSTANT" tabindex="0">IS_SAME_INSTANT</a></li>
+<li><a href="#IS_SAME_REPRESENTATION" tabindex="0">IS_SAME_REPRESENTATION</a></li>
 <li><a href="#STARTS_WITH" tabindex="0">STARTS_WITH</a></li>
 <li><a href="#ENDS_WITH" tabindex="0">ENDS_WITH</a></li>
 <li><a href="#CONTAINS" tabindex="0">CONTAINS</a></li>
@@ -231,6 +235,16 @@ implements <a href="ast/Visitable.html" title="interface in org.neo4j.cypherdsl.
 <div class="col-last odd-row-color">
 <div class="block">Comparison for inequality.</div>
 </div>
+<div class="col-first even-row-color"><code><a href="#IS_AFTER" class="member-name-link">IS_AFTER</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Temporal comparison <code>IS AFTER</code>, checking whether the left-hand side is
+chronologically after the right-hand side.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#IS_BEFORE" class="member-name-link">IS_BEFORE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Temporal comparison <code>IS BEFORE</code>, checking whether the left-hand side is
+chronologically before the right-hand side.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#IS_NOT_NULL" class="member-name-link">IS_NOT_NULL</a></code></div>
 <div class="col-last even-row-color">
 <div class="block"><code>IS NOT NULL</code> comparison.</div>
@@ -238,6 +252,18 @@ implements <a href="ast/Visitable.html" title="interface in org.neo4j.cypherdsl.
 <div class="col-first odd-row-color"><code><a href="#IS_NULL" class="member-name-link">IS_NULL</a></code></div>
 <div class="col-last odd-row-color">
 <div class="block"><code>IS NULL</code> comparison.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#IS_SAME_INSTANT" class="member-name-link">IS_SAME_INSTANT</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Temporal comparison <code>IS SAME INSTANT</code>, checking whether both sides denote the
+same instant in time, regardless of their representation (for example, their time
+zone).</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#IS_SAME_REPRESENTATION" class="member-name-link">IS_SAME_REPRESENTATION</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Temporal comparison <code>IS SAME REPRESENTATION</code>, checking whether both sides
+denote the same instant in time with the same representation (for example, the same
+time zone).</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#LESS_THAN" class="member-name-link">LESS_THAN</a></code></div>
 <div class="col-last even-row-color">
@@ -524,6 +550,66 @@ the order they are declared.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a></span>&nbsp;<span class="element-name">IS_NOT_NULL</span></div>
 <div class="block"><code>IS NOT NULL</code> comparison.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="IS_BEFORE">
+<h3>IS_BEFORE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a></span>&nbsp;<span class="element-name">IS_BEFORE</span></div>
+<div class="block">Temporal comparison <code>IS BEFORE</code>, checking whether the left-hand side is
+chronologically before the right-hand side. This is a Cypher 25 operator, available
+since Neo4j 2026.10.</div>
+<dl class="notes">
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="IS_AFTER">
+<h3>IS_AFTER</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a></span>&nbsp;<span class="element-name">IS_AFTER</span></div>
+<div class="block">Temporal comparison <code>IS AFTER</code>, checking whether the left-hand side is
+chronologically after the right-hand side. This is a Cypher 25 operator, available
+since Neo4j 2026.10.</div>
+<dl class="notes">
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="IS_SAME_INSTANT">
+<h3>IS_SAME_INSTANT</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a></span>&nbsp;<span class="element-name">IS_SAME_INSTANT</span></div>
+<div class="block">Temporal comparison <code>IS SAME INSTANT</code>, checking whether both sides denote the
+same instant in time, regardless of their representation (for example, their time
+zone). This is a Cypher 25 operator, available since Neo4j 2026.10.</div>
+<dl class="notes">
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="IS_SAME_REPRESENTATION">
+<h3>IS_SAME_REPRESENTATION</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a></span>&nbsp;<span class="element-name">IS_SAME_REPRESENTATION</span></div>
+<div class="block">Temporal comparison <code>IS SAME REPRESENTATION</code>, checking whether both sides
+denote the same instant in time with the same representation (for example, the same
+time zone). This is a Cypher 25 operator, available since Neo4j 2026.10.</div>
+<dl class="notes">
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
 </div>
 </section>
 </li>

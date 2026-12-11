@@ -304,6 +304,32 @@ present in <code>rhs</code>.</div>
 element of <code>rhs</code>.</div>
 </div>
 <div class="col-first even-row-color"><code>static <a href="../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#isAfter(org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isAfter</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;lhs,
+ <a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;rhs)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates an <code>IS AFTER</code> condition that checks whether the <code>lhs</code> is
+chronologically after the <code>rhs</code>.</div>
+</div>
+<div class="col-first odd-row-color"><code>default <a href="../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Expression.</span><code><a href="../Expression.html#isAfter(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isAfter</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Creates an <code>IS AFTER</code> condition that checks whether this <code>expression</code>
+is chronologically after that <code>expression</code>.</div>
+</div>
+<div class="col-first even-row-color"><code>static <a href="../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#isBefore(org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isBefore</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;lhs,
+ <a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;rhs)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates an <code>IS BEFORE</code> condition that checks whether the <code>lhs</code> is
+chronologically before the <code>rhs</code>.</div>
+</div>
+<div class="col-first odd-row-color"><code>default <a href="../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Expression.</span><code><a href="../Expression.html#isBefore(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isBefore</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Creates an <code>IS BEFORE</code> condition that checks whether this <code>expression</code>
+is chronologically before that <code>expression</code>.</div>
+</div>
+<div class="col-first even-row-color"><code>static <a href="../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
 <div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#isEmpty(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isEmpty</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
 <div class="col-last even-row-color">
 <div class="block">Creates a new condition based on a function invocation for the <code>isEmpty()</code>
@@ -389,6 +415,34 @@ null.</div>
 <div class="col-second odd-row-color"><span class="type-name-label">Node.</span><code><a href="../Node.html#isNull()" class="member-name-link">isNull</a>()</code></div>
 <div class="col-last odd-row-color">
 <div class="block">Creates a new condition based on this node whether it is null.</div>
+</div>
+<div class="col-first even-row-color"><code>static <a href="../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#isSameInstant(org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isSameInstant</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;lhs,
+ <a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;rhs)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates an <code>IS SAME INSTANT</code> condition that checks whether the <code>lhs</code> is
+the same instant in time as the <code>rhs</code>.</div>
+</div>
+<div class="col-first odd-row-color"><code>default <a href="../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Expression.</span><code><a href="../Expression.html#isSameInstant(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isSameInstant</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Creates an <code>IS SAME INSTANT</code> condition that checks whether this
+<code>expression</code> is the same instant in time as that <code>expression</code>.</div>
+</div>
+<div class="col-first even-row-color"><code>static <a href="../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#isSameRepresentation(org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isSameRepresentation</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;lhs,
+ <a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;rhs)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates an <code>IS SAME REPRESENTATION</code> condition that checks whether the
+<code>lhs</code> is the same instant in time with the same representation (for example,
+the same time zone) as the <code>rhs</code>.</div>
+</div>
+<div class="col-first odd-row-color"><code>default <a href="../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Expression.</span><code><a href="../Expression.html#isSameRepresentation(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isSameRepresentation</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Creates an <code>IS SAME REPRESENTATION</code> condition that checks whether this
+<code>expression</code> is the same instant in time with the same representation (for
+example, the same time zone) as that <code>expression</code>.</div>
 </div>
 <div class="col-first even-row-color"><code>static <a href="../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
 <div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#isTrue()" class="member-name-link">isTrue</a>()</code></div>

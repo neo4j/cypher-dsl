@@ -93,6 +93,10 @@ initTheme();
 <li><a href="#startsWith(org.neo4j.cypherdsl.core.Expression)" tabindex="0">startsWith(Expression)</a></li>
 <li><a href="#contains(org.neo4j.cypherdsl.core.Expression)" tabindex="0">contains(Expression)</a></li>
 <li><a href="#endsWith(org.neo4j.cypherdsl.core.Expression)" tabindex="0">endsWith(Expression)</a></li>
+<li><a href="#isBefore(org.neo4j.cypherdsl.core.Expression)" tabindex="0">isBefore(Expression)</a></li>
+<li><a href="#isAfter(org.neo4j.cypherdsl.core.Expression)" tabindex="0">isAfter(Expression)</a></li>
+<li><a href="#isSameInstant(org.neo4j.cypherdsl.core.Expression)" tabindex="0">isSameInstant(Expression)</a></li>
+<li><a href="#isSameRepresentation(org.neo4j.cypherdsl.core.Expression)" tabindex="0">isSameRepresentation(Expression)</a></li>
 <li><a href="#concat(org.neo4j.cypherdsl.core.Expression)" tabindex="0">concat(Expression)</a></li>
 <li><a href="#add(org.neo4j.cypherdsl.core.Expression)" tabindex="0">add(Expression)</a></li>
 <li><a href="#subtract(org.neo4j.cypherdsl.core.Expression)" tabindex="0">subtract(Expression)</a></li>
@@ -251,6 +255,18 @@ elements of <code>rhs</code>.</div>
 element of <code>rhs</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#isAfter(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isAfter</a><wbr>(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Creates an <code>IS AFTER</code> condition that checks whether this <code>expression</code>
+is chronologically after that <code>expression</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#isBefore(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isBefore</a><wbr>(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Creates an <code>IS BEFORE</code> condition that checks whether this <code>expression</code>
+is chronologically before that <code>expression</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#isEmpty()" class="member-name-link">isEmpty</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Creates a condition that evaluates to true if this expression is empty.</div>
@@ -280,6 +296,19 @@ false.</div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#isNull()" class="member-name-link">isNull</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
 <div class="block">Creates a <code>IS NULL</code> operation for this <code>expression</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#isSameInstant(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isSameInstant</a><wbr>(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Creates an <code>IS SAME INSTANT</code> condition that checks whether this
+<code>expression</code> is the same instant in time as that <code>expression</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#isSameRepresentation(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">isSameRepresentation</a><wbr>(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">Creates an <code>IS SAME REPRESENTATION</code> condition that checks whether this
+<code>expression</code> is the same instant in time with the same representation (for
+example, the same time zone) as that <code>expression</code>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default <a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#isTrue()" class="member-name-link">isTrue</a>()</code></div>
@@ -770,6 +799,91 @@ during runtime.</dd>
 during runtime.</dd>
 <dt>Returns:</dt>
 <dd>a new condition.</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isBefore(org.neo4j.cypherdsl.core.Expression)">
+<h3>isBefore</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></span>&nbsp;<span class="element-name">isBefore</span><wbr><span class="parameters">(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</span></div>
+<div class="block">Creates an <code>IS BEFORE</code> condition that checks whether this <code>expression</code>
+is chronologically before that <code>expression</code>. This is a Cypher 25 operator,
+available since Neo4j 2026.10, dialects not supporting Cypher 25 will refuse to
+render it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>expression</code> - the expression to compare with. Must evaluate into a temporal
+value during runtime.</dd>
+<dt>Returns:</dt>
+<dd>a new condition.</dd>
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isAfter(org.neo4j.cypherdsl.core.Expression)">
+<h3>isAfter</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></span>&nbsp;<span class="element-name">isAfter</span><wbr><span class="parameters">(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</span></div>
+<div class="block">Creates an <code>IS AFTER</code> condition that checks whether this <code>expression</code>
+is chronologically after that <code>expression</code>. This is a Cypher 25 operator,
+available since Neo4j 2026.10, dialects not supporting Cypher 25 will refuse to
+render it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>expression</code> - the expression to compare with. Must evaluate into a temporal
+value during runtime.</dd>
+<dt>Returns:</dt>
+<dd>a new condition.</dd>
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isSameInstant(org.neo4j.cypherdsl.core.Expression)">
+<h3>isSameInstant</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></span>&nbsp;<span class="element-name">isSameInstant</span><wbr><span class="parameters">(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</span></div>
+<div class="block">Creates an <code>IS SAME INSTANT</code> condition that checks whether this
+<code>expression</code> is the same instant in time as that <code>expression</code>. This is
+a Cypher 25 operator, available since Neo4j 2026.10, dialects not supporting Cypher
+25 will refuse to render it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>expression</code> - the expression to compare with. Must evaluate into a temporal
+value during runtime.</dd>
+<dt>Returns:</dt>
+<dd>a new condition.</dd>
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isSameRepresentation(org.neo4j.cypherdsl.core.Expression)">
+<h3>isSameRepresentation</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type"><a href="Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a></span>&nbsp;<span class="element-name">isSameRepresentation</span><wbr><span class="parameters">(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</span></div>
+<div class="block">Creates an <code>IS SAME REPRESENTATION</code> condition that checks whether this
+<code>expression</code> is the same instant in time with the same representation (for
+example, the same time zone) as that <code>expression</code>. This is a Cypher 25
+operator, available since Neo4j 2026.10, dialects not supporting Cypher 25 will
+refuse to render it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>expression</code> - the expression to compare with. Must evaluate into a temporal
+value during runtime.</dd>
+<dt>Returns:</dt>
+<dd>a new condition.</dd>
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
 </dl>
 </div>
 </section>
