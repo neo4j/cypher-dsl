@@ -25,17 +25,19 @@
 	<parent>
 		<groupId>org.neo4j</groupId>
 		<artifactId>neo4j-cypher-dsl-parent</artifactId>
-		<version>2025.4.2-SNAPSHOT</version>
+		<version>2026.0.0-SNAPSHOT</version>
 	</parent>
 
 	<artifactId>neo4j-cypher-dsl-parser</artifactId>
 
 	<name>Neo4j Cypher DSL (Parser)</name>
-	<description>Building on top of the Neo4j 4.4 JavaCC parsers it provides a way from Cypher to Cypher-DSL Ast.</description>
+	<description>Building on top of the Neo4j ANTLR based Cypher 25 parser it provides a way from Cypher to Cypher-DSL Ast.</description>
 
 	<properties>
 		<covered-ratio-complexity>0.68</covered-ratio-complexity>
+		<cypher-grammar.directory>${project.build.directory}/cypher-grammar</cypher-grammar.directory>
 		<sonar.coverage.jacoco.xmlReportPaths>${basedir}/../${aggregate.report.dir}</sonar.coverage.jacoco.xmlReportPaths>
+		<sonar.exclusions>**/generated-sources/**</sonar.exclusions>
 	</properties>
 
 	<dependencyManagement>
@@ -51,15 +53,13 @@
 	</dependencyManagement>
 
 	<dependencies>
-
+		<dependency>
+			<groupId>org.antlr</groupId>
+			<artifactId>antlr4-runtime</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.neo4j</groupId>
 			<artifactId>neo4j-cypher-dsl</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.neo4j</groupId>
-			<artifactId>neo4j-cypher-javacc-parser</artifactId>
 		</dependency>
 
 		<dependency>
@@ -68,29 +68,24 @@
 			<version>${opencsv.version}</version>
 			<scope>test</scope>
 		</dependency>
-
 		<dependency>
 			<groupId>org.asciidoctor</groupId>
 			<artifactId>asciidoctorj</artifactId>
 			<scope>test</scope>
 		</dependency>
-
 		<dependency>
 			<groupId>org.assertj</groupId>
 			<artifactId>assertj-core</artifactId>
 			<scope>test</scope>
 		</dependency>
-
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
-
 		<dependency>
-			<groupId>org.neo4j.test</groupId>
-			<artifactId>neo4j-harness</artifactId>
-			<version>${neo4j.version}</version>
+			<groupId>org.neo4j.driver</groupId>
+			<artifactId>neo4j-java-driver</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -98,10 +93,135 @@
 			<artifactId>slf4j-simple</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-neo4j</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
 		<plugins>
+			<plugin>
+				<!-- Not every version of Neo4j publishes the grammar archive (released versions on Maven Central don't
+				have it). This checks whether the archive can be resolved and if not, it fetches the grammar files from the
+				public Neo4j repository at the tag matching the configured version and skips the unpack step below. -->
+				<groupId>org.codehaus.gmavenplus</groupId>
+				<artifactId>gmavenplus-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>fetch-cypher-grammar-fallback</id>
+						<goals>
+							<goal>execute</goal>
+						</goals>
+						<phase>initialize</phase>
+						<configuration>
+							<scripts>
+								<script><![CDATA[
+									import org.eclipse.aether.RepositorySystem
+									import org.eclipse.aether.artifact.DefaultArtifact
+									import org.eclipse.aether.resolution.ArtifactRequest
+									import org.eclipse.aether.resolution.ArtifactResolutionException
+
+									def coordinates = 'org.neo4j:cypher-v25-antlr-parser:zip:grammar:${neo4j.version}'
+									try {
+										def repositorySystem = session.container.lookup(RepositorySystem)
+										def request = new ArtifactRequest(new DefaultArtifact(coordinates), project.remoteProjectRepositories, null)
+										repositorySystem.resolveArtifact(session.repositorySession, request)
+										return
+									} catch (ArtifactResolutionException ignored) {
+										log.warn('Could not resolve ' + coordinates + ', fetching the grammar from GitHub instead')
+									}
+
+									def packagePath = 'org/neo4j/cypher/internal/parser/v25'
+									def targetDir = new File('${cypher-grammar.directory}', packagePath)
+									def fallbackUrl = 'https://raw.githubusercontent.com/neo4j/neo4j/${neo4j.version}/community/cypher/front-end/parser/v25/parser/src/main/antlr4'
+									targetDir.mkdirs()
+									['Cypher25Lexer.g4', 'Cypher25Parser.g4'].each { grammarFile ->
+										def source = new URL(fallbackUrl + '/' + packagePath + '/' + grammarFile)
+										try {
+											source.withInputStream { new File(targetDir, grammarFile).bytes = it.bytes }
+										} catch (IOException e) {
+											throw new IllegalStateException('Could neither resolve ' + coordinates + ' nor fetch ' + source, e)
+										}
+										log.info('Fetched ' + source)
+									}
+									// Must not be defined in the POM, otherwise it would be interpolated before this runs
+									project.properties['cypher-grammar.skip-unpack'] = 'true'
+								]]></script>
+							</scripts>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<!-- Neo4j publishes the Cypher 25 grammar as zip file. We unpack the grammar and generate the lexer
+				and the parser ourselves with ANTLR, thus not depending on the binary Neo4j parser. -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>unpack-cypher-grammar</id>
+						<goals>
+							<goal>unpack</goal>
+						</goals>
+						<phase>initialize</phase>
+						<configuration>
+							<skip>${cypher-grammar.skip-unpack}</skip>
+							<artifactItems>
+								<artifactItem>
+									<groupId>org.neo4j</groupId>
+									<artifactId>cypher-v25-antlr-parser</artifactId>
+									<type>zip</type>
+									<classifier>grammar</classifier>
+									<includes>**/*.g4</includes>
+									<outputDirectory>${cypher-grammar.directory}</outputDirectory>
+									<fileMappers>
+										<!-- Strip the leading, versioned directory of the archive -->
+										<org.codehaus.plexus.components.io.filemappers.RegExpFileMapper>
+											<pattern>^[^/]+/</pattern>
+											<replacement>./</replacement>
+										</org.codehaus.plexus.components.io.filemappers.RegExpFileMapper>
+									</fileMappers>
+								</artifactItem>
+							</artifactItems>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.antlr</groupId>
+				<artifactId>antlr4-maven-plugin</artifactId>
+				<configuration>
+					<sourceDirectory>${cypher-grammar.directory}</sourceDirectory>
+					<listener>false</listener>
+					<visitor>true</visitor>
+					<treatWarningsAsErrors>true</treatWarningsAsErrors>
+				</configuration>
+				<executions>
+					<execution>
+						<id>generate-cypher-parser</id>
+						<goals>
+							<goal>antlr4</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<configuration>
+					<excludes>
+						<!-- Generated lexer and parser -->
+						<exclude>org/neo4j/cypher/internal/**</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
@@ -124,12 +244,15 @@
 						<classpathDependencyExclude>org.neo4j:neo4j-cypher-dsl-parser</classpathDependencyExclude>
 					</classpathDependencyExcludes>
 					<useModulePath>false</useModulePath>
+					<systemPropertyVariables>
+						<neo4j.version>${neo4j.version}</neo4j.version>
+					</systemPropertyVariables>
 				</configuration>
 			</plugin>
 			<!--
 			Don't change the order of maven-javadoc-plugin, maven-shade-plugin, moditect-maven-plugin:
 			- JavaDoc can't live with a module-info.java that requires automatic modules and mess up class- and module path
-			  (JavaCC Cypher parser and dependencies are only automatic ones)
+			  (the ANTLR runtime is only an automatic module)
 			- Even if we would have one, the shade plugin would nuke it without an option to say "yes, this is ok, we know what we are doing"
 			- Therefor, we must add it "manually" with moditect
 			- That must however happen after javadoc plugin did his work. The resulting javadoc could be better, because right now
@@ -139,6 +262,10 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-javadoc-plugin</artifactId>
+				<configuration>
+					<!-- Don't document the generated lexer and parser -->
+					<excludePackageNames>org.neo4j.cypher.internal.*</excludePackageNames>
+				</configuration>
 				<executions>
 					<execution>
 						<id>attach-javadocs</id>
@@ -160,15 +287,17 @@
 						<configuration>
 							<artifactSet>
 								<includes>
-									<include>org.neo4j:cypher-ast-factory</include>
-									<include>org.neo4j:neo4j-cypher-javacc-parser</include>
-									<include>org.neo4j:cypher-parser-common</include>
+									<include>org.antlr:antlr4-runtime</include>
 								</includes>
 							</artifactSet>
 							<relocations>
 								<relocation>
 									<pattern>org.neo4j.cypher.internal</pattern>
 									<shadedPattern>org.neo4j.cypherdsl.parser.internal</shadedPattern>
+								</relocation>
+								<relocation>
+									<pattern>org.antlr.v4</pattern>
+									<shadedPattern>org.neo4j.cypherdsl.parser.internal.antlr.v4</shadedPattern>
 								</relocation>
 							</relocations>
 							<createSourcesJar>true</createSourcesJar>
@@ -180,22 +309,12 @@
 										<exclude>library.properties</exclude>
 										<exclude>LICENSE.txt</exclude>
 										<exclude>rootdoc.txt</exclude>
+										<exclude>*.tokens</exclude>
+										<exclude>**/*.interp</exclude>
 									</excludes>
 								</filter>
 								<filter>
-									<artifact>org.neo4j:cypher-ast-factory</artifact>
-									<excludes>
-										<exclude>META-INF/**/*</exclude>
-									</excludes>
-								</filter>
-								<filter>
-									<artifact>org.neo4j:neo4j-cypher-javacc-parser</artifact>
-									<excludes>
-										<exclude>META-INF/**/*</exclude>
-									</excludes>
-								</filter>
-								<filter>
-									<artifact>org.neo4j:cypher-parser-common</artifact>
+									<artifact>org.antlr:antlr4-runtime</artifact>
 									<excludes>
 										<exclude>META-INF/**/*</exclude>
 									</excludes>
@@ -223,10 +342,9 @@
 										requires transitive org.apiguardian.api;
 										requires transitive org.neo4j.cypherdsl.core;
 
-										// Those are shaded
-										// requires org.neo4j.cypher.internal.parser;
-										// requires org.neo4j.cypher.internal.parser.javacc;
-										// requires org.neo4j.cypher.internal.ast.factory;
+										// The lexer and parser are generated from the Cypher 25 grammar,
+										// the ANTLR runtime is shaded
+										// requires org.antlr.antlr4.runtime;
 
 										exports org.neo4j.cypherdsl.parser;
 									}]]></moduleInfoSource>

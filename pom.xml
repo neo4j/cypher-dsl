@@ -24,7 +24,7 @@
 
 	<groupId>org.neo4j</groupId>
 	<artifactId>neo4j-cypher-dsl-parent</artifactId>
-	<version>2025.4.2-SNAPSHOT</version>
+	<version>2026.0.0-SNAPSHOT</version>
 	<packaging>pom</packaging>
 
 	<name>Neo4j Cypher DSL</name>
@@ -131,6 +131,7 @@
 
 	<properties>
 		<aggregate.report.dir>neo4j-cypher-dsl-test-results/target/site/jacoco-aggregate/jacoco.xml</aggregate.report.dir>
+		<antlr4.version>4.13.2</antlr4.version>
 		<apiguardian.version>1.1.2</apiguardian.version>
 		<archunit.version>1.5.1</archunit.version>
 		<asciidoctor-maven-plugin.version>3.2.0</asciidoctor-maven-plugin.version>
@@ -146,14 +147,17 @@
 		<covered-ratio-complexity>0.75</covered-ratio-complexity>
 		<covered-ratio-instructions>0.75</covered-ratio-instructions>
 		<cypher-dsl.version.old>2025.4.1</cypher-dsl.version.old>
+		<!-- merge this into neo4j version -->
 		<error_prone_annotations.version>2.23.0</error_prone_annotations.version>
 		<exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
 		<flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
+		<gmavenplus-plugin.version>5.1.0</gmavenplus-plugin.version>
+		<groovy.version>6.0.1</groovy.version>
 		<guava.version>33.8.0-jre</guava.version>
 		<jackson.version>2.23.0</jackson.version>
 		<jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
 		<japicmp-maven-plugin.version>0.28.0</japicmp-maven-plugin.version>
-		<java-module-name />
+		<java-module-name/>
 		<java.version>26</java.version>
 		<javapoet.version>1.13.0</javapoet.version>
 		<javax.annotation-api.version>1.3.2</javax.annotation-api.version>
@@ -165,6 +169,7 @@
 		<license-maven-plugin.version>5.1.2</license-maven-plugin.version>
 		<maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
 		<maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
 		<maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
 		<maven-failsafe-plugin.version>3.5.6</maven-failsafe-plugin.version>
@@ -187,7 +192,7 @@
 		<neo4j-java-driver.version>6.4.0</neo4j-java-driver.version>
 		<neo4j-ogm-quarkus.version>4.4.0</neo4j-ogm-quarkus.version>
 		<neo4j-ogm.version>5.2.0</neo4j-ogm.version>
-		<neo4j.version>5.26.34</neo4j.version>
+		<neo4j.version>2026.10.2</neo4j.version>
 		<opencsv.version>5.12.0</opencsv.version>
 		<project.build.docs>${project.build.directory}/docs</project.build.docs>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -266,6 +271,11 @@
 				<version>${joda-time.version}</version>
 			</dependency>
 			<dependency>
+				<groupId>org.antlr</groupId>
+				<artifactId>antlr4-runtime</artifactId>
+				<version>${antlr4.version}</version>
+			</dependency>
+			<dependency>
 				<groupId>org.apiguardian</groupId>
 				<artifactId>apiguardian-api</artifactId>
 				<version>${apiguardian.version}</version>
@@ -290,14 +300,10 @@
 			</dependency>
 			<dependency>
 				<groupId>org.neo4j</groupId>
-				<artifactId>neo4j-cypher-javacc-parser</artifactId>
+				<artifactId>cypher-v25-antlr-parser</artifactId>
 				<version>${neo4j.version}</version>
-				<exclusions>
-					<exclusion>
-						<groupId>org.scala-lang</groupId>
-						<artifactId>scala-reflect</artifactId>
-					</exclusion>
-				</exclusions>
+				<classifier>grammar</classifier>
+				<type>zip</type>
 			</dependency>
 			<dependency>
 				<groupId>org.neo4j</groupId>
@@ -478,6 +484,29 @@
 					<version>${maven-install-plugin.version}</version>
 				</plugin>
 				<plugin>
+					<groupId>org.antlr</groupId>
+					<artifactId>antlr4-maven-plugin</artifactId>
+					<version>${antlr4.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-dependency-plugin</artifactId>
+					<version>${maven-dependency-plugin.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.codehaus.gmavenplus</groupId>
+					<artifactId>gmavenplus-plugin</artifactId>
+					<version>${gmavenplus-plugin.version}</version>
+					<dependencies>
+						<dependency>
+							<groupId>org.apache.groovy</groupId>
+							<artifactId>groovy</artifactId>
+							<version>${groovy.version}</version>
+							<scope>runtime</scope>
+						</dependency>
+					</dependencies>
+				</plugin>
+				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-deploy-plugin</artifactId>
 					<version>${maven-deploy-plugin.version}</version>
@@ -488,7 +517,7 @@
 					<version>${maven-compiler-plugin.version}</version>
 					<configuration>
 						<parameters>true</parameters>
-						<forceJavacCompilerUse>true</forceJavacCompilerUse>
+						<forceLegacyJavacApi>true</forceLegacyJavacApi>
 						<showWarnings>true</showWarnings>
 						<compilerArgs>
 							<arg>-Xlint:all,-options,-path,-processing,-exports</arg>
@@ -793,6 +822,12 @@
 							<rule>APPROVE</rule>
 							<value>Apache-2.0</value>
 						</dependencyPolicy>
+						<!-- BSD 3-Clause, shaded into the parser module and listed in its NOTICE.txt -->
+						<dependencyPolicy>
+							<type>ARTIFACT_PATTERN</type>
+							<rule>APPROVE</rule>
+							<value>org.antlr:antlr4-runtime:*</value>
+						</dependencyPolicy>
 						<!-- MIT -->
 						<dependencyPolicy>
 							<type>LICENSE_NAME</type>
@@ -852,7 +887,7 @@
 								<requireMavenVersion>
 									<version>${maven.version}</version>
 								</requireMavenVersion>
-								<DependencyConvergence />
+								<DependencyConvergence/>
 							</rules>
 						</configuration>
 					</execution>
@@ -925,9 +960,9 @@
 					<attributes>
 						<icons>font</icons>
 						<toc>left</toc>
-						<setanchors />
-						<idprefix />
-						<idseparator />
+						<setanchors/>
+						<idprefix/>
+						<idseparator/>
 						<imagesdir>img</imagesdir>
 						<neo4j-version>${neo4j.version}</neo4j-version>
 						<source-highlighter>coderay</source-highlighter>

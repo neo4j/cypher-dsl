@@ -69,7 +69,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ApplicationIT {
 
 	@Container
-	private static final Neo4jContainer neo4j = new Neo4jContainer("neo4j:2025.06").withReuse(true);
+	private static final Neo4jContainer neo4j = new Neo4jContainer(
+			"neo4j:%s".formatted(System.getProperty("neo4j.version")))
+		.withReuse(true);
 
 	@SuppressWarnings("unused") // It is used via {@code @EnableIf}
 	static boolean is606OrHigher() {

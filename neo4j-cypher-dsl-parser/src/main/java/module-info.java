@@ -20,16 +20,13 @@
  * @author Michael J. Simons
  * @since 2023.0.0
  */
-@SuppressWarnings( {"requires-automatic"}) // Neo4j Cypher Parser
+@SuppressWarnings({ "requires-automatic" }) // ANTLR runtime
 module org.neo4j.cypherdsl.parser {
 
 	requires transitive org.apiguardian.api;
 	requires transitive org.neo4j.cypherdsl.core;
 
-	requires org.neo4j.cypher.internal.parser;
-	requires org.neo4j.cypher.internal.parser.javacc;
-	requires org.neo4j.cypher.internal.ast.factory;
-	requires org.neo4j.gql.status;
+	requires org.antlr.antlr4.runtime;
 
 	exports org.neo4j.cypherdsl.parser;
 }

@@ -23,7 +23,7 @@ import org.apiguardian.api.API;
 import static org.apiguardian.api.API.Status.INTERNAL;
 
 /**
- * Needed for implementing the {@link org.neo4j.cypher.internal.ast.factory.ASTFactory}.
+ * A position in the parsed input.
  *
  * @param offset the offset
  * @param line the line number
