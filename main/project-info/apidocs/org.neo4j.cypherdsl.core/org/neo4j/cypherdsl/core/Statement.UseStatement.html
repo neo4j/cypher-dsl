@@ -110,7 +110,7 @@ profiled (as of Neo4j 5.3).</div>
 <h2>Nested Class Summary</h2>
 <div class="inherited-list">
 <h3 id="nested-classes-inherited-from-class-org.neo4j.cypherdsl.core.Statement">Nested classes/interfaces inherited from interface&nbsp;<a href="Statement.html#nested-class-summary" title="interface in org.neo4j.cypherdsl.core">Statement</a></h3>
-<code><a href="Statement.RegularQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.RegularQuery</a>, <a href="Statement.SingleQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.SingleQuery</a>, <a href="Statement.UnionQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.UnionQuery</a>, <a href="Statement.UseStatement.html" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code>
+<code><a href="Statement.RegularQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.RegularQuery</a>, <a href="Statement.SequentialQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.SequentialQuery</a>, <a href="Statement.SingleQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.SingleQuery</a>, <a href="Statement.UnionQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.UnionQuery</a>, <a href="Statement.UseStatement.html" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code>
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Interface</div>
@@ -121,18 +121,24 @@ profiled (as of Neo4j 5.3).</div>
 <div class="block">Represents <code>RegularQuery</code>.</div>
 </div>
 <div class="col-first odd-row-color"><code>static interface&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="Statement.SingleQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.SingleQuery</a></code></div>
+<div class="col-second odd-row-color"><code><a href="Statement.SequentialQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.SequentialQuery</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Represents a <code>SingleQuery</code>.</div>
+<div class="block">Represents a sequential query, that is two or more queries combined with
+<code>NEXT</code>.</div>
 </div>
 <div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="Statement.UnionQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.UnionQuery</a></code></div>
+<div class="col-second even-row-color"><code><a href="Statement.SingleQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.SingleQuery</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Represents a <code>UnionQuery</code>.</div>
+<div class="block">Represents a <code>SingleQuery</code>.</div>
 </div>
 <div class="col-first odd-row-color"><code>static interface&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="Statement.UseStatement.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code></div>
+<div class="col-second odd-row-color"><code><a href="Statement.UnionQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.UnionQuery</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">Represents a <code>UnionQuery</code>.</div>
+</div>
+<div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="Statement.UseStatement.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Represents a <code>USE</code> statement, utilizing a composite graph call.</div>
 </div>
 </div>

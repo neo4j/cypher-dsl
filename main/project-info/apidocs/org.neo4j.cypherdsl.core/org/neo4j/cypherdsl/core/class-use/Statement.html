@@ -120,18 +120,24 @@ method.</div>
 <div class="block">Represents <code>RegularQuery</code>.</div>
 </div>
 <div class="col-first odd-row-color"><code>static interface&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../Statement.SingleQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.SingleQuery</a></code></div>
+<div class="col-second odd-row-color"><code><a href="../Statement.SequentialQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.SequentialQuery</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">Represents a <code>SingleQuery</code>.</div>
+<div class="block">Represents a sequential query, that is two or more queries combined with
+<code>NEXT</code>.</div>
 </div>
 <div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="../Statement.UnionQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.UnionQuery</a></code></div>
+<div class="col-second even-row-color"><code><a href="../Statement.SingleQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.SingleQuery</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Represents a <code>UnionQuery</code>.</div>
+<div class="block">Represents a <code>SingleQuery</code>.</div>
 </div>
 <div class="col-first odd-row-color"><code>static interface&nbsp;</code></div>
-<div class="col-second odd-row-color"><code><a href="../Statement.UseStatement.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code></div>
+<div class="col-second odd-row-color"><code><a href="../Statement.UnionQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.UnionQuery</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">Represents a <code>UnionQuery</code>.</div>
+</div>
+<div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="../Statement.UseStatement.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Represents a <code>USE</code> statement, utilizing a composite graph call.</div>
 </div>
 </div>
@@ -262,6 +268,19 @@ USING PERIODIC COMMIT.</div>
 <div class="col-last odd-row-color">
 <div class="block">Creates a CALL {} sub-query clause.</div>
 </div>
+<div class="col-first even-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#callClauseImporting(org.neo4j.cypherdsl.core.Statement,java.util.List)" class="member-name-link">callClauseImporting</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;? extends <a href="../IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;imports)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Builds a subquery with an explicit variable scope clause, importing exactly the
+given variables, such as <code>CALL (a, b) {}</code>.</div>
+</div>
+<div class="col-first odd-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#callClauseImportingAll(org.neo4j.cypherdsl.core.Statement)" class="member-name-link">callClauseImportingAll</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Builds a subquery importing all variables of the enclosing query (<code>CALL (*)
+{}</code>).</div>
+</div>
 <div class="col-first even-row-color"><code>default <a href="../ExposesSubqueryCall.BuildableSubquery.html" title="interface in org.neo4j.cypherdsl.core">ExposesSubqueryCall.BuildableSubquery</a></code></div>
 <div class="col-second even-row-color"><span class="type-name-label">ExposesSubqueryCall.</span><code><a href="../ExposesSubqueryCall.html#callInTransactions(org.neo4j.cypherdsl.core.Statement)" class="member-name-link">callInTransactions</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</code></div>
 <div class="col-last even-row-color">
@@ -330,38 +349,43 @@ sub-query</a>.</div>
 <div class="col-last even-row-color">
 <div class="block">Creates a tree from a <a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core"><code>Statement</code></a>.</div>
 </div>
-<div class="col-first odd-row-color"><code>static <a href="../Statement.UnionQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.UnionQuery</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#union(org.neo4j.cypherdsl.core.Statement...)" class="member-name-link">union</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>...&nbsp;statements)</code></div>
+<div class="col-first odd-row-color"><code>static <a href="../Statement.SequentialQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.SequentialQuery</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#next(org.neo4j.cypherdsl.core.Statement...)" class="member-name-link">next</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>...&nbsp;statements)</code></div>
 <div class="col-last odd-row-color">
+<div class="block">Combines several statements with <code>NEXT</code> into a sequential query.</div>
+</div>
+<div class="col-first even-row-color"><code>static <a href="../Statement.UnionQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.UnionQuery</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#union(org.neo4j.cypherdsl.core.Statement...)" class="member-name-link">union</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>...&nbsp;statements)</code></div>
+<div class="col-last even-row-color">
 <div class="block">Creates a <code>UNION</code> statement from several other statements.</div>
 </div>
-<div class="col-first even-row-color"><code>static <a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#unionAll(org.neo4j.cypherdsl.core.Statement...)" class="member-name-link">unionAll</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>...&nbsp;statements)</code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static <a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#unionAll(org.neo4j.cypherdsl.core.Statement...)" class="member-name-link">unionAll</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>...&nbsp;statements)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Creates a <code>UNION ALL</code> statement from several other statements.</div>
 </div>
-<div class="col-first odd-row-color"><code>static <a href="../Statement.UseStatement.html" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#use(java.lang.String,org.neo4j.cypherdsl.core.Statement)" class="member-name-link">use</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;target,
+<div class="col-first even-row-color"><code>static <a href="../Statement.UseStatement.html" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#use(java.lang.String,org.neo4j.cypherdsl.core.Statement)" class="member-name-link">use</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;target,
  <a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</code></div>
-<div class="col-last odd-row-color">
+<div class="col-last even-row-color">
 <div class="block">Decorates the given statement by prepending a static USE clause.</div>
 </div>
-<div class="col-first even-row-color"><code>static <a href="../Statement.UseStatement.html" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#use(org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Statement)" class="member-name-link">use</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;target,
- <a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</code></div>
-<div class="col-last even-row-color">
-<div class="block">Decorates the given statement by prepending a dynamic USE clause.</div>
-</div>
 <div class="col-first odd-row-color"><code>static <a href="../Statement.UseStatement.html" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#use(org.neo4j.cypherdsl.core.Parameter,org.neo4j.cypherdsl.core.Statement)" class="member-name-link">use</a><wbr>(<a href="../Parameter.html" title="class in org.neo4j.cypherdsl.core">Parameter</a>&lt;?&gt;&nbsp;target,
+<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#use(org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Statement)" class="member-name-link">use</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;target,
  <a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</code></div>
 <div class="col-last odd-row-color">
 <div class="block">Decorates the given statement by prepending a dynamic USE clause.</div>
 </div>
 <div class="col-first even-row-color"><code>static <a href="../Statement.UseStatement.html" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#use(org.neo4j.cypherdsl.core.StringLiteral,org.neo4j.cypherdsl.core.Statement)" class="member-name-link">use</a><wbr>(<a href="../StringLiteral.html" title="class in org.neo4j.cypherdsl.core">StringLiteral</a>&nbsp;target,
+<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#use(org.neo4j.cypherdsl.core.Parameter,org.neo4j.cypherdsl.core.Statement)" class="member-name-link">use</a><wbr>(<a href="../Parameter.html" title="class in org.neo4j.cypherdsl.core">Parameter</a>&lt;?&gt;&nbsp;target,
  <a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</code></div>
 <div class="col-last even-row-color">
+<div class="block">Decorates the given statement by prepending a dynamic USE clause.</div>
+</div>
+<div class="col-first odd-row-color"><code>static <a href="../Statement.UseStatement.html" title="interface in org.neo4j.cypherdsl.core">Statement.UseStatement</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#use(org.neo4j.cypherdsl.core.StringLiteral,org.neo4j.cypherdsl.core.Statement)" class="member-name-link">use</a><wbr>(<a href="../StringLiteral.html" title="class in org.neo4j.cypherdsl.core">StringLiteral</a>&nbsp;target,
+ <a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Decorates the given statement by prepending a dynamic USE clause.</div>
 </div>
 </div>
@@ -370,14 +394,19 @@ sub-query</a>.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static <a href="../Statement.UnionQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.UnionQuery</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#union(java.util.Collection)" class="member-name-link">union</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&gt;&nbsp;statements)</code></div>
+<div class="col-first even-row-color"><code>static <a href="../Statement.SequentialQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.SequentialQuery</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#next(java.util.Collection)" class="member-name-link">next</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&gt;&nbsp;statements)</code></div>
 <div class="col-last even-row-color">
+<div class="block">Combines several statements with <code>NEXT</code> into a sequential query.</div>
+</div>
+<div class="col-first odd-row-color"><code>static <a href="../Statement.UnionQuery.html" title="interface in org.neo4j.cypherdsl.core">Statement.UnionQuery</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#union(java.util.Collection)" class="member-name-link">union</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&gt;&nbsp;statements)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Creates a <code>UNION</code> statement from several other statements.</div>
 </div>
-<div class="col-first odd-row-color"><code>static <a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#unionAll(java.util.Collection)" class="member-name-link">unionAll</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&gt;&nbsp;statements)</code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static <a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#unionAll(java.util.Collection)" class="member-name-link">unionAll</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&gt;&nbsp;statements)</code></div>
+<div class="col-last even-row-color">
 <div class="block">Creates a <code>UNION ALL</code> statement from several other statements.</div>
 </div>
 </div>

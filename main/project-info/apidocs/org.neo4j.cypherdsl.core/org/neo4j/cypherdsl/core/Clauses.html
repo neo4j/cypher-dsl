@@ -78,6 +78,8 @@ initTheme();
 <li><a href="#loadCSV(boolean,org.neo4j.cypherdsl.core.StringLiteral,org.neo4j.cypherdsl.core.SymbolicName,java.lang.String)" tabindex="0">loadCSV(boolean, StringLiteral, SymbolicName, String)</a></li>
 <li><a href="#callClause(java.util.List,java.lang.String,java.util.List,java.util.List,org.neo4j.cypherdsl.core.Where)" tabindex="0">callClause(List, String, List, List, Where)</a></li>
 <li><a href="#callClause(org.neo4j.cypherdsl.core.Statement)" tabindex="0">callClause(Statement)</a></li>
+<li><a href="#callClauseImporting(org.neo4j.cypherdsl.core.Statement,java.util.List)" tabindex="0">callClauseImporting(Statement, List)</a></li>
+<li><a href="#callClauseImportingAll(org.neo4j.cypherdsl.core.Statement)" tabindex="0">callClauseImportingAll(Statement)</a></li>
 <li><a href="#forEach(org.neo4j.cypherdsl.core.SymbolicName,org.neo4j.cypherdsl.core.Expression,java.util.List)" tabindex="0">forEach(SymbolicName, Expression, List)</a></li>
 <li><a href="#orderBy(java.util.List,org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Expression)" tabindex="0">orderBy(List, Expression, Expression)</a></li>
 </ol>
@@ -135,6 +137,19 @@ Cypher-DSL AST outside the fluent API.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#callClause(org.neo4j.cypherdsl.core.Statement)" class="member-name-link">callClause</a><wbr>(<a href="Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Creates a CALL {} sub-query clause.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#callClauseImporting(org.neo4j.cypherdsl.core.Statement,java.util.List)" class="member-name-link">callClauseImporting</a><wbr>(<a href="Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;? extends <a href="IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;imports)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Builds a subquery with an explicit variable scope clause, importing exactly the
+given variables, such as <code>CALL (a, b) {}</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#callClauseImportingAll(org.neo4j.cypherdsl.core.Statement)" class="member-name-link">callClauseImportingAll</a><wbr>(<a href="Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Builds a subquery importing all variables of the enclosing query (<code>CALL (*)
+{}</code>).</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#create(java.util.List)" class="member-name-link">create</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="PatternElement.html" title="interface in org.neo4j.cypherdsl.core">PatternElement</a>&gt;&nbsp;patternElements)</code></div>
@@ -457,6 +472,47 @@ be runnable or not.</div>
 <dd><code>statement</code> - a statement to be used inside the sub-query.</dd>
 <dt>Returns:</dt>
 <dd>an immutable sub-query clause.</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="callClauseImporting(org.neo4j.cypherdsl.core.Statement,java.util.List)">
+<h3>callClauseImporting</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></span>&nbsp;<span class="element-name">callClauseImporting</span><wbr><span class="parameters">(<a href="Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;? extends <a href="IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;imports)</span></div>
+<div class="block">Builds a subquery with an explicit variable scope clause, importing exactly the
+given variables, such as <code>CALL (a, b) {}</code>. An empty list of imports creates a
+subquery importing nothing (<code>CALL () {}</code>). Dialects that don't support
+variable scope clauses render the imports as an importing <code>WITH</code> clause.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>statement</code> - the statement to wrap into a subquery</dd>
+<dd><code>imports</code> - the variables to import, must not be null</dd>
+<dt>Returns:</dt>
+<dd>an immutable subquery clause</dd>
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="callClauseImportingAll(org.neo4j.cypherdsl.core.Statement)">
+<h3>callClauseImportingAll</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></span>&nbsp;<span class="element-name">callClauseImportingAll</span><wbr><span class="parameters">(<a href="Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</span></div>
+<div class="block">Builds a subquery importing all variables of the enclosing query (<code>CALL (*)
+{}</code>). This requires a dialect supporting variable scope clauses, that is
+<a href="renderer/Dialect.html#NEO4J_5_23"><code>Dialect.NEO4J_5_23</code></a> or later.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>statement</code> - the statement to wrap into a subquery</dd>
+<dt>Returns:</dt>
+<dd>an immutable subquery clause</dd>
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
 </dl>
 </div>
 </section>

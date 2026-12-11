@@ -76,6 +76,7 @@ initTheme();
 <li><a href="#NEO4J_5_CYPHER_5" tabindex="0">NEO4J_5_CYPHER_5</a></li>
 <li><a href="#NEO4J_5_CYPHER_25" tabindex="0">NEO4J_5_CYPHER_25</a></li>
 <li><a href="#NEO4J_2025" tabindex="0">NEO4J_2025</a></li>
+<li><a href="#NEO4J_2026" tabindex="0">NEO4J_2026</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -137,40 +138,48 @@ initTheme();
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code><a href="#NEO4J_2025" class="member-name-link">NEO4J_2025</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">A placeholder for Neo4j 2025 calver.</div>
+<div class="block"><span class="deprecated-label">Deprecated.</span>
+<div class="deprecation-comment">Use <a href="#NEO4J_2026"><code>NEO4J_2026</code></a> for Neo4j 2026 and later using Cypher 25 or
+<a href="#NEO4J_5_DEFAULT_CYPHER"><code>NEO4J_5_DEFAULT_CYPHER</code></a> when the default Cypher version of the database
+shall be used.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#NEO4J_4" class="member-name-link">NEO4J_4</a></code></div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#NEO4J_2026" class="member-name-link">NEO4J_2026</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">A dialect for Neo4j 2026 calver.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#NEO4J_4" class="member-name-link">NEO4J_4</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Neo4j 4.4 and earlier.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#NEO4J_5" class="member-name-link">NEO4J_5</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#NEO4J_5" class="member-name-link">NEO4J_5</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Neo4j 5.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#NEO4J_5_23" class="member-name-link">NEO4J_5_23</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#NEO4J_5_23" class="member-name-link">NEO4J_5_23</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Enhanced Neo4j 5 dialect that renders importing with statements for call subqueries
 as variable scoped subqueries, suitable for Neo4j &gt;= 5.23.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#NEO4J_5_26" class="member-name-link">NEO4J_5_26</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#NEO4J_5_26" class="member-name-link">NEO4J_5_26</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block"><span class="deprecated-label">Deprecated, for removal: This API element is subject to removal in a future version.</span>
 <div class="deprecation-comment">Use <a href="#NEO4J_5_CYPHER_5"><code>NEO4J_5_CYPHER_5</code></a> if necessary or
 <a href="#NEO4J_5_DEFAULT_CYPHER"><code>NEO4J_5_DEFAULT_CYPHER</code></a> in all other cases.</div>
 </div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#NEO4J_5_CYPHER_25" class="member-name-link">NEO4J_5_CYPHER_25</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#NEO4J_5_CYPHER_25" class="member-name-link">NEO4J_5_CYPHER_25</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Essentially the same as <a href="#NEO4J_5_23"><code>NEO4J_5_23</code></a> but also enabling the <code>CYPHER 25</code>
 prefix on generated statements.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#NEO4J_5_CYPHER_5" class="member-name-link">NEO4J_5_CYPHER_5</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#NEO4J_5_CYPHER_5" class="member-name-link">NEO4J_5_CYPHER_5</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Essentially the same as <a href="#NEO4J_5_23"><code>NEO4J_5_23</code></a> but also enabling the <code>CYPHER 5</code>
 prefix on generated statements.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#NEO4J_5_DEFAULT_CYPHER" class="member-name-link">NEO4J_5_DEFAULT_CYPHER</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#NEO4J_5_DEFAULT_CYPHER" class="member-name-link">NEO4J_5_DEFAULT_CYPHER</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Essentially the same as <a href="#NEO4J_5_23"><code>NEO4J_5_23</code></a> using the databases default Cypher
 version.</div>
 </div>
@@ -317,12 +326,33 @@ Genrally, <a href="#NEO4J_5_23"><code>NEO4J_5_23</code></a> is preferable.</div>
 <section class="detail" id="NEO4J_2025">
 <h3>NEO4J_2025</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Dialect.html" title="enum class in org.neo4j.cypherdsl.core.renderer">Dialect</a></span>&nbsp;<span class="element-name">NEO4J_2025</span></div>
+<div class="member-signature"><span class="annotations"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html" title="annotation interface in java.lang" class="external-link">@Deprecated</a>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Deprecated.html#since()" class="external-link">since</a>="2026.0.0")
+</span><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Dialect.html" title="enum class in org.neo4j.cypherdsl.core.renderer">Dialect</a></span>&nbsp;<span class="element-name">NEO4J_2025</span></div>
+<div class="deprecation-block"><span class="deprecated-label">Deprecated.</span>
+<div class="deprecation-comment">Use <a href="#NEO4J_2026"><code>NEO4J_2026</code></a> for Neo4j 2026 and later using Cypher 25 or
+<a href="#NEO4J_5_DEFAULT_CYPHER"><code>NEO4J_5_DEFAULT_CYPHER</code></a> when the default Cypher version of the database
+shall be used.</div>
+</div>
 <div class="block">A placeholder for Neo4j 2025 calver. Same behaviour as
 <a href="#NEO4J_5_DEFAULT_CYPHER"><code>NEO4J_5_DEFAULT_CYPHER</code></a> in this version of Cypher-DSL.</div>
 <dl class="notes">
 <dt>Since:</dt>
 <dd>2025.0.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="NEO4J_2026">
+<h3>NEO4J_2026</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="Dialect.html" title="enum class in org.neo4j.cypherdsl.core.renderer">Dialect</a></span>&nbsp;<span class="element-name">NEO4J_2026</span></div>
+<div class="block">A dialect for Neo4j 2026 calver. It does not render a <code>CYPHER</code> prefix, but
+assumes Cypher 25 being the default Cypher version of the database. Hence, it
+renders constructs that only exist in Cypher 25, such as <code>NEXT</code>.</div>
+<dl class="notes">
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
 </dl>
 </div>
 </section>

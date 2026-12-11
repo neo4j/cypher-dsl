@@ -191,6 +191,19 @@ Cypher-Parser.</div>
 <div class="block">Creates a CALL {} sub-query clause.</div>
 </div>
 <div class="col-first even-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#callClauseImporting(org.neo4j.cypherdsl.core.Statement,java.util.List)" class="member-name-link">callClauseImporting</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;? extends <a href="../IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;imports)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Builds a subquery with an explicit variable scope clause, importing exactly the
+given variables, such as <code>CALL (a, b) {}</code>.</div>
+</div>
+<div class="col-first odd-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#callClauseImportingAll(org.neo4j.cypherdsl.core.Statement)" class="member-name-link">callClauseImportingAll</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Builds a subquery importing all variables of the enclosing query (<code>CALL (*)
+{}</code>).</div>
+</div>
+<div class="col-first even-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
 <div class="col-second even-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#create(java.util.List)" class="member-name-link">create</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="../PatternElement.html" title="interface in org.neo4j.cypherdsl.core">PatternElement</a>&gt;&nbsp;patternElements)</code></div>
 <div class="col-last even-row-color">
 <div class="block">Builds a <code>CREATE</code> clause.</div>

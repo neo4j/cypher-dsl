@@ -123,6 +123,8 @@ initTheme();
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NestedExpression.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NestedExpression.html" title="class in org.neo4j.cypherdsl.core">NestedExpression</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NextClause.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NextClause.html" title="class in org.neo4j.cypherdsl.core">NextClause</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NodeBase.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NodeBase.html" title="class in org.neo4j.cypherdsl.core">NodeBase</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Operation.html#accept(org.neo4j.cypherdsl.core.ast.Visitor)" class="member-name-link">accept(Visitor)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Operation.html" title="class in org.neo4j.cypherdsl.core">Operation</a></dt>
@@ -593,6 +595,16 @@ procedure.</div>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Clauses.html#callClause(org.neo4j.cypherdsl.core.Statement)" class="member-name-link">callClause(Statement)</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Clauses.html" title="class in org.neo4j.cypherdsl.core">Clauses</a></dt>
 <dd>
 <div class="block">Creates a CALL {} sub-query clause.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Clauses.html#callClauseImporting(org.neo4j.cypherdsl.core.Statement,java.util.List)" class="member-name-link">callClauseImporting(Statement, List)</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Clauses.html" title="class in org.neo4j.cypherdsl.core">Clauses</a></dt>
+<dd>
+<div class="block">Builds a subquery with an explicit variable scope clause, importing exactly the
+given variables, such as <code>CALL (a, b) {}</code>.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Clauses.html#callClauseImportingAll(org.neo4j.cypherdsl.core.Statement)" class="member-name-link">callClauseImportingAll(Statement)</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Clauses.html" title="class in org.neo4j.cypherdsl.core">Clauses</a></dt>
+<dd>
+<div class="block">Builds a subquery importing all variables of the enclosing query (<code>CALL (*)
+{}</code>).</div>
 </dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesSubqueryCall.html#callInTransactions(org.neo4j.cypherdsl.core.Statement)" class="member-name-link">callInTransactions(Statement)</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/ExposesSubqueryCall.html" title="interface in org.neo4j.cypherdsl.core">ExposesSubqueryCall</a></dt>
 <dd>
@@ -1976,6 +1988,10 @@ right hand side.</div>
 <dd>
 <div class="block">Returns true if there are any events defined for the merge statement.</div>
 </dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Subquery.html#hasExplicitImportScope()" class="member-name-link">hasExplicitImportScope()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Subquery.html" title="class in org.neo4j.cypherdsl.core">Subquery</a></dt>
+<dd>
+<div class="block">Returns true if this subquery has an explicit variable scope.</div>
+</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LabelExpression.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/LabelExpression.html" title="class in org.neo4j.cypherdsl.core">LabelExpression</a></dt>
 <dd>
 <div class="deprecation-block"><span class="deprecated-label">Deprecated.</span></div>
@@ -2089,6 +2105,10 @@ the <code>WITH</code> clause.</div>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Subquery.html#importingWith()" class="member-name-link">importingWith()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Subquery.html" title="class in org.neo4j.cypherdsl.core">Subquery</a></dt>
 <dd>
 <div class="block">Returns the importing with clause if any.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Subquery.html#importsAll()" class="member-name-link">importsAll()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Subquery.html" title="class in org.neo4j.cypherdsl.core">Subquery</a></dt>
+<dd>
+<div class="block">Returns true if this subquery imports all variables of the enclosing query.</div>
 </dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Search.SpecifyIndexName.html#in(java.lang.String)" class="member-name-link">in(String)</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Search.SpecifyIndexName.html" title="interface in org.neo4j.cypherdsl.core">Search.SpecifyIndexName</a></dt>
 <dd>
@@ -3048,7 +3068,15 @@ named.</div>
 </dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/renderer/Dialect.html#NEO4J_2025" class="member-name-link">NEO4J_2025</a> - Enum constant in enum class org.neo4j.cypherdsl.core.renderer.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/renderer/Dialect.html" title="enum class in org.neo4j.cypherdsl.core.renderer">Dialect</a></dt>
 <dd>
-<div class="block">A placeholder for Neo4j 2025 calver.</div>
+<div class="deprecation-block"><span class="deprecated-label">Deprecated.</span>
+<div class="deprecation-comment">Use <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/renderer/Dialect.html#NEO4J_2026"><code>Dialect.NEO4J_2026</code></a> for Neo4j 2026 and later using Cypher 25 or
+<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/renderer/Dialect.html#NEO4J_5_DEFAULT_CYPHER"><code>Dialect.NEO4J_5_DEFAULT_CYPHER</code></a> when the default Cypher version of the database
+shall be used.</div>
+</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/renderer/Dialect.html#NEO4J_2026" class="member-name-link">NEO4J_2026</a> - Enum constant in enum class org.neo4j.cypherdsl.core.renderer.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/renderer/Dialect.html" title="enum class in org.neo4j.cypherdsl.core.renderer">Dialect</a></dt>
+<dd>
+<div class="block">A dialect for Neo4j 2026 calver.</div>
 </dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/renderer/Dialect.html#NEO4J_4" class="member-name-link">NEO4J_4</a> - Enum constant in enum class org.neo4j.cypherdsl.core.renderer.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/renderer/Dialect.html" title="enum class in org.neo4j.cypherdsl.core.renderer">Dialect</a></dt>
 <dd>
@@ -3098,6 +3126,18 @@ it.</div>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/renderer/Configuration.html#newConfig()" class="member-name-link">newConfig()</a> - Static method in class org.neo4j.cypherdsl.core.renderer.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/renderer/Configuration.html" title="class in org.neo4j.cypherdsl.core.renderer">Configuration</a></dt>
 <dd>
 <div class="block">Returns a new builder.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html#next(java.util.Collection)" class="member-name-link">next(Collection)</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html" title="class in org.neo4j.cypherdsl.core">Cypher</a></dt>
+<dd>
+<div class="block">Combines several statements with <code>NEXT</code> into a sequential query.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html#next(org.neo4j.cypherdsl.core.Statement...)" class="member-name-link">next(Statement...)</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html" title="class in org.neo4j.cypherdsl.core">Cypher</a></dt>
+<dd>
+<div class="block">Combines several statements with <code>NEXT</code> into a sequential query.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NextClause.html" class="type-name-link" title="class in org.neo4j.cypherdsl.core">NextClause</a> - Class in <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/package-summary.html">org.neo4j.cypherdsl.core</a></dt>
+<dd>
+<div class="block">Represents the <code>NEXT</code> clause.</div>
 </dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html#noCondition()" class="member-name-link">noCondition()</a> - Static method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Cypher.html" title="class in org.neo4j.cypherdsl.core">Cypher</a></dt>
 <dd>
@@ -4375,6 +4415,11 @@ items being returned from a query.</div>
 <dd>
 <div class="block">Represents <code>RegularQuery</code>.</div>
 </dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Statement.SequentialQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.SequentialQuery</a> - Interface in <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/package-summary.html">org.neo4j.cypherdsl.core</a></dt>
+<dd>
+<div class="block">Represents a sequential query, that is two or more queries combined with
+<code>NEXT</code>.</div>
+</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Statement.SingleQuery.html" class="type-name-link" title="interface in org.neo4j.cypherdsl.core">Statement.SingleQuery</a> - Interface in <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/package-summary.html">org.neo4j.cypherdsl.core</a></dt>
 <dd>
 <div class="block">Represents a <code>SingleQuery</code>.</div>
@@ -4880,6 +4925,8 @@ preceded with the actual classname.</div>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/MergeAction.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/MergeAction.html" title="class in org.neo4j.cypherdsl.core">MergeAction</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NestedExpression.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NestedExpression.html" title="class in org.neo4j.cypherdsl.core">NestedExpression</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NextClause.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NextClause.html" title="class in org.neo4j.cypherdsl.core">NextClause</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NodeLabel.html#toString()" class="member-name-link">toString()</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/NodeLabel.html" title="class in org.neo4j.cypherdsl.core">NodeLabel</a></dt>
 <dd>&nbsp;</dd>

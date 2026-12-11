@@ -209,19 +209,26 @@ with a WITH clause.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static <a href="../StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere.html" title="interface in org.neo4j.cypherdsl.core">StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#with(java.util.Collection)" class="member-name-link">with</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;elements)</code></div>
+<div class="col-first even-row-color"><code>static <a href="../Clause.html" title="interface in org.neo4j.cypherdsl.core">Clause</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Clauses.</span><code><a href="../Clauses.html#callClauseImporting(org.neo4j.cypherdsl.core.Statement,java.util.List)" class="member-name-link">callClauseImporting</a><wbr>(<a href="../Statement.html" title="interface in org.neo4j.cypherdsl.core">Statement</a>&nbsp;statement,
+ <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;? extends <a href="../IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;imports)</code></div>
 <div class="col-last even-row-color">
+<div class="block">Builds a subquery with an explicit variable scope clause, importing exactly the
+given variables, such as <code>CALL (a, b) {}</code>.</div>
+</div>
+<div class="col-first odd-row-color"><code>static <a href="../StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere.html" title="interface in org.neo4j.cypherdsl.core">StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#with(java.util.Collection)" class="member-name-link">with</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;elements)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Starts a statement with a leading <code>WITH</code>.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="../StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere.html" title="interface in org.neo4j.cypherdsl.core">StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">ExposesWith.</span><code><a href="../ExposesWith.html#with(java.util.Collection)" class="member-name-link">with</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;elements)</code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="../StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere.html" title="interface in org.neo4j.cypherdsl.core">StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">ExposesWith.</span><code><a href="../ExposesWith.html#with(java.util.Collection)" class="member-name-link">with</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;elements)</code></div>
+<div class="col-last even-row-color">
 <div class="block">Create a match that returns one or more identifiable elements.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="../StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere.html" title="interface in org.neo4j.cypherdsl.core">StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">ExposesWith.</span><code><a href="../ExposesWith.html#withDistinct(java.util.Collection)" class="member-name-link">withDistinct</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;expressions)</code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="../StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere.html" title="interface in org.neo4j.cypherdsl.core">StatementBuilder.OrderableOngoingReadingAndWithWithoutWhere</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">ExposesWith.</span><code><a href="../ExposesWith.html#withDistinct(java.util.Collection)" class="member-name-link">withDistinct</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collection.html" title="interface in java.util" class="external-link">Collection</a>&lt;<a href="../IdentifiableElement.html" title="interface in org.neo4j.cypherdsl.core">IdentifiableElement</a>&gt;&nbsp;expressions)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Create a match that returns the distinct set of one or more expressions.</div>
 </div>
 </div>

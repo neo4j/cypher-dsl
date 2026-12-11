@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<licensePluginReport goal="CHECK" timestamp="1796968653007">
+<licensePluginReport goal="CHECK" timestamp="1796971574931">
     <module artifactId="neo4j-cypher-dsl" groupId="org.neo4j" version="2026.0.0-SNAPSHOT"/>
     <files>
         <file path="pom.xml" result="PRESENT"/>
@@ -98,6 +98,7 @@
         <file path="src/main/java/org/neo4j/cypherdsl/core/NamedPath.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/Neo4jVersion.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/NestedExpression.java" result="PRESENT"/>
+        <file path="src/main/java/org/neo4j/cypherdsl/core/NextClause.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/Node.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/NodeBase.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/NodeLabel.java" result="PRESENT"/>
@@ -142,6 +143,7 @@
         <file path="src/main/java/org/neo4j/cypherdsl/core/Return.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/ReturnBody.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/Search.java" result="PRESENT"/>
+        <file path="src/main/java/org/neo4j/cypherdsl/core/SequentialQueryImpl.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/Set.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/SinglePartQuery.java" result="PRESENT"/>
         <file path="src/main/java/org/neo4j/cypherdsl/core/Skip.java" result="PRESENT"/>
@@ -259,6 +261,7 @@
         <file path="src/test/java/org/neo4j/cypherdsl/core/RelationshipChainTests.java" result="PRESENT"/>
         <file path="src/test/java/org/neo4j/cypherdsl/core/RelationshipTests.java" result="PRESENT"/>
         <file path="src/test/java/org/neo4j/cypherdsl/core/SearchTests.java" result="PRESENT"/>
+        <file path="src/test/java/org/neo4j/cypherdsl/core/SequentialQueryIT.java" result="PRESENT"/>
         <file path="src/test/java/org/neo4j/cypherdsl/core/StatementCatalogBuildingVisitorTests.java" result="PRESENT"/>
         <file path="src/test/java/org/neo4j/cypherdsl/core/StringLiteralTests.java" result="PRESENT"/>
         <file path="src/test/java/org/neo4j/cypherdsl/core/SubqueriesGQLIT.java" result="PRESENT"/>
