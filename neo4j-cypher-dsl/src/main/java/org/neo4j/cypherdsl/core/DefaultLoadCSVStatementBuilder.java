@@ -35,6 +35,11 @@ import static org.apiguardian.api.API.Status.INTERNAL;
 @API(status = INTERNAL, since = "2021.2.1")
 final class DefaultLoadCSVStatementBuilder extends DefaultStatementBuilder implements LoadCSVStatementBuilder {
 
+	/**
+	 * The builder preceding the {@literal LOAD CSV} clause, may be {@literal null}.
+	 */
+	private final DefaultStatementBuilder source;
+
 	private final UsingPeriodicCommit usingPeriodicCommit;
 
 	private final LoadCSV loadCSV;
@@ -42,6 +47,7 @@ final class DefaultLoadCSVStatementBuilder extends DefaultStatementBuilder imple
 	private DefaultLoadCSVStatementBuilder(UsingPeriodicCommit usingPeriodicCommit, LoadCSV loadCSV) {
 		super(usingPeriodicCommit, loadCSV);
 
+		this.source = null;
 		this.usingPeriodicCommit = usingPeriodicCommit;
 		this.loadCSV = loadCSV;
 	}
@@ -49,6 +55,8 @@ final class DefaultLoadCSVStatementBuilder extends DefaultStatementBuilder imple
 	private DefaultLoadCSVStatementBuilder(DefaultStatementBuilder source, UsingPeriodicCommit usingPeriodicCommit,
 			LoadCSV loadCSV) {
 		super(source, usingPeriodicCommit, loadCSV);
+
+		this.source = source;
 		this.usingPeriodicCommit = usingPeriodicCommit;
 		this.loadCSV = loadCSV;
 	}
@@ -64,7 +72,9 @@ final class DefaultLoadCSVStatementBuilder extends DefaultStatementBuilder imple
 
 	@Override
 	public StatementBuilder withFieldTerminator(String fieldTerminator) {
-		return new DefaultStatementBuilder(this.usingPeriodicCommit, this.loadCSV.withFieldTerminator(fieldTerminator));
+		LoadCSV newLoadCSV = this.loadCSV.withFieldTerminator(fieldTerminator);
+		return (this.source != null) ? new DefaultStatementBuilder(this.source, this.usingPeriodicCommit, newLoadCSV)
+				: new DefaultStatementBuilder(this.usingPeriodicCommit, newLoadCSV);
 	}
 
 	static final class PrepareLoadCSVStatementImpl implements ExposesLoadCSV, OngoingLoadCSV {
@@ -73,14 +83,13 @@ final class DefaultLoadCSVStatementBuilder extends DefaultStatementBuilder imple
 
 		private final DefaultStatementBuilder source;
 
-		private URI uri;
+		private final URI uri;
 
-		private boolean withHeaders;
+		private final boolean withHeaders;
 
 		PrepareLoadCSVStatementImpl(Integer rate) {
 
-			this.usingPeriodicCommit = new UsingPeriodicCommit(rate);
-			this.source = null;
+			this(new UsingPeriodicCommit(rate), null, false, null);
 		}
 
 		PrepareLoadCSVStatementImpl(URI uri, boolean withHeaders) {
@@ -90,8 +99,13 @@ final class DefaultLoadCSVStatementBuilder extends DefaultStatementBuilder imple
 
 		PrepareLoadCSVStatementImpl(URI uri, boolean withHeaders, DefaultStatementBuilder source) {
 
-			this.usingPeriodicCommit = null;
+			this(null, uri, withHeaders, source);
+		}
 
+		private PrepareLoadCSVStatementImpl(UsingPeriodicCommit usingPeriodicCommit, URI uri, boolean withHeaders,
+				DefaultStatementBuilder source) {
+
+			this.usingPeriodicCommit = usingPeriodicCommit;
 			this.uri = uri;
 			this.withHeaders = withHeaders;
 			this.source = source;
@@ -106,9 +120,7 @@ final class DefaultLoadCSVStatementBuilder extends DefaultStatementBuilder imple
 		@Override
 		public OngoingLoadCSV loadCSV(URI newUri, boolean newWithHeaders) {
 
-			this.uri = newUri;
-			this.withHeaders = newWithHeaders;
-			return this;
+			return new PrepareLoadCSVStatementImpl(this.usingPeriodicCommit, newUri, newWithHeaders, this.source);
 		}
 
 	}

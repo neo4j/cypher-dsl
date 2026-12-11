@@ -105,10 +105,10 @@ public final class Clauses {
 	public static Return returning(boolean distinct, List<Expression> expressions, List<SortItem> optionalSortItems,
 			Expression optionalSkip, Expression optionalLimit) {
 
-		DefaultStatementBuilder.OrderBuilder orderBuilder = new DefaultStatementBuilder.OrderBuilder();
-		orderBuilder.orderBy(optionalSortItems);
-		orderBuilder.skip(optionalSkip);
-		orderBuilder.limit(optionalLimit);
+		DefaultStatementBuilder.OrderBuilder orderBuilder = DefaultStatementBuilder.OrderBuilder.EMPTY
+			.orderBy(optionalSortItems)
+			.skip(optionalSkip)
+			.limit(optionalLimit);
 		return Return.create(false, distinct, expressions, orderBuilder);
 	}
 

@@ -1,0 +1,30 @@
+== 2026.0
+
+=== 2026.0.0
+
+==== Noteworthy
+
+The statement builder is now immutable, as the documentation always stated.
+Each step returns a new builder that no longer can accidentally change prior steps it has been invoked on.
+In turn, any intermediate step can be reused to derive several, independent statements from it:
+
+[source,java]
+----
+var node = Cypher.anyNode().named("foo");
+var match = Cypher.match(node);
+
+var first = match.with(node).returning(node.property("foo")).build(); // MATCH (foo) WITH foo RETURN foo.foo
+var second = match.returning(Cypher.asterisk()).build();              // MATCH (foo) RETURN *
+----
+
+WARNING: This is a breaking change for code that ignores the result of a step and keeps on using the previous one.
+Such a step has no effect anymore.
+Always use the object returned by a step, for example `step = step.optionalMatch(node)` instead of `step.optionalMatch(node)`.
+
+==== 🐛 Bug Fixes
+
+* Make the statement builder and all its intermediate steps immutable. (#907)
+* Don't drop the `WITH` clause and in-query procedure calls when finishing a statement with `FINISH`.
+* Render `FINISH` after standalone procedure calls yielding items.
+* Don't drop the preceding clauses when using `withFieldTerminator` after `LOAD CSV`.
+* Don't lose the sort items when building a statement twice from the same step.
