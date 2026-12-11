@@ -655,6 +655,21 @@ with an expression.</div>
 <div class="col-last odd-row-color">
 <div class="block">Creates a new case/when expression with an additional <code>WHEN</code> block.</div>
 </div>
+<div class="col-first even-row-color"><code><a href="../../Case.OngoingWhenThen.html" title="interface in org.neo4j.cypherdsl.core">Case.OngoingWhenThen</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Case.</span><code><a href="../../Case.html#when(org.neo4j.cypherdsl.core.Operator)" class="member-name-link">when</a><wbr>(<a href="../../Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a>&nbsp;operator)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, applying
+the given postfix operator to the subject of the case expression, for example
+<code>CASE x WHEN IS NULL THEN ...</code>.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="../../Case.OngoingWhenThen.html" title="interface in org.neo4j.cypherdsl.core">Case.OngoingWhenThen</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Case.</span><code><a href="../../Case.html#when(org.neo4j.cypherdsl.core.Operator,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">when</a><wbr>(<a href="../../Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a>&nbsp;operator,
+ <a href="../../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, comparing
+the subject of the case expression with the given expression using the given
+operator, for example <code>CASE x WHEN &gt; 5 THEN ...</code>.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="../../ExposesWhere.html#type-param-T" title="type parameter in ExposesWhere">T</a></code></div>
 <div class="col-second even-row-color"><span class="type-name-label">ExposesWhere.</span><code><a href="../../ExposesWhere.html#where(org.neo4j.cypherdsl.core.Condition)" class="member-name-link">where</a><wbr>(<a href="../../Condition.html" title="interface in org.neo4j.cypherdsl.core">Condition</a>&nbsp;condition)</code></div>
 <div class="col-last even-row-color">

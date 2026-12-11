@@ -69,6 +69,8 @@ initTheme();
 <ol class="toc-list">
 <li><a href="#create(org.neo4j.cypherdsl.core.Expression)" tabindex="0">create(Expression)</a></li>
 <li><a href="#when(org.neo4j.cypherdsl.core.Expression)" tabindex="0">when(Expression)</a></li>
+<li><a href="#when(org.neo4j.cypherdsl.core.Operator,org.neo4j.cypherdsl.core.Expression)" tabindex="0">when(Operator, Expression)</a></li>
+<li><a href="#when(org.neo4j.cypherdsl.core.Operator)" tabindex="0">when(Operator)</a></li>
 </ol>
 </li>
 </ol>
@@ -158,6 +160,21 @@ expression / condition.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#when(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">when</a><wbr>(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;nextExpression)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Creates a new case/when expression with an additional <code>WHEN</code> block.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Case.OngoingWhenThen.html" title="interface in org.neo4j.cypherdsl.core">Case.OngoingWhenThen</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#when(org.neo4j.cypherdsl.core.Operator)" class="member-name-link">when</a><wbr>(<a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a>&nbsp;operator)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, applying
+the given postfix operator to the subject of the case expression, for example
+<code>CASE x WHEN IS NULL THEN ...</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="Case.OngoingWhenThen.html" title="interface in org.neo4j.cypherdsl.core">Case.OngoingWhenThen</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#when(org.neo4j.cypherdsl.core.Operator,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">when</a><wbr>(<a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a>&nbsp;operator,
+ <a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, comparing
+the subject of the case expression with the given expression using the given
+operator, for example <code>CASE x WHEN &gt; 5 THEN ...</code>.</div>
 </div>
 </div>
 </div>
@@ -488,6 +505,59 @@ preceded with the actual classname.</div>
 <dd><code>nextExpression</code> - the next expression to use.</dd>
 <dt>Returns:</dt>
 <dd>an ongoing when builder.</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="when(org.neo4j.cypherdsl.core.Operator,org.neo4j.cypherdsl.core.Expression)">
+<h3>when</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="annotations/CheckReturnValue.html" title="annotation interface in org.neo4j.cypherdsl.core.annotations">@CheckReturnValue</a>
+</span><span class="return-type"><a href="Case.OngoingWhenThen.html" title="interface in org.neo4j.cypherdsl.core">Case.OngoingWhenThen</a></span>&nbsp;<span class="element-name">when</span><wbr><span class="parameters">(<a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a>&nbsp;operator,
+ <a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</span></div>
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, comparing
+the subject of the case expression with the given expression using the given
+operator, for example <code>CASE x WHEN &gt; 5 THEN ...</code>. Supported operators are the
+comparison operators (<code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>,
+<code>&gt;=</code>), the string and list operators (<code>STARTS WITH</code>, <code>ENDS WITH</code>,
+<code>CONTAINS</code>, <code>=~</code> and <code>IN</code>) and the temporal comparison operators.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>operator</code> - the operator to compare the subject of the case expression with the
+given expression</dd>
+<dd><code>expression</code> - the expression to compare with</dd>
+<dt>Returns:</dt>
+<dd>an ongoing when builder.</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if this is not a simple case expression or the
+operator is not supported</dd>
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="when(org.neo4j.cypherdsl.core.Operator)">
+<h3>when</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="annotations"><a href="annotations/CheckReturnValue.html" title="annotation interface in org.neo4j.cypherdsl.core.annotations">@CheckReturnValue</a>
+</span><span class="return-type"><a href="Case.OngoingWhenThen.html" title="interface in org.neo4j.cypherdsl.core">Case.OngoingWhenThen</a></span>&nbsp;<span class="element-name">when</span><wbr><span class="parameters">(<a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a>&nbsp;operator)</span></div>
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, applying
+the given postfix operator to the subject of the case expression, for example
+<code>CASE x WHEN IS NULL THEN ...</code>. Supported operators are
+<a href="Operator.html#IS_NULL"><code>Operator.IS_NULL</code></a> and <a href="Operator.html#IS_NOT_NULL"><code>Operator.IS_NOT_NULL</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>operator</code> - the postfix operator to apply to the subject of the case expression</dd>
+<dt>Returns:</dt>
+<dd>an ongoing when builder.</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class in java.lang" class="external-link">IllegalArgumentException</a></code> - if this is not a simple case expression or the
+operator is not supported</dd>
+<dt>Since:</dt>
+<dd>2026.0.0</dd>
 </dl>
 </div>
 </section>

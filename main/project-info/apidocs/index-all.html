@@ -5593,6 +5593,18 @@ elements visited.</div>
 <dd>
 <div class="block">Creates a new case/when expression with an additional <code>WHEN</code> block.</div>
 </dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Case.html#when(org.neo4j.cypherdsl.core.Operator)" class="member-name-link">when(Operator)</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Case.html" title="interface in org.neo4j.cypherdsl.core">Case</a></dt>
+<dd>
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, applying
+the given postfix operator to the subject of the case expression, for example
+<code>CASE x WHEN IS NULL THEN ...</code>.</div>
+</dd>
+<dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Case.html#when(org.neo4j.cypherdsl.core.Operator,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">when(Operator, Expression)</a> - Method in interface org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/Case.html" title="interface in org.neo4j.cypherdsl.core">Case</a></dt>
+<dd>
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, comparing
+the subject of the case expression with the given expression using the given
+operator, for example <code>CASE x WHEN &gt; 5 THEN ...</code>.</div>
+</dd>
 <dt><a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/CountExpression.html#where(org.neo4j.cypherdsl.core.Condition)" class="member-name-link">where(Condition)</a> - Method in class org.neo4j.cypherdsl.core.<a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/CountExpression.html" title="class in org.neo4j.cypherdsl.core">CountExpression</a></dt>
 <dd>
 <div class="block">Creates a new <a href="org.neo4j.cypherdsl.core/org/neo4j/cypherdsl/core/CountExpression.html" title="class in org.neo4j.cypherdsl.core"><code>count expression</code></a> with additional conditions.</div>

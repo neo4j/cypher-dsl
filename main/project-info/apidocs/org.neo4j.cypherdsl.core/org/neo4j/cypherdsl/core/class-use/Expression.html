@@ -1652,38 +1652,46 @@ added.</div>
 <div class="col-last odd-row-color">
 <div class="block">Creates a new case/when expression with an additional <code>WHEN</code> block.</div>
 </div>
-<div class="col-first even-row-color"><code>default <a href="../PatternElement.html" title="interface in org.neo4j.cypherdsl.core">PatternElement</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">PatternElement.</span><code><a href="../PatternElement.html#where(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">where</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;predicate)</code></div>
+<div class="col-first even-row-color"><code><a href="../Case.OngoingWhenThen.html" title="interface in org.neo4j.cypherdsl.core">Case.OngoingWhenThen</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Case.</span><code><a href="../Case.html#when(org.neo4j.cypherdsl.core.Operator,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">when</a><wbr>(<a href="../Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a>&nbsp;operator,
+ <a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
 <div class="col-last even-row-color">
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, comparing
+the subject of the case expression with the given expression using the given
+operator, for example <code>CASE x WHEN &gt; 5 THEN ...</code>.</div>
+</div>
+<div class="col-first odd-row-color"><code>default <a href="../PatternElement.html" title="interface in org.neo4j.cypherdsl.core">PatternElement</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">PatternElement.</span><code><a href="../PatternElement.html#where(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">where</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;predicate)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Creates a new <a href="../PatternElement.html" title="interface in org.neo4j.cypherdsl.core"><code>PatternElement</code></a> which including an additional filter.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="../PatternElement.html" title="interface in org.neo4j.cypherdsl.core">PatternElement</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">QuantifiedPathPattern.TargetPattern.</span><code><a href="../QuantifiedPathPattern.TargetPattern.html#where(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">where</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;predicate)</code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code><a href="../PatternElement.html" title="interface in org.neo4j.cypherdsl.core">PatternElement</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">QuantifiedPathPattern.</span><code><a href="../QuantifiedPathPattern.html#where(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">where</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;predicate)</code></div>
+<div class="col-second even-row-color"><span class="type-name-label">QuantifiedPathPattern.TargetPattern.</span><code><a href="../QuantifiedPathPattern.TargetPattern.html#where(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">where</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;predicate)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code><a href="../Relationship.html" title="interface in org.neo4j.cypherdsl.core">Relationship</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">RelationshipBase.</span><code><a href="../RelationshipBase.html#where(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">where</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;predicate)</code></div>
+<div class="col-first odd-row-color"><code><a href="../PatternElement.html" title="interface in org.neo4j.cypherdsl.core">PatternElement</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">QuantifiedPathPattern.</span><code><a href="../QuantifiedPathPattern.html#where(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">where</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;predicate)</code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code><a href="../RelationshipChain.html" title="class in org.neo4j.cypherdsl.core">RelationshipChain</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">RelationshipChain.</span><code><a href="../RelationshipChain.html#where(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">where</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;predicate)</code></div>
+<div class="col-first even-row-color"><code><a href="../Relationship.html" title="interface in org.neo4j.cypherdsl.core">Relationship</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">RelationshipBase.</span><code><a href="../RelationshipBase.html#where(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">where</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;predicate)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code><a href="../ExposesCall.ExposesWithArgs.html#type-param-T" title="type parameter in ExposesCall.ExposesWithArgs">T</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">ExposesCall.ExposesWithArgs.</span><code><a href="../ExposesCall.ExposesWithArgs.html#withArgs(org.neo4j.cypherdsl.core.Expression...)" class="member-name-link">withArgs</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>...&nbsp;arguments)</code></div>
-<div class="col-last odd-row-color">
+<div class="col-first odd-row-color"><code><a href="../RelationshipChain.html" title="class in org.neo4j.cypherdsl.core">RelationshipChain</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">RelationshipChain.</span><code><a href="../RelationshipChain.html#where(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">where</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;predicate)</code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code><a href="../ExposesCall.ExposesWithArgs.html#type-param-T" title="type parameter in ExposesCall.ExposesWithArgs">T</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">ExposesCall.ExposesWithArgs.</span><code><a href="../ExposesCall.ExposesWithArgs.html#withArgs(org.neo4j.cypherdsl.core.Expression...)" class="member-name-link">withArgs</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>...&nbsp;arguments)</code></div>
+<div class="col-last even-row-color">
 <div class="block">Adds the given arguments to the ongoing call and proceeds.</div>
 </div>
-<div class="col-first even-row-color"><code>static <a href="../FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
-<div class="col-second even-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#withinBBox(org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">withinBBox</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;point,
+<div class="col-first odd-row-color"><code>static <a href="../FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
+<div class="col-second odd-row-color"><span class="type-name-label">Cypher.</span><code><a href="../Cypher.html#withinBBox(org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Expression,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">withinBBox</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;point,
  <a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;lowerLeft,
  <a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;upperRight)</code></div>
-<div class="col-last even-row-color">
+<div class="col-last odd-row-color">
 <div class="block">Creates a function invocation for the <code>point.withinBBox</code> function.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="../FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
-<div class="col-second odd-row-color"><span class="type-name-label">Reduction.OngoingDefinitionWithInitial.</span><code><a href="../Reduction.OngoingDefinitionWithInitial.html#withInitialValueOf(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">withInitialValueOf</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;initialValue)</code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="../FunctionInvocation.html" title="class in org.neo4j.cypherdsl.core">FunctionInvocation</a></code></div>
+<div class="col-second even-row-color"><span class="type-name-label">Reduction.OngoingDefinitionWithInitial.</span><code><a href="../Reduction.OngoingDefinitionWithInitial.html#withInitialValueOf(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">withInitialValueOf</a><wbr>(<a href="../Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;initialValue)</code></div>
+<div class="col-last even-row-color">
 <div class="block">Return an ongoing definition.</div>
 </div>
 </div>

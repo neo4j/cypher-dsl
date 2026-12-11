@@ -143,7 +143,7 @@ expression / condition.</div>
 <h2>Method Summary</h2>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-org.neo4j.cypherdsl.core.Case">Methods inherited from interface&nbsp;<a href="Case.html#method-summary" title="interface in org.neo4j.cypherdsl.core">Case</a></h3>
-<code><a href="Case.html#when(org.neo4j.cypherdsl.core.Expression)" title="when(Expression)">when</a></code>
+<code><a href="Case.html#when(org.neo4j.cypherdsl.core.Expression)" title="when(Expression)">when</a>, <a href="Case.html#when(org.neo4j.cypherdsl.core.Operator)" title="when(Operator)">when</a>, <a href="Case.html#when(org.neo4j.cypherdsl.core.Operator,org.neo4j.cypherdsl.core.Expression)" title="when(Operator, Expression)">when</a></code>
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
@@ -152,6 +152,21 @@ expression / condition.</div>
 <div class="col-second even-row-color"><code><a href="Case.html#when(org.neo4j.cypherdsl.core.Expression)" class="member-name-link">when</a><wbr>(<a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;nextExpression)</code></div>
 <div class="col-last even-row-color">
 <div class="block">Creates a new case/when expression with an additional <code>WHEN</code> block.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="Case.OngoingWhenThen.html" title="interface in org.neo4j.cypherdsl.core">Case.OngoingWhenThen</a></code></div>
+<div class="col-second odd-row-color"><code><a href="Case.html#when(org.neo4j.cypherdsl.core.Operator)" class="member-name-link">when</a><wbr>(<a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a>&nbsp;operator)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, applying
+the given postfix operator to the subject of the case expression, for example
+<code>CASE x WHEN IS NULL THEN ...</code>.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="Case.OngoingWhenThen.html" title="interface in org.neo4j.cypherdsl.core">Case.OngoingWhenThen</a></code></div>
+<div class="col-second even-row-color"><code><a href="Case.html#when(org.neo4j.cypherdsl.core.Operator,org.neo4j.cypherdsl.core.Expression)" class="member-name-link">when</a><wbr>(<a href="Operator.html" title="enum class in org.neo4j.cypherdsl.core">Operator</a>&nbsp;operator,
+ <a href="Expression.html" title="interface in org.neo4j.cypherdsl.core">Expression</a>&nbsp;expression)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates a new extended <code>WHEN</code> block for a simple case expression, comparing
+the subject of the case expression with the given expression using the given
+operator, for example <code>CASE x WHEN &gt; 5 THEN ...</code>.</div>
 </div>
 </div>
 </div>
