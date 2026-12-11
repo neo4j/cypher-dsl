@@ -1030,7 +1030,7 @@ class CypherIT {
 		@Test
 		@SuppressWarnings({ "ResultOfMethodCallIgnored" }) // That is the purpose of this
 															// test
-		void usingSameWithStepWithoutReassign() {
+		void usingSameWithStepWithoutReassignMustNotChangeTheStep() {
 			StatementBuilder.OrderableOngoingReadingAndWith firstStep = Cypher.match(BIKE_NODE).with(BIKE_NODE);
 
 			firstStep.optionalMatch(USER_NODE);
@@ -1038,14 +1038,15 @@ class CypherIT {
 
 			Statement statement = firstStep.returning(Cypher.asterisk()).build();
 
-			assertThat(cypherRenderer.render(statement))
-				.isEqualTo("MATCH (b:`Bike`) WITH b OPTIONAL MATCH (u:`User`) OPTIONAL MATCH (:`Trip`) RETURN *");
+			// The builder is immutable, steps whose result is not used don't have any
+			// effect
+			assertThat(cypherRenderer.render(statement)).isEqualTo("MATCH (b:`Bike`) WITH b RETURN *");
 		}
 
 		@Test
 		@SuppressWarnings({ "ResultOfMethodCallIgnored" }) // That is the purpose of this
 															// test
-		void usingSameWithStepWithoutReassignThenUpdate() {
+		void usingSameWithStepWithoutReassignThenUpdateMustNotChangeTheStep() {
 			StatementBuilder.OrderableOngoingReadingAndWith firstStep = Cypher.match(BIKE_NODE).with(BIKE_NODE);
 
 			firstStep.optionalMatch(USER_NODE);
@@ -1054,8 +1055,9 @@ class CypherIT {
 
 			Statement statement = firstStep.returning(Cypher.asterisk()).build();
 
-			assertThat(cypherRenderer.render(statement)).isEqualTo(
-					"MATCH (b:`Bike`) WITH b OPTIONAL MATCH (u:`User`) OPTIONAL MATCH (:`Trip`) DELETE u RETURN *");
+			// The builder is immutable, steps whose result is not used don't have any
+			// effect
+			assertThat(cypherRenderer.render(statement)).isEqualTo("MATCH (b:`Bike`) WITH b RETURN *");
 		}
 
 		@Test

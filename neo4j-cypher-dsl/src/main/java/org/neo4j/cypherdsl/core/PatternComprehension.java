@@ -147,28 +147,30 @@ public final class PatternComprehension implements Expression {
 
 		private final PatternElement pattern;
 
-		private final DefaultStatementBuilder.ConditionBuilder conditionBuilder = new DefaultStatementBuilder.ConditionBuilder();
+		private final DefaultStatementBuilder.ConditionBuilder conditionBuilder;
 
 		private Builder(PatternElement pattern) {
+			this(pattern, DefaultStatementBuilder.ConditionBuilder.EMPTY);
+		}
+
+		private Builder(PatternElement pattern, DefaultStatementBuilder.ConditionBuilder conditionBuilder) {
 			this.pattern = pattern;
+			this.conditionBuilder = conditionBuilder;
 		}
 
 		@Override
 		public OngoingDefinitionWithPatternAndWhere where(Condition condition) {
-			this.conditionBuilder.where(condition);
-			return this;
+			return new Builder(this.pattern, this.conditionBuilder.where(condition));
 		}
 
 		@Override
 		public OngoingDefinitionWithPatternAndWhere and(Condition condition) {
-			this.conditionBuilder.and(condition);
-			return this;
+			return new Builder(this.pattern, this.conditionBuilder.and(condition));
 		}
 
 		@Override
 		public OngoingDefinitionWithPatternAndWhere or(Condition condition) {
-			this.conditionBuilder.or(condition);
-			return this;
+			return new Builder(this.pattern, this.conditionBuilder.or(condition));
 		}
 
 		@Override

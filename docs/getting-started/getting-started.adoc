@@ -35,7 +35,8 @@ We find the `var` keyword especially appealing in such a DSL as the types return
 the further building methods they offer.
 
 IMPORTANT: The AST parts and intermediate build steps are immutable. That is, the methods create new intermediate steps.
-For example, you cannot reuse an `ExposesLimit` step, but have to use the returned object from its `skip` method.
+For example, calling `skip` on an `ExposesLimit` step won't change that step, you have to use the returned object from its `skip` method.
+In turn, any intermediate step can safely be reused to derive several, independent statements from it.
 
 An instance of a `org.neo4j.cypherdsl.core.Statement` is provided at the end of every query building step.
 This `Statement` needs to be rendered into a string or passed to methods supporting it as input.

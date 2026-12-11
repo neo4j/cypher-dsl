@@ -22,6 +22,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
@@ -47,6 +48,11 @@ import static org.apiguardian.api.API.Status.INTERNAL;
 
 /**
  * Default implementation of the {@link StatementBuilder} and related operations.
+ * <p>
+ * The builder is immutable: Each step returns a new instance and never changes the
+ * instance it was invoked on. This holds true for all the intermediate builders that are
+ * returned by the steps, too, so that any ongoing part of a statement can be safely
+ * reused to derive several, independent statements from it.
  *
  * @author Michael J. Simons
  * @author Gerrit Meier
@@ -66,22 +72,22 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	/**
 	 * Current list of reading or update clauses to be generated.
 	 */
-	private final List<Visitable> currentSinglePartElements = new ArrayList<>();
+	private final List<Visitable> currentSinglePartElements;
 
 	/**
 	 * A list of already build withs.
 	 */
-	private final List<MultiPartElement> multiPartElements = new ArrayList<>();
+	private final List<MultiPartElement> multiPartElements;
 
 	/**
 	 * The latest ongoing match.
 	 */
-	private MatchBuilder currentOngoingMatch;
+	private final MatchBuilder currentOngoingMatch;
 
 	/**
 	 * The latest ongoing update to be built.
 	 */
-	private DefaultStatementWithUpdateBuilder currentOngoingUpdate;
+	private final UpdatingClauseBuilder currentOngoingUpdate;
 
 	/**
 	 * Default constructor. Builder can be preloaded with visitables.
@@ -89,7 +95,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	 */
 	DefaultStatementBuilder(Visitable... visitables) {
 
-		addVisitables(visitables);
+		this(appendAll(List.of(), visitables), List.of(), null, null);
 	}
 
 	/**
@@ -100,12 +106,44 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	 */
 	DefaultStatementBuilder(DefaultStatementBuilder source, Visitable... visitables) {
 
-		this.currentSinglePartElements.addAll(source.currentSinglePartElements);
-		this.currentOngoingMatch = source.currentOngoingMatch;
-		this.currentOngoingUpdate = source.currentOngoingUpdate;
-		this.multiPartElements.addAll(source.multiPartElements);
+		this(appendAll(source.currentSinglePartElements, visitables), source.multiPartElements,
+				source.currentOngoingMatch, source.currentOngoingUpdate);
+	}
 
-		addVisitables(visitables);
+	private DefaultStatementBuilder(List<Visitable> currentSinglePartElements, List<MultiPartElement> multiPartElements,
+			MatchBuilder currentOngoingMatch, UpdatingClauseBuilder currentOngoingUpdate) {
+
+		this.currentSinglePartElements = currentSinglePartElements;
+		this.multiPartElements = multiPartElements;
+		this.currentOngoingMatch = currentOngoingMatch;
+		this.currentOngoingUpdate = currentOngoingUpdate;
+	}
+
+	/**
+	 * Creates a new, unmodifiable list containing all elements of {@code source} and the
+	 * additional {@code element}.
+	 * @param source the source list, won't be modified
+	 * @param element the element to append
+	 * @param <T> the type of the elements
+	 * @return a new, unmodifiable list
+	 */
+	private static <T> List<T> append(List<T> source, T element) {
+
+		List<T> result = new ArrayList<>(source.size() + 1);
+		result.addAll(source);
+		result.add(element);
+		return Collections.unmodifiableList(result);
+	}
+
+	private static List<Visitable> appendAll(List<Visitable> source, Visitable... visitables) {
+
+		List<Visitable> result = new ArrayList<>(source);
+		for (Visitable visitable : visitables) {
+			if (visitable != null) {
+				result.add(visitable);
+			}
+		}
+		return Collections.unmodifiableList(result);
 	}
 
 	/**
@@ -114,13 +152,10 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	 * {@link UpdateType#CREATE} they will be treated as pattern, otherwise as expression.
 	 * @param updateType the update type to create
 	 * @param patternOrExpressions a list of pattern or expression
-	 * @param <T> the type of {@code patternOrExpressions}
 	 * @return ongoing builder
 	 */
-	@SafeVarargs
-	@SuppressWarnings("varargs") // WTH IDEA?
-	private static <T extends Visitable> UpdatingClauseBuilder getUpdatingClauseBuilder(UpdateType updateType,
-			T... patternOrExpressions) {
+	private static UpdatingClauseBuilder getUpdatingClauseBuilder(UpdateType updateType,
+			Visitable... patternOrExpressions) {
 
 		boolean mergeOrCreate = MERGE_OR_CREATE.contains(updateType);
 		String message = mergeOrCreate ? "At least one pattern is required."
@@ -136,7 +171,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 				return new AbstractUpdatingClauseBuilder.CreateBuilder(patternElements);
 			}
 			else {
-				return new AbstractUpdatingClauseBuilder.MergeBuilder(patternElements);
+				return new AbstractUpdatingClauseBuilder.MergeBuilder(patternElements, List.of());
 			}
 		}
 		else {
@@ -233,12 +268,52 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 			.collect(Collectors.toSet());
 	}
 
-	private void addVisitables(Visitable[] visitables) {
-		for (Visitable visitable : visitables) {
-			if (visitable != null) {
-				this.currentSinglePartElements.add(visitable);
-			}
+	private static List<Expression> validateElements(Collection<IdentifiableElement> elements) {
+
+		Assertions.notNull(elements, Cypher.MESSAGES.getString(MessageKeys.ASSERTIONS_EXPRESSIONS_REQUIRED));
+		var filteredElements = elements.stream()
+			.filter(Objects::nonNull)
+			.map(IdentifiableElement::asExpression)
+			.toList();
+		Assertions.isTrue(!filteredElements.isEmpty(),
+				Cypher.MESSAGES.getString(MessageKeys.ASSERTIONS_AT_LEAST_ONE_EXPRESSION_REQUIRED));
+
+		return filteredElements;
+	}
+
+	private static List<Expression> validateExpressions(Collection<? extends Expression> expressions) {
+
+		Assertions.notNull(expressions, Cypher.MESSAGES.getString(MessageKeys.ASSERTIONS_EXPRESSIONS_REQUIRED));
+		Assertions.isTrue(!expressions.isEmpty() && expressions.stream().noneMatch(Objects::isNull),
+				Cypher.MESSAGES.getString(MessageKeys.ASSERTIONS_AT_LEAST_ONE_EXPRESSION_REQUIRED));
+
+		return List.copyOf(expressions);
+	}
+
+	private DefaultStatementBuilder withCurrentOngoingMatch(MatchBuilder newOngoingMatch) {
+
+		return new DefaultStatementBuilder(this.currentSinglePartElements, this.multiPartElements, newOngoingMatch,
+				this.currentOngoingUpdate);
+	}
+
+	private DefaultStatementBuilder withCurrentOngoingUpdate(UpdatingClauseBuilder newOngoingUpdate) {
+
+		return new DefaultStatementBuilder(this.currentSinglePartElements, this.multiPartElements,
+				this.currentOngoingMatch, newOngoingUpdate);
+	}
+
+	private DefaultStatementBuilder addSinglePartElement(Visitable visitable) {
+
+		return new DefaultStatementBuilder(append(this.currentSinglePartElements, visitable), this.multiPartElements,
+				this.currentOngoingMatch, this.currentOngoingUpdate);
+	}
+
+	private MatchBuilder requireCurrentOngoingMatch() {
+
+		if (this.currentOngoingMatch == null) {
+			throw new IllegalStateException("No current match");
 		}
+		return this.currentOngoingMatch;
 	}
 
 	@Override
@@ -247,11 +322,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		Assertions.notNull(pattern, "Patterns to match are required.");
 		Assertions.notEmpty(pattern, "At least one pattern to match is required.");
 
-		this.closeCurrentOngoingMatch();
-
-		this.currentOngoingMatch = new MatchBuilder(optional);
-		this.currentOngoingMatch.patternList.addAll(Arrays.asList(pattern));
-		return this;
+		return this.closeCurrentOngoingMatch().withCurrentOngoingMatch(new MatchBuilder(optional, List.of(pattern)));
 	}
 
 	@Override
@@ -285,8 +356,9 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	private OngoingMergeAction ongoingOnAfterMerge(MergeAction.Type type) {
 
 		Assertions.notNull(this.currentOngoingUpdate, "MERGE must have been invoked before defining an event.");
-		Assertions.isTrue(this.currentOngoingUpdate.builder instanceof SupportsActionsOnTheUpdatingClause,
+		Assertions.isTrue(this.currentOngoingUpdate instanceof SupportsActionsOnTheUpdatingClause,
 				"MERGE must have been invoked before defining an event.");
+		SupportsActionsOnTheUpdatingClause ongoingMerge = (SupportsActionsOnTheUpdatingClause) this.currentOngoingUpdate;
 		return new OngoingMergeAction() {
 
 			@Override
@@ -309,17 +381,15 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 			@Override
 			public BuildableOngoingMergeAction mutate(Expression target, Expression properties) {
-				((SupportsActionsOnTheUpdatingClause) DefaultStatementBuilder.this.currentOngoingUpdate.builder)
-					.on(type, UpdateType.MUTATE, target, properties);
-				return DefaultStatementBuilder.this;
+				return DefaultStatementBuilder.this
+					.withCurrentOngoingUpdate(ongoingMerge.on(type, UpdateType.MUTATE, target, properties));
 			}
 
 			@Override
 			public BuildableOngoingMergeAction set(Expression... expressions) {
 
-				((SupportsActionsOnTheUpdatingClause) DefaultStatementBuilder.this.currentOngoingUpdate.builder)
-					.on(type, UpdateType.SET, expressions);
-				return DefaultStatementBuilder.this;
+				return DefaultStatementBuilder.this
+					.withCurrentOngoingUpdate(ongoingMerge.on(type, UpdateType.SET, expressions));
 			}
 
 			@Override
@@ -332,53 +402,47 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	@Override
 	public final OngoingUnwind unwind(Expression expression) {
 
-		closeCurrentOngoingMatch();
-
-		return new DefaultOngoingUnwind(expression);
+		return closeCurrentOngoingMatch().new DefaultOngoingUnwind(expression);
 	}
 
-	private DefaultStatementBuilder update(UpdateType updateType, Object[] pattern) {
+	private DefaultStatementBuilder update(UpdateType updateType, Visitable[] pattern) {
 
 		Assertions.notNull(pattern, "Patterns to create are required.");
 		Assertions.notEmpty(pattern, "At least one pattern to create is required.");
 
-		this.closeCurrentOngoingMatch();
-		this.closeCurrentOngoingUpdate();
+		return startUpdate(getUpdatingClauseBuilder(updateType, pattern));
+	}
 
-		if (pattern.getClass().getComponentType() == PatternElement.class) {
-			this.currentOngoingUpdate = new DefaultStatementWithUpdateBuilder(updateType, (PatternElement[]) pattern);
-		}
-		else if (Expression.class.isAssignableFrom(pattern.getClass().getComponentType())) {
-			this.currentOngoingUpdate = new DefaultStatementWithUpdateBuilder(updateType, (Expression[]) pattern);
-		}
+	private DefaultStatementBuilder startUpdate(UpdatingClauseBuilder updatingClauseBuilder) {
 
-		return this;
+		return this.closeCurrentOngoingMatch()
+			.closeCurrentOngoingUpdate()
+			.withCurrentOngoingUpdate(updatingClauseBuilder);
 	}
 
 	@Override
 	public final OngoingReadingAndReturn returning(Collection<? extends Expression> elements) {
 
-		return returning(false, false, elements);
+		return returning(false, elements);
 	}
 
 	@Override
 	public final OngoingReadingAndReturn returningDistinct(Collection<? extends Expression> elements) {
 
-		return returning(false, true, elements);
+		return returning(true, elements);
 	}
 
 	@Override
 	public StatementBuilder.OngoingReadingAndReturn returningRaw(Expression rawExpression) {
 
-		return new DefaultStatementWithReturnBuilder(rawExpression);
+		return new DefaultStatementWithReturnBuilder(true, false, Collections.singletonList(rawExpression),
+				OrderBuilder.EMPTY);
 	}
 
-	private OngoingReadingAndReturn returning(boolean raw, boolean distinct,
-			Collection<? extends Expression> elements) {
+	private OngoingReadingAndReturn returning(boolean distinct, Collection<? extends Expression> elements) {
 
-		DefaultStatementWithReturnBuilder ongoingMatchAndReturn = new DefaultStatementWithReturnBuilder(raw, distinct);
-		ongoingMatchAndReturn.addExpressions(elements);
-		return ongoingMatchAndReturn;
+		return new DefaultStatementWithReturnBuilder(false, distinct, validateExpressions(elements),
+				OrderBuilder.EMPTY);
 	}
 
 	@Override
@@ -394,9 +458,8 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	private OrderableOngoingReadingAndWithWithoutWhere with(boolean distinct,
 			Collection<IdentifiableElement> elements) {
 
-		DefaultStatementWithWithBuilder ongoingMatchAndWith = new DefaultStatementWithWithBuilder(distinct);
-		ongoingMatchAndWith.addElements(elements);
-		return ongoingMatchAndWith;
+		return new DefaultStatementWithWithBuilder(distinct, validateElements(elements), ConditionBuilder.EMPTY,
+				OrderBuilder.EMPTY);
 	}
 
 	@Override
@@ -426,9 +489,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	@Override
 	public final BuildableMatchAndUpdate set(Expression... expressions) {
 
-		DefaultStatementWithUpdateBuilder result = new DefaultStatementWithUpdateBuilder(UpdateType.SET, expressions);
-		this.closeCurrentOngoingUpdate();
-		return result;
+		return startUpdate(getUpdatingClauseBuilder(UpdateType.SET, expressions));
 	}
 
 	@Override
@@ -440,8 +501,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	@Override
 	public final BuildableMatchAndUpdate set(Node named, String... labels) {
 
-		this.closeCurrentOngoingUpdate();
-		return new DefaultStatementWithUpdateBuilder(UpdateType.SET, Operations.set(named, labels));
+		return startUpdate(getUpdatingClauseBuilder(UpdateType.SET, Operations.set(named, labels)));
 	}
 
 	@Override
@@ -453,24 +513,19 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	@Override
 	public BuildableMatchAndUpdate set(Node node, Labels labels) {
 
-		this.closeCurrentOngoingUpdate();
-		return new DefaultStatementWithUpdateBuilder(UpdateType.SET, Operations.set(node, labels));
+		return startUpdate(getUpdatingClauseBuilder(UpdateType.SET, Operations.set(node, labels)));
 	}
 
 	@Override
 	public final BuildableMatchAndUpdate mutate(Expression target, Expression properties) {
 
-		DefaultStatementWithUpdateBuilder result = new DefaultStatementWithUpdateBuilder(UpdateType.MUTATE,
-				Operations.mutate(target, properties));
-		this.closeCurrentOngoingUpdate();
-		return result;
+		return startUpdate(getUpdatingClauseBuilder(UpdateType.MUTATE, Operations.mutate(target, properties)));
 	}
 
 	@Override
 	public final BuildableMatchAndUpdate remove(Property... properties) {
 
-		this.closeCurrentOngoingUpdate();
-		return new DefaultStatementWithUpdateBuilder(UpdateType.REMOVE, properties);
+		return startUpdate(getUpdatingClauseBuilder(UpdateType.REMOVE, properties));
 	}
 
 	@Override
@@ -482,8 +537,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	@Override
 	public final BuildableMatchAndUpdate remove(Node named, String... labels) {
 
-		this.closeCurrentOngoingUpdate();
-		return new DefaultStatementWithUpdateBuilder(UpdateType.REMOVE, Operations.remove(named, labels));
+		return startUpdate(getUpdatingClauseBuilder(UpdateType.REMOVE, Operations.remove(named, labels)));
 	}
 
 	@Override
@@ -495,8 +549,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	@Override
 	public BuildableMatchAndUpdate remove(Node node, Labels labels) {
 
-		this.closeCurrentOngoingUpdate();
-		return new DefaultStatementWithUpdateBuilder(UpdateType.REMOVE, Operations.remove(node, labels));
+		return startUpdate(getUpdatingClauseBuilder(UpdateType.REMOVE, Operations.remove(node, labels)));
 	}
 
 	@Override
@@ -510,31 +563,30 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 			}
 			throw new IllegalArgumentException("Cannot adda WHERE clause at this point");
 		}
-		this.currentOngoingMatch.conditionBuilder.where(newCondition);
-		return this;
+		return withCurrentOngoingMatch(this.currentOngoingMatch
+			.withConditionBuilder(this.currentOngoingMatch.conditionBuilder.where(newCondition)));
 	}
 
 	@Override
 	public final OngoingReadingWithoutWhereWithSearch search(Search search) {
-		if (this.currentOngoingMatch == null) {
-			throw new IllegalStateException("No current match");
-		}
-		this.currentOngoingMatch.search = search;
-		return this;
+
+		return withCurrentOngoingMatch(requireCurrentOngoingMatch().withSearch(search));
 	}
 
 	@Override
 	public final OngoingReadingWithWhere and(Condition additionalCondition) {
 
-		this.currentOngoingMatch.conditionBuilder.and(additionalCondition);
-		return this;
+		MatchBuilder ongoingMatch = requireCurrentOngoingMatch();
+		return withCurrentOngoingMatch(
+				ongoingMatch.withConditionBuilder(ongoingMatch.conditionBuilder.and(additionalCondition)));
 	}
 
 	@Override
 	public final OngoingReadingWithWhere or(Condition additionalCondition) {
 
-		this.currentOngoingMatch.conditionBuilder.or(additionalCondition);
-		return this;
+		MatchBuilder ongoingMatch = requireCurrentOngoingMatch();
+		return withCurrentOngoingMatch(
+				ongoingMatch.withConditionBuilder(ongoingMatch.conditionBuilder.or(additionalCondition)));
 	}
 
 	@Override
@@ -543,9 +595,9 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		return buildImpl(null);
 	}
 
-	protected final Statement buildImpl(Clause returnOrFinish) {
+	final Statement buildImpl(Clause returnOrFinish) {
 
-		SinglePartQuery singlePartQuery = SinglePartQuery.create(buildListOfVisitables(false), returnOrFinish);
+		SinglePartQuery singlePartQuery = SinglePartQuery.create(buildListOfVisitables(), returnOrFinish);
 
 		if (this.multiPartElements.isEmpty()) {
 			return singlePartQuery;
@@ -555,7 +607,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		}
 	}
 
-	protected final List<Visitable> buildListOfVisitables(boolean clearAfter) {
+	private List<Visitable> buildListOfVisitables() {
 
 		List<Visitable> visitables = new ArrayList<>(this.currentSinglePartElements);
 
@@ -564,82 +616,68 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		}
 
 		if (this.currentOngoingUpdate != null) {
-			visitables.add(this.currentOngoingUpdate.builder.build());
+			visitables.add(this.currentOngoingUpdate.build());
 		}
 
-		if (clearAfter) {
-			this.currentOngoingMatch = null;
-			this.currentOngoingUpdate = null;
-			this.currentSinglePartElements.clear();
-		}
 		return visitables;
 	}
 
 	@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
-	protected final DefaultStatementBuilder addWith(Optional<With> optionalWith) {
+	final DefaultStatementBuilder addWith(Optional<With> optionalWith) {
 
-		optionalWith
-			.ifPresent(with -> this.multiPartElements.add(new MultiPartElement(buildListOfVisitables(true), with)));
-		return this;
+		return optionalWith
+			.map(with -> new DefaultStatementBuilder(List.of(),
+					append(this.multiPartElements, new MultiPartElement(buildListOfVisitables(), with)), null, null))
+			.orElse(this);
 	}
 
-	protected final void addUpdatingClause(UpdatingClause updatingClause) {
+	private DefaultStatementBuilder addUpdatingClause(UpdatingClause updatingClause) {
 
 		// Close current match
-		closeCurrentOngoingMatch();
-
-		this.currentSinglePartElements.add(updatingClause);
+		return closeCurrentOngoingMatch().addSinglePartElement(updatingClause);
 	}
 
 	@Override
 	public BuildableSubquery call(Statement statement, IdentifiableElement... imports) {
 
-		this.closeCurrentOngoingMatch();
-		this.closeCurrentOngoingUpdate();
-
-		this.currentSinglePartElements.add(Subquery.call(statement, imports));
-
-		return this;
+		return this.closeCurrentOngoingMatch()
+			.closeCurrentOngoingUpdate()
+			.addSinglePartElement(Subquery.call(statement, imports));
 	}
 
 	@Override
 	public BuildableSubquery callRawCypher(String rawCypher, Object... args) {
 
-		this.closeCurrentOngoingMatch();
-		this.closeCurrentOngoingUpdate();
-
-		this.currentSinglePartElements.add(Subquery.raw(rawCypher, args));
-
-		return this;
+		return this.closeCurrentOngoingMatch()
+			.closeCurrentOngoingUpdate()
+			.addSinglePartElement(Subquery.raw(rawCypher, args));
 	}
 
 	@Override
 	public BuildableSubquery callInTransactions(Statement statement, Integer rows, IdentifiableElement... imports) {
 
-		this.closeCurrentOngoingMatch();
-		this.closeCurrentOngoingUpdate();
-
-		this.currentSinglePartElements.add(Subquery.call(statement, imports).inTransactionsOf(rows));
-
-		return this;
+		return this.closeCurrentOngoingMatch()
+			.closeCurrentOngoingUpdate()
+			.addSinglePartElement(Subquery.call(statement, imports).inTransactionsOf(rows));
 	}
 
-	private void closeCurrentOngoingMatch() {
+	private DefaultStatementBuilder closeCurrentOngoingMatch() {
 		if (this.currentOngoingMatch == null) {
-			return;
+			return this;
 		}
 
-		this.currentSinglePartElements.add(this.currentOngoingMatch.buildMatch());
-		this.currentOngoingMatch = null;
+		return new DefaultStatementBuilder(
+				append(this.currentSinglePartElements, this.currentOngoingMatch.buildMatch()), this.multiPartElements,
+				null, this.currentOngoingUpdate);
 	}
 
-	private void closeCurrentOngoingUpdate() {
+	private DefaultStatementBuilder closeCurrentOngoingUpdate() {
 		if (this.currentOngoingUpdate == null) {
-			return;
+			return this;
 		}
 
-		this.currentSinglePartElements.add(this.currentOngoingUpdate.builder.build());
-		this.currentOngoingUpdate = null;
+		return new DefaultStatementBuilder(append(this.currentSinglePartElements, this.currentOngoingUpdate.build()),
+				this.multiPartElements, this.currentOngoingMatch, null);
 	}
 
 	@Override
@@ -668,38 +706,31 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	@Override
 	public final OngoingReadingWithoutWhere usingIndex(Property... properties) {
 
-		this.currentOngoingMatch.hints.add(Hint.useIndexFor(false, properties));
-		return this;
+		return withCurrentOngoingMatch(requireCurrentOngoingMatch().withHint(Hint.useIndexFor(false, properties)));
 	}
 
 	@Override
 	public final OngoingReadingWithoutWhere usingIndexSeek(Property... properties) {
 
-		this.currentOngoingMatch.hints.add(Hint.useIndexFor(true, properties));
-		return this;
+		return withCurrentOngoingMatch(requireCurrentOngoingMatch().withHint(Hint.useIndexFor(true, properties)));
 	}
 
 	@Override
 	public final OngoingReadingWithoutWhere usingScan(Node node) {
 
-		this.currentOngoingMatch.hints.add(Hint.useScanFor(node));
-		return this;
+		return withCurrentOngoingMatch(requireCurrentOngoingMatch().withHint(Hint.useScanFor(node)));
 	}
 
 	@Override
 	public final OngoingReadingWithoutWhere usingJoinOn(SymbolicName... names) {
 
-		this.currentOngoingMatch.hints.add(Hint.useJoinOn(names));
-		return this;
+		return withCurrentOngoingMatch(requireCurrentOngoingMatch().withHint(Hint.useJoinOn(names)));
 	}
 
 	@Override
 	public ForeachSourceStep foreach(SymbolicName variable) {
 
-		this.closeCurrentOngoingMatch();
-		this.closeCurrentOngoingUpdate();
-
-		return new ForeachBuilder(variable);
+		return this.closeCurrentOngoingMatch().closeCurrentOngoingUpdate().new ForeachBuilder(variable, null);
 	}
 
 	@Override
@@ -712,9 +743,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 		Assertions.notEmpty(namespaceAndProcedure, "The procedure namespace and name must not be null or empty.");
 
-		closeCurrentOngoingMatch();
-
-		return new InQueryCallBuilder(ProcedureName.from(namespaceAndProcedure));
+		return closeCurrentOngoingMatch().new InQueryCallBuilder(ProcedureName.from(namespaceAndProcedure), null, null);
 	}
 
 	/**
@@ -726,6 +755,9 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 	}
 
+	/**
+	 * An immutable builder for {@link UpdatingClause updating clauses}.
+	 */
 	private interface UpdatingClauseBuilder {
 
 		UpdatingClause build();
@@ -734,35 +766,15 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 	interface SupportsActionsOnTheUpdatingClause {
 
-		SupportsActionsOnTheUpdatingClause on(MergeAction.Type type, UpdateType updateType, Expression... expressions);
-
-	}
-
-	abstract static class ReturnListWrapper {
-
-		protected final List<Expression> returnList = new ArrayList<>();
-
-		protected final void addElements(Collection<IdentifiableElement> elements) {
-
-			Assertions.notNull(elements, Cypher.MESSAGES.getString(MessageKeys.ASSERTIONS_EXPRESSIONS_REQUIRED));
-			var filteredElements = elements.stream()
-				.filter(Objects::nonNull)
-				.map(IdentifiableElement::asExpression)
-				.toList();
-			Assertions.isTrue(!filteredElements.isEmpty(),
-					Cypher.MESSAGES.getString(MessageKeys.ASSERTIONS_AT_LEAST_ONE_EXPRESSION_REQUIRED));
-
-			this.returnList.addAll(filteredElements);
-		}
-
-		protected final void addExpressions(Collection<? extends Expression> expressions) {
-
-			Assertions.notNull(expressions, Cypher.MESSAGES.getString(MessageKeys.ASSERTIONS_EXPRESSIONS_REQUIRED));
-			Assertions.isTrue(!expressions.isEmpty() && expressions.stream().noneMatch(Objects::isNull),
-					Cypher.MESSAGES.getString(MessageKeys.ASSERTIONS_AT_LEAST_ONE_EXPRESSION_REQUIRED));
-
-			this.returnList.addAll(expressions);
-		}
+		/**
+		 * Creates a new instance of this updating clause builder with the additional
+		 * action.
+		 * @param type the type of the action
+		 * @param updateType the type of the update
+		 * @param expressions the expressions of the update
+		 * @return a new builder
+		 */
+		UpdatingClauseBuilder on(MergeAction.Type type, UpdateType updateType, Expression... expressions);
 
 	}
 
@@ -777,7 +789,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		protected final List<PatternElement> patternElements;
 
 		AbstractUpdatingClauseBuilder(List<PatternElement> patternElements) {
-			this.patternElements = patternElements;
+			this.patternElements = List.copyOf(patternElements);
 		}
 
 		abstract Function<Pattern, T> getUpdatingClauseProvider();
@@ -787,7 +799,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 			return getUpdatingClauseProvider().apply(Pattern.of(this.patternElements));
 		}
 
-		static class CreateBuilder extends AbstractUpdatingClauseBuilder<Create> {
+		static final class CreateBuilder extends AbstractUpdatingClauseBuilder<Create> {
 
 			CreateBuilder(List<PatternElement> patternElements) {
 				super(patternElements);
@@ -800,13 +812,14 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 		}
 
-		static class MergeBuilder extends AbstractUpdatingClauseBuilder<Merge>
+		static final class MergeBuilder extends AbstractUpdatingClauseBuilder<Merge>
 				implements SupportsActionsOnTheUpdatingClause {
 
-			private final List<MergeAction> mergeActions = new ArrayList<>();
+			private final List<MergeAction> mergeActions;
 
-			MergeBuilder(List<PatternElement> patternElements) {
+			MergeBuilder(List<PatternElement> patternElements, List<MergeAction> mergeActions) {
 				super(patternElements);
+				this.mergeActions = mergeActions;
 			}
 
 			@Override
@@ -815,13 +828,12 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 			}
 
 			@Override
-			public SupportsActionsOnTheUpdatingClause on(MergeAction.Type type, UpdateType updateType,
-					Expression... expressions) {
+			public UpdatingClauseBuilder on(MergeAction.Type type, UpdateType updateType, Expression... expressions) {
 
 				ExpressionList expressionList = new ExpressionList(
 						prepareSetExpressions(updateType, Arrays.asList(expressions)));
-				this.mergeActions.add(MergeAction.of(type, new Set(expressionList)));
-				return this;
+				return new MergeBuilder(this.patternElements,
+						append(this.mergeActions, MergeAction.of(type, new Set(expressionList))));
 			}
 
 		}
@@ -830,18 +842,40 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 	static final class MatchBuilder {
 
-		private final List<PatternElement> patternList = new ArrayList<>();
-
-		private final List<Hint> hints = new ArrayList<>();
-
-		private Search search;
-
-		private final ConditionBuilder conditionBuilder = new ConditionBuilder();
-
 		private final boolean optional;
 
-		MatchBuilder(boolean optional) {
+		private final List<PatternElement> patternList;
+
+		private final List<Hint> hints;
+
+		private final Search search;
+
+		private final ConditionBuilder conditionBuilder;
+
+		MatchBuilder(boolean optional, List<PatternElement> patternList) {
+			this(optional, patternList, List.of(), null, ConditionBuilder.EMPTY);
+		}
+
+		private MatchBuilder(boolean optional, List<PatternElement> patternList, List<Hint> hints, Search search,
+				ConditionBuilder conditionBuilder) {
 			this.optional = optional;
+			this.patternList = patternList;
+			this.hints = hints;
+			this.search = search;
+			this.conditionBuilder = conditionBuilder;
+		}
+
+		MatchBuilder withHint(Hint hint) {
+			return new MatchBuilder(this.optional, this.patternList, append(this.hints, hint), this.search,
+					this.conditionBuilder);
+		}
+
+		MatchBuilder withSearch(Search newSearch) {
+			return new MatchBuilder(this.optional, this.patternList, this.hints, newSearch, this.conditionBuilder);
+		}
+
+		MatchBuilder withConditionBuilder(ConditionBuilder newConditionBuilder) {
+			return new MatchBuilder(this.optional, this.patternList, this.hints, this.search, newConditionBuilder);
 		}
 
 		Match buildMatch() {
@@ -855,17 +889,11 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 		protected final ProcedureName procedureName;
 
-		protected final DefaultStatementBuilder.ConditionBuilder conditionBuilder = new DefaultStatementBuilder.ConditionBuilder();
-
-		protected Expression[] arguments;
-
-		AbstractCallBuilder(ProcedureName procedureName) {
-			this(procedureName, null);
-		}
+		protected final Expression[] arguments;
 
 		AbstractCallBuilder(ProcedureName procedureName, Expression[] arguments) {
 			this.procedureName = procedureName;
-			this.arguments = arguments;
+			this.arguments = (arguments != null) ? arguments.clone() : null;
 		}
 
 		Arguments createArgumentList() {
@@ -883,32 +911,38 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 			OngoingStandaloneCallWithoutArguments, OngoingStandaloneCallWithArguments {
 
 		StandaloneCallBuilder(ProcedureName procedureName) {
-			super(procedureName);
+			this(procedureName, null);
+		}
+
+		private StandaloneCallBuilder(ProcedureName procedureName, Expression[] arguments) {
+			super(procedureName, arguments);
 		}
 
 		@Override
-		public StandaloneCallBuilder withArgs(Expression... arguments) {
+		public StandaloneCallBuilder withArgs(Expression... newArguments) {
 
-			super.arguments = arguments;
-			return this;
+			return new StandaloneCallBuilder(this.procedureName, newArguments);
 		}
 
 		@Override
 		public OngoingStandaloneCallWithReturnFields yield(Asterisk asterisk) {
 
-			return new YieldingStandaloneCallBuilder(this.procedureName, this.arguments, asterisk);
+			return new YieldingStandaloneCallBuilder(this.procedureName, this.arguments,
+					YieldItems.yieldAllOf(asterisk), null);
 		}
 
 		@Override
 		public DefaultStatementBuilder.YieldingStandaloneCallBuilder yield(SymbolicName... resultFields) {
 
-			return new YieldingStandaloneCallBuilder(this.procedureName, this.arguments, resultFields);
+			return new YieldingStandaloneCallBuilder(this.procedureName, this.arguments,
+					YieldItems.yieldAllOf(resultFields), null);
 		}
 
 		@Override
 		public DefaultStatementBuilder.YieldingStandaloneCallBuilder yield(AliasedExpression... aliasedResultFields) {
 
-			return new YieldingStandaloneCallBuilder(this.procedureName, this.arguments, aliasedResultFields);
+			return new YieldingStandaloneCallBuilder(this.procedureName, this.arguments,
+					YieldItems.yieldAllOf(aliasedResultFields), null);
 		}
 
 		@Override
@@ -933,8 +967,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public ProcedureCall build() {
 
-			return ProcedureCallImpl.create(this.procedureName, createArgumentList(), null,
-					this.conditionBuilder.buildCondition().map(Where::new).orElse(null));
+			return ProcedureCallImpl.create(this.procedureName, createArgumentList(), null, null);
 		}
 
 	}
@@ -945,23 +978,13 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 		private final YieldItems yieldItems;
 
-		private DefaultStatementBuilder delegate;
+		private final DefaultStatementBuilder delegate;
 
-		YieldingStandaloneCallBuilder(ProcedureName procedureName, Expression[] arguments,
-				SymbolicName... resultFields) {
+		private YieldingStandaloneCallBuilder(ProcedureName procedureName, Expression[] arguments,
+				YieldItems yieldItems, DefaultStatementBuilder delegate) {
 			super(procedureName, arguments);
-			this.yieldItems = YieldItems.yieldAllOf(resultFields);
-		}
-
-		YieldingStandaloneCallBuilder(ProcedureName procedureName, Expression[] arguments, Asterisk asterisk) {
-			super(procedureName, arguments);
-			this.yieldItems = YieldItems.yieldAllOf(asterisk);
-		}
-
-		YieldingStandaloneCallBuilder(ProcedureName procedureName, Expression[] arguments,
-				AliasedExpression... aliasedResultFields) {
-			super(procedureName, arguments);
-			this.yieldItems = YieldItems.yieldAllOf(aliasedResultFields);
+			this.yieldItems = yieldItems;
+			this.delegate = delegate;
 		}
 
 		@Override
@@ -985,8 +1008,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public StatementBuilder.OngoingReadingWithWhere where(Condition newCondition) {
 
-			this.conditionBuilder.where(newCondition);
-			return new DefaultStatementBuilder(this.buildCall());
+			return new DefaultStatementBuilder(this.buildCall(ConditionBuilder.EMPTY.where(newCondition)));
 		}
 
 		@Override
@@ -1019,16 +1041,21 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public Statement build() {
 
+			return buildCall(ConditionBuilder.EMPTY);
+		}
+
+		Statement buildCall() {
+			return build();
+		}
+
+		private Statement buildCall(ConditionBuilder conditionBuilder) {
+
 			if (this.delegate != null) {
 				return this.delegate.build();
 			}
 
 			return ProcedureCallImpl.create(this.procedureName, createArgumentList(), this.yieldItems,
-					this.conditionBuilder.buildCondition().map(Where::new).orElse(null));
-		}
-
-		Statement buildCall() {
-			return build();
+					conditionBuilder.buildCondition().map(Where::new).orElse(null));
 		}
 
 		@Override
@@ -1038,40 +1065,49 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 		@Override
 		public ExposesAndThen<OngoingStandaloneCallWithReturnFields, Statement> andThen(Statement statement) {
-			if (this.delegate == null) {
-				this.delegate = new DefaultStatementBuilder(this.buildCall());
-			}
-			this.delegate.currentSinglePartElements.add(statement);
-			return this;
+
+			DefaultStatementBuilder newDelegate = (this.delegate != null) ? this.delegate
+					: new DefaultStatementBuilder(this.buildCall());
+			return new YieldingStandaloneCallBuilder(this.procedureName, this.arguments, this.yieldItems,
+					newDelegate.addSinglePartElement(statement));
 		}
 
 		@Override
 		public StatementBuilder.Terminal finish() {
-			return new DefaultStatementBuilder(this.buildCall());
+			return new DefaultStatementBuilder(this.buildCall()).finish();
 		}
 
 	}
 
 	// Static builder and support classes
 
+	/**
+	 * An immutable holder for a condition, each operation returns a new instance.
+	 */
 	static final class ConditionBuilder {
 
-		private Condition condition;
+		static final ConditionBuilder EMPTY = new ConditionBuilder(null);
 
-		void where(Condition newCondition) {
+		private final Condition condition;
+
+		private ConditionBuilder(Condition condition) {
+			this.condition = condition;
+		}
+
+		ConditionBuilder where(Condition newCondition) {
 
 			Assertions.notNull(newCondition, "The new condition must not be null.");
-			this.condition = newCondition;
+			return new ConditionBuilder(newCondition);
 		}
 
-		void and(Condition additionalCondition) {
+		ConditionBuilder and(Condition additionalCondition) {
 
-			this.condition = this.condition.and(additionalCondition);
+			return new ConditionBuilder(this.condition.and(additionalCondition));
 		}
 
-		void or(Condition additionalCondition) {
+		ConditionBuilder or(Condition additionalCondition) {
 
-			this.condition = this.condition.or(additionalCondition);
+			return new ConditionBuilder(this.condition.or(additionalCondition));
 		}
 
 		private boolean hasCondition() {
@@ -1085,72 +1121,79 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 	}
 
+	/**
+	 * An immutable holder for sort items, skip and limit, each operation returns a new
+	 * instance.
+	 */
 	static final class OrderBuilder {
 
-		final List<SortItem> sortItemList = new ArrayList<>();
+		static final OrderBuilder EMPTY = new OrderBuilder(List.of(), null, null, null);
 
-		SortItem lastSortItem;
+		private final List<SortItem> sortItemList;
 
-		Skip skip;
+		private final SortItem lastSortItem;
 
-		Limit limit;
+		private final Skip skip;
 
-		void reset() {
-			this.sortItemList.clear();
-			this.lastSortItem = null;
-			this.skip = null;
-			this.limit = null;
+		private final Limit limit;
+
+		private OrderBuilder(List<SortItem> sortItemList, SortItem lastSortItem, Skip skip, Limit limit) {
+			this.sortItemList = sortItemList;
+			this.lastSortItem = lastSortItem;
+			this.skip = skip;
+			this.limit = limit;
 		}
 
-		void orderBy(SortItem... sortItem) {
-			this.sortItemList.addAll(Arrays.asList(sortItem));
+		OrderBuilder orderBy(SortItem... sortItem) {
+			return orderBy(Arrays.asList(sortItem));
 		}
 
-		void orderBy(Collection<SortItem> sortItems) {
-			if (sortItems != null) {
-				this.sortItemList.addAll(sortItems);
+		OrderBuilder orderBy(Collection<SortItem> sortItems) {
+			if (sortItems == null) {
+				return this;
 			}
+			List<SortItem> newSortItemList = new ArrayList<>(this.sortItemList);
+			newSortItemList.addAll(sortItems);
+			return new OrderBuilder(Collections.unmodifiableList(newSortItemList), this.lastSortItem, this.skip,
+					this.limit);
 		}
 
-		void orderBy(Expression expression) {
-			this.lastSortItem = Cypher.sort(expression);
+		OrderBuilder orderBy(Expression expression) {
+			return new OrderBuilder(this.sortItemList, Cypher.sort(expression), this.skip, this.limit);
 		}
 
-		void and(Expression expression) {
-			orderBy(expression);
+		OrderBuilder and(Expression expression) {
+			return orderBy(expression);
 		}
 
-		void descending() {
-			this.sortItemList.add(this.lastSortItem.descending());
-			this.lastSortItem = null;
+		OrderBuilder descending() {
+			return new OrderBuilder(append(this.sortItemList, this.lastSortItem.descending()), null, this.skip,
+					this.limit);
 		}
 
-		void ascending() {
-			this.sortItemList.add(this.lastSortItem.ascending());
-			this.lastSortItem = null;
+		OrderBuilder ascending() {
+			return new OrderBuilder(append(this.sortItemList, this.lastSortItem.ascending()), null, this.skip,
+					this.limit);
 		}
 
-		void skip(Expression expression) {
-			if (expression != null) {
-				this.skip = Skip.create(expression);
+		OrderBuilder skip(Expression expression) {
+			if (expression == null) {
+				return this;
 			}
+			return new OrderBuilder(this.sortItemList, this.lastSortItem, Skip.create(expression), this.limit);
 		}
 
-		void limit(Expression expression) {
-			if (expression != null) {
-				this.limit = Limit.create(expression);
+		OrderBuilder limit(Expression expression) {
+			if (expression == null) {
+				return this;
 			}
+			return new OrderBuilder(this.sortItemList, this.lastSortItem, this.skip, Limit.create(expression));
 		}
 
 		Optional<Order> buildOrder() {
-			if (this.lastSortItem != null) {
-				this.sortItemList.add(this.lastSortItem);
-			}
-			Optional<Order> result = this.sortItemList.isEmpty() ? Optional.empty()
-					: Optional.of(new Order(this.sortItemList));
-			this.sortItemList.clear();
-			this.lastSortItem = null;
-			return result;
+			List<SortItem> sortItems = (this.lastSortItem != null) ? append(this.sortItemList, this.lastSortItem)
+					: this.sortItemList;
+			return sortItems.isEmpty() ? Optional.empty() : Optional.of(new Order(sortItems));
 		}
 
 		Skip getSkip() {
@@ -1167,17 +1210,17 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 		private final SymbolicName variable;
 
-		private Expression list;
+		private final Expression list;
 
-		ForeachBuilder(SymbolicName variable) {
+		private ForeachBuilder(SymbolicName variable, Expression list) {
 			this.variable = variable;
+			this.list = list;
 		}
 
 		@Override
 		public ForeachUpdateStep in(Expression newVariableList) {
 
-			this.list = Objects.requireNonNull(newVariableList);
-			return this;
+			return new ForeachBuilder(this.variable, Objects.requireNonNull(newVariableList));
 		}
 
 		@Override
@@ -1186,31 +1229,34 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 				throw new IllegalArgumentException("FOREACH clauses may not be nested");
 			}
 
-			DefaultStatementBuilder.this
+			return DefaultStatementBuilder.this
 				.addUpdatingClause(new Foreach(this.variable, this.list, Arrays.asList(updatingClauses)));
-			return DefaultStatementBuilder.this;
 		}
 
 	}
 
-	protected class DefaultStatementWithReturnBuilder extends ReturnListWrapper
+	final class DefaultStatementWithReturnBuilder
 			implements OngoingReadingAndReturn, TerminalOngoingOrderDefinition, OngoingMatchAndReturnWithOrder {
 
-		private final OrderBuilder orderBuilder = new OrderBuilder();
+		private final boolean rawReturn;
 
-		protected boolean rawReturn;
+		private final boolean distinct;
 
-		protected boolean distinct;
+		private final List<Expression> returnList;
 
-		protected DefaultStatementWithReturnBuilder(Expression rawReturnExpression) {
-			this.distinct = false;
-			this.rawReturn = true;
-			this.returnList.add(rawReturnExpression);
+		private final OrderBuilder orderBuilder;
+
+		private DefaultStatementWithReturnBuilder(boolean rawReturn, boolean distinct, List<Expression> returnList,
+				OrderBuilder orderBuilder) {
+			this.rawReturn = rawReturn;
+			this.distinct = distinct;
+			this.returnList = returnList;
+			this.orderBuilder = orderBuilder;
 		}
 
-		protected DefaultStatementWithReturnBuilder(boolean rawReturn, boolean distinct) {
-			this.distinct = distinct;
-			this.rawReturn = rawReturn;
+		private DefaultStatementWithReturnBuilder withOrderBuilder(OrderBuilder newOrderBuilder) {
+			return new DefaultStatementWithReturnBuilder(this.rawReturn, this.distinct, this.returnList,
+					newOrderBuilder);
 		}
 
 		@Override
@@ -1219,60 +1265,53 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		}
 
 		@Override
-		public final OngoingMatchAndReturnWithOrder orderBy(SortItem... sortItem) {
-			this.orderBuilder.orderBy(sortItem);
-			return this;
+		public OngoingMatchAndReturnWithOrder orderBy(SortItem... sortItem) {
+			return withOrderBuilder(this.orderBuilder.orderBy(sortItem));
 		}
 
 		@Override
-		public final OngoingMatchAndReturnWithOrder orderBy(Collection<SortItem> sortItem) {
+		public OngoingMatchAndReturnWithOrder orderBy(Collection<SortItem> sortItem) {
 			return orderBy(sortItem.toArray(new SortItem[] {}));
 		}
 
 		@Override
-		public final TerminalOngoingOrderDefinition orderBy(Expression expression) {
-			this.orderBuilder.orderBy(expression);
-			return this;
+		public TerminalOngoingOrderDefinition orderBy(Expression expression) {
+			return withOrderBuilder(this.orderBuilder.orderBy(expression));
 		}
 
 		@Override
-		public final TerminalOngoingOrderDefinition and(Expression expression) {
-			this.orderBuilder.and(expression);
-			return this;
+		public TerminalOngoingOrderDefinition and(Expression expression) {
+			return withOrderBuilder(this.orderBuilder.and(expression));
 		}
 
 		@Override
-		public final DefaultStatementWithReturnBuilder descending() {
-			this.orderBuilder.descending();
-			return this;
+		public DefaultStatementWithReturnBuilder descending() {
+			return withOrderBuilder(this.orderBuilder.descending());
 		}
 
 		@Override
-		public final DefaultStatementWithReturnBuilder ascending() {
-			this.orderBuilder.ascending();
-			return this;
+		public DefaultStatementWithReturnBuilder ascending() {
+			return withOrderBuilder(this.orderBuilder.ascending());
 		}
 
 		@Override
-		public final OngoingReadingAndReturn skip(Number number) {
+		public OngoingReadingAndReturn skip(Number number) {
 			return skip((number != null) ? new NumberLiteral(number) : null);
 		}
 
 		@Override
-		public final OngoingReadingAndReturn skip(Expression expression) {
-			this.orderBuilder.skip(expression);
-			return this;
+		public OngoingReadingAndReturn skip(Expression expression) {
+			return withOrderBuilder(this.orderBuilder.skip(expression));
 		}
 
 		@Override
-		public final OngoingReadingAndReturn limit(Number number) {
+		public OngoingReadingAndReturn limit(Number number) {
 			return limit((number != null) ? new NumberLiteral(number) : null);
 		}
 
 		@Override
-		public final OngoingReadingAndReturn limit(Expression expression) {
-			this.orderBuilder.limit(expression);
-			return this;
+		public OngoingReadingAndReturn limit(Expression expression) {
+			return withOrderBuilder(this.orderBuilder.limit(expression));
 		}
 
 		@Override
@@ -1284,7 +1323,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 	}
 
-	protected final class DefaultStatementWithFinishBuilder implements Terminal {
+	final class DefaultStatementWithFinishBuilder implements Terminal {
 
 		@Override
 		public Statement build() {
@@ -1297,18 +1336,34 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 	 * Helper class aggregating a couple of interface, collecting conditions and returned
 	 * objects.
 	 */
-	protected final class DefaultStatementWithWithBuilder extends ReturnListWrapper implements OngoingOrderDefinition,
+	final class DefaultStatementWithWithBuilder implements OngoingOrderDefinition,
 			OrderableOngoingReadingAndWithWithoutWhere, OrderableOngoingReadingAndWithWithWhere,
 			OngoingReadingAndWithWithWhereAndOrder, OngoingReadingAndWithWithSkip {
 
-		private final ConditionBuilder conditionBuilder = new ConditionBuilder();
-
-		private final OrderBuilder orderBuilder = new OrderBuilder();
-
 		private final boolean distinct;
 
-		private DefaultStatementWithWithBuilder(boolean distinct) {
+		private final List<Expression> returnList;
+
+		private final ConditionBuilder conditionBuilder;
+
+		private final OrderBuilder orderBuilder;
+
+		private DefaultStatementWithWithBuilder(boolean distinct, List<Expression> returnList,
+				ConditionBuilder conditionBuilder, OrderBuilder orderBuilder) {
 			this.distinct = distinct;
+			this.returnList = returnList;
+			this.conditionBuilder = conditionBuilder;
+			this.orderBuilder = orderBuilder;
+		}
+
+		private DefaultStatementWithWithBuilder withConditionBuilder(ConditionBuilder newConditionBuilder) {
+			return new DefaultStatementWithWithBuilder(this.distinct, this.returnList, newConditionBuilder,
+					this.orderBuilder);
+		}
+
+		private DefaultStatementWithWithBuilder withOrderBuilder(OrderBuilder newOrderBuilder) {
+			return new DefaultStatementWithWithBuilder(this.distinct, this.returnList, this.conditionBuilder,
+					newOrderBuilder);
 		}
 
 		private Optional<With> buildWith() {
@@ -1321,12 +1376,15 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 			Where where = this.conditionBuilder.buildCondition().map(Where::new).orElse(null);
 
-			Optional<With> returnedWith = Optional
-				.of(new With(this.distinct, returnItems, this.orderBuilder.buildOrder().orElse(null),
-						this.orderBuilder.getSkip(), this.orderBuilder.getLimit(), where));
-			this.returnList.clear();
-			this.orderBuilder.reset();
-			return returnedWith;
+			return Optional.of(new With(this.distinct, returnItems, this.orderBuilder.buildOrder().orElse(null),
+					this.orderBuilder.getSkip(), this.orderBuilder.getLimit(), where));
+		}
+
+		/**
+		 * {@return a new statement builder with this with clause added}
+		 */
+		private DefaultStatementBuilder next() {
+			return DefaultStatementBuilder.this.addWith(buildWith());
 		}
 
 		@Override
@@ -1337,24 +1395,24 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public OngoingReadingAndReturn returning(Collection<? extends Expression> expressions) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).returning(expressions);
+			return next().returning(expressions);
 		}
 
 		@Override
 		public OngoingReadingAndReturn returningDistinct(Collection<? extends Expression> expressions) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).returningDistinct(expressions);
+			return next().returningDistinct(expressions);
 		}
 
 		@Override
 		public OngoingReadingAndReturn returningRaw(Expression rawExpression) {
-			return DefaultStatementBuilder.this.addWith(buildWith()).returningRaw(rawExpression);
+			return next().returningRaw(rawExpression);
 		}
 
 		@Override
 		public OngoingUpdate delete(Expression... expressions) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).delete(expressions);
+			return next().delete(expressions);
 		}
 
 		@Override
@@ -1366,7 +1424,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public OngoingUpdate detachDelete(Expression... expressions) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).detachDelete(expressions);
+			return next().detachDelete(expressions);
 		}
 
 		@Override
@@ -1378,7 +1436,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public BuildableMatchAndUpdate set(Expression... expressions) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).set(expressions);
+			return next().set(expressions);
 		}
 
 		@Override
@@ -1390,7 +1448,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public BuildableMatchAndUpdate set(Node node, String... labels) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).set(node, labels);
+			return next().set(node, labels);
 		}
 
 		@Override
@@ -1402,19 +1460,19 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public BuildableMatchAndUpdate set(Node node, Labels labels) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).set(node, labels);
+			return next().set(node, labels);
 		}
 
 		@Override
 		public BuildableMatchAndUpdate mutate(Expression target, Expression properties) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).mutate(target, properties);
+			return next().mutate(target, properties);
 		}
 
 		@Override
 		public BuildableMatchAndUpdate remove(Node node, String... labels) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).remove(node, labels);
+			return next().remove(node, labels);
 		}
 
 		@Override
@@ -1426,13 +1484,13 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public BuildableMatchAndUpdate remove(Node node, Labels labels) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).remove(node, labels);
+			return next().remove(node, labels);
 		}
 
 		@Override
 		public BuildableMatchAndUpdate remove(Property... properties) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).remove(properties);
+			return next().remove(properties);
 		}
 
 		@Override
@@ -1444,46 +1502,43 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public OrderableOngoingReadingAndWithWithoutWhere with(Collection<IdentifiableElement> elements) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).with(elements);
+			return next().with(elements);
 		}
 
 		@Override
 		public OrderableOngoingReadingAndWithWithoutWhere withDistinct(Collection<IdentifiableElement> elements) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).withDistinct(elements);
+			return next().withDistinct(elements);
 		}
 
 		@Override
 		public OrderableOngoingReadingAndWithWithWhere where(Condition newCondition) {
 
-			this.conditionBuilder.where(newCondition);
-			return this;
+			return withConditionBuilder(this.conditionBuilder.where(newCondition));
 		}
 
 		@Override
 		public OrderableOngoingReadingAndWithWithWhere and(Condition additionalCondition) {
 
-			this.conditionBuilder.and(additionalCondition);
-			return this;
+			return withConditionBuilder(this.conditionBuilder.and(additionalCondition));
 		}
 
 		@Override
 		public OrderableOngoingReadingAndWithWithWhere or(Condition additionalCondition) {
 
-			this.conditionBuilder.or(additionalCondition);
-			return this;
+			return withConditionBuilder(this.conditionBuilder.or(additionalCondition));
 		}
 
 		@Override
 		public OngoingReadingWithoutWhere match(boolean optional, PatternElement... pattern) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).match(optional, pattern);
+			return next().match(optional, pattern);
 		}
 
 		@Override
 		public OngoingUpdate create(PatternElement... pattern) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).create(pattern);
+			return next().create(pattern);
 		}
 
 		@Override
@@ -1495,42 +1550,41 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 		@Override
 		public OngoingMerge merge(PatternElement... pattern) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).merge(pattern);
+			return next().merge(pattern);
 		}
 
 		@Override
 		public OngoingUnwind unwind(Expression expression) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).unwind(expression);
+			return next().unwind(expression);
 		}
 
 		@Override
 		public BuildableSubquery call(Statement statement, IdentifiableElement... imports) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).call(statement, imports);
+			return next().call(statement, imports);
 		}
 
 		@Override
 		public BuildableSubquery callRawCypher(String rawCypher, Object... args) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).callRawCypher(rawCypher, args);
+			return next().callRawCypher(rawCypher, args);
 		}
 
 		@Override
 		public BuildableSubquery callInTransactions(Statement statement, Integer rows, IdentifiableElement... imports) {
-			return DefaultStatementBuilder.this.addWith(buildWith()).callInTransactions(statement, rows, imports);
+			return next().callInTransactions(statement, rows, imports);
 		}
 
 		@Override
 		public InQueryCallBuilder call(String... namespaceAndProcedure) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).call(namespaceAndProcedure);
+			return next().call(namespaceAndProcedure);
 		}
 
 		@Override
 		public OrderableOngoingReadingAndWithWithWhere orderBy(SortItem... sortItem) {
-			this.orderBuilder.orderBy(sortItem);
-			return this;
+			return withOrderBuilder(this.orderBuilder.orderBy(sortItem));
 		}
 
 		@Override
@@ -1540,26 +1594,22 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 		@Override
 		public OngoingOrderDefinition orderBy(Expression expression) {
-			this.orderBuilder.orderBy(expression);
-			return this;
+			return withOrderBuilder(this.orderBuilder.orderBy(expression));
 		}
 
 		@Override
 		public OngoingOrderDefinition and(Expression expression) {
-			this.orderBuilder.and(expression);
-			return this;
+			return withOrderBuilder(this.orderBuilder.and(expression));
 		}
 
 		@Override
 		public OngoingReadingAndWithWithWhereAndOrder descending() {
-			this.orderBuilder.descending();
-			return this;
+			return withOrderBuilder(this.orderBuilder.descending());
 		}
 
 		@Override
 		public OngoingReadingAndWithWithWhereAndOrder ascending() {
-			this.orderBuilder.ascending();
-			return this;
+			return withOrderBuilder(this.orderBuilder.ascending());
 		}
 
 		@Override
@@ -1569,8 +1619,7 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 		@Override
 		public OngoingReadingAndWithWithSkip skip(Expression expression) {
-			this.orderBuilder.skip(expression);
-			return this;
+			return withOrderBuilder(this.orderBuilder.skip(expression));
 		}
 
 		@Override
@@ -1580,234 +1629,24 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 		@Override
 		public OngoingReadingAndWith limit(Expression expression) {
-			this.orderBuilder.limit(expression);
-			return this;
+			return withOrderBuilder(this.orderBuilder.limit(expression));
 		}
 
 		@Override
 		public LoadCSVStatementBuilder.OngoingLoadCSV loadCSV(URI from, boolean withHeaders) {
 
-			DefaultStatementBuilder this0 = DefaultStatementBuilder.this.addWith(buildWith());
-			return new DefaultLoadCSVStatementBuilder.PrepareLoadCSVStatementImpl(from, withHeaders, this0);
+			return new DefaultLoadCSVStatementBuilder.PrepareLoadCSVStatementImpl(from, withHeaders, next());
 		}
 
 		@Override
 		public ForeachSourceStep foreach(SymbolicName variable) {
 
-			return DefaultStatementBuilder.this.addWith(buildWith()).foreach(variable);
+			return next().foreach(variable);
 		}
 
 		@Override
 		public StatementBuilder.Terminal finish() {
-			return DefaultStatementBuilder.this;
-		}
-
-	}
-
-	protected final class DefaultStatementWithUpdateBuilder implements BuildableMatchAndUpdate {
-
-		final UpdatingClauseBuilder builder;
-
-		private DefaultStatementWithUpdateBuilder(UpdateType updateType, PatternElement... pattern) {
-
-			this.builder = getUpdatingClauseBuilder(updateType, pattern);
-		}
-
-		private DefaultStatementWithUpdateBuilder(UpdateType updateType, Expression... expressions) {
-
-			this.builder = getUpdatingClauseBuilder(updateType, expressions);
-		}
-
-		@Override
-		public OngoingReadingAndReturn returning(Collection<? extends Expression> expressions) {
-
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-
-			DefaultStatementWithReturnBuilder delegate = new DefaultStatementWithReturnBuilder(false, false);
-			delegate.addExpressions(expressions);
-			return delegate;
-		}
-
-		@Override
-		public OngoingReadingAndReturn returningDistinct(Collection<? extends Expression> elements) {
-
-			DefaultStatementWithReturnBuilder delegate = (DefaultStatementWithReturnBuilder) returning(elements);
-			delegate.distinct = true;
-			return delegate;
-		}
-
-		@Override
-		public OngoingReadingAndReturn returningRaw(Expression rawExpression) {
-
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return new DefaultStatementWithReturnBuilder(rawExpression);
-		}
-
-		@Override
-		public OngoingUpdate delete(Expression... deletedExpressions) {
-			return delete(false, deletedExpressions);
-		}
-
-		@Override
-		public OngoingUpdate delete(Collection<? extends Expression> deletedExpressions) {
-			return delete(deletedExpressions.toArray(new Expression[] {}));
-		}
-
-		@Override
-		public OngoingUpdate detachDelete(Expression... deletedExpressions) {
-			return delete(true, deletedExpressions);
-		}
-
-		@Override
-		public OngoingUpdate detachDelete(Collection<? extends Expression> deletedExpressions) {
-			return detachDelete(deletedExpressions.toArray(new Expression[] {}));
-		}
-
-		@Override
-		public OngoingMerge merge(PatternElement... pattern) {
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return DefaultStatementBuilder.this.merge(pattern);
-		}
-
-		private OngoingUpdate delete(boolean nextDetach, Expression... deletedExpressions) {
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return DefaultStatementBuilder.this.update(nextDetach ? UpdateType.DETACH_DELETE : UpdateType.DELETE,
-					deletedExpressions);
-		}
-
-		@Override
-		public BuildableMatchAndUpdate set(Expression... keyValuePairs) {
-
-			DefaultStatementWithUpdateBuilder result = DefaultStatementBuilder.this.new DefaultStatementWithUpdateBuilder(
-					UpdateType.SET, keyValuePairs);
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return result;
-		}
-
-		@Override
-		public BuildableMatchAndUpdate set(Collection<? extends Expression> keyValuePairs) {
-
-			return set(keyValuePairs.toArray(new Expression[] {}));
-		}
-
-		@Override
-		public BuildableMatchAndUpdate set(Node node, String... labels) {
-
-			DefaultStatementWithUpdateBuilder result = DefaultStatementBuilder.this.new DefaultStatementWithUpdateBuilder(
-					UpdateType.SET, Operations.set(node, labels));
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return result;
-		}
-
-		@Override
-		public BuildableMatchAndUpdate set(Node node, Collection<String> labels) {
-
-			return set(node, labels.toArray(new String[] {}));
-		}
-
-		@Override
-		public BuildableMatchAndUpdate set(Node node, Labels labels) {
-
-			DefaultStatementWithUpdateBuilder result = DefaultStatementBuilder.this.new DefaultStatementWithUpdateBuilder(
-					UpdateType.SET, Operations.set(node, labels));
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return result;
-		}
-
-		@Override
-		public BuildableMatchAndUpdate mutate(Expression target, Expression properties) {
-
-			DefaultStatementWithUpdateBuilder result = DefaultStatementBuilder.this.new DefaultStatementWithUpdateBuilder(
-					UpdateType.MUTATE, Operations.mutate(target, properties));
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return result;
-		}
-
-		@Override
-		public BuildableMatchAndUpdate remove(Node node, String... labels) {
-
-			DefaultStatementWithUpdateBuilder result = DefaultStatementBuilder.this.new DefaultStatementWithUpdateBuilder(
-					UpdateType.REMOVE, Operations.set(node, labels));
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return result;
-		}
-
-		@Override
-		public BuildableMatchAndUpdate remove(Node node, Collection<String> labels) {
-
-			return remove(node, labels.toArray(new String[] {}));
-		}
-
-		@Override
-		public BuildableMatchAndUpdate remove(Node node, Labels labels) {
-
-			DefaultStatementWithUpdateBuilder result = DefaultStatementBuilder.this.new DefaultStatementWithUpdateBuilder(
-					UpdateType.REMOVE, Operations.remove(node, labels));
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return result;
-		}
-
-		@Override
-		public BuildableMatchAndUpdate remove(Property... properties) {
-
-			DefaultStatementWithUpdateBuilder result = DefaultStatementBuilder.this.new DefaultStatementWithUpdateBuilder(
-					UpdateType.REMOVE, properties);
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return result;
-		}
-
-		@Override
-		public BuildableMatchAndUpdate remove(Collection<Property> properties) {
-
-			return remove(properties.toArray(new Property[] {}));
-		}
-
-		@Override
-		public OrderableOngoingReadingAndWithWithoutWhere with(Collection<IdentifiableElement> returnedExpressions) {
-			return this.with(false, returnedExpressions);
-		}
-
-		@Override
-		public OrderableOngoingReadingAndWithWithoutWhere withDistinct(Collection<IdentifiableElement> elements) {
-			return this.with(true, elements);
-		}
-
-		@Override
-		public OngoingUpdate create(PatternElement... pattern) {
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return DefaultStatementBuilder.this.create(pattern);
-		}
-
-		@Override
-		public OngoingUpdate create(Collection<? extends PatternElement> pattern) {
-			return create(pattern.toArray(new PatternElement[] {}));
-		}
-
-		private OrderableOngoingReadingAndWithWithoutWhere with(boolean distinct,
-				Collection<IdentifiableElement> elements) {
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return DefaultStatementBuilder.this.with(distinct, elements);
-		}
-
-		@Override
-		public Statement build() {
-
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return DefaultStatementBuilder.this.buildImpl(null);
-		}
-
-		@Override
-		public ForeachSourceStep foreach(SymbolicName variable) {
-
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return DefaultStatementBuilder.this.foreach(variable);
-		}
-
-		@Override
-		public StatementBuilder.Terminal finish() {
-
-			DefaultStatementBuilder.this.addUpdatingClause(this.builder.build());
-			return new DefaultStatementWithFinishBuilder();
+			return next().finish();
 		}
 
 	}
@@ -1816,14 +1655,13 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 		private final Expression expressionToUnwind;
 
-		DefaultOngoingUnwind(Expression expressionToUnwind) {
+		private DefaultOngoingUnwind(Expression expressionToUnwind) {
 			this.expressionToUnwind = expressionToUnwind;
 		}
 
 		@Override
 		public OngoingReading as(String variable) {
-			DefaultStatementBuilder.this.currentSinglePartElements.add(new Unwind(this.expressionToUnwind, variable));
-			return DefaultStatementBuilder.this;
+			return DefaultStatementBuilder.this.addSinglePartElement(new Unwind(this.expressionToUnwind, variable));
 		}
 
 	}
@@ -1832,124 +1670,118 @@ class DefaultStatementBuilder implements StatementBuilder, OngoingUpdate, Ongoin
 
 			OngoingInQueryCallWithoutArguments, OngoingInQueryCallWithArguments, OngoingInQueryCallWithReturnFields {
 
-		private YieldItems yieldItems;
+		private final YieldItems yieldItems;
 
-		InQueryCallBuilder(ProcedureName procedureName) {
-			super(procedureName);
+		private InQueryCallBuilder(ProcedureName procedureName, Expression[] arguments, YieldItems yieldItems) {
+			super(procedureName, arguments);
+			this.yieldItems = yieldItems;
 		}
 
-		Statement buildCall() {
+		private Statement buildCall(ConditionBuilder conditionBuilder) {
 
 			return ProcedureCallImpl.create(this.procedureName, createArgumentList(), this.yieldItems,
-					this.conditionBuilder.buildCondition().map(Where::new).orElse(null));
+					conditionBuilder.buildCondition().map(Where::new).orElse(null));
+		}
+
+		/**
+		 * {@return a new statement builder with this call added}
+		 */
+		private DefaultStatementBuilder next() {
+			return DefaultStatementBuilder.this.addSinglePartElement(buildCall(ConditionBuilder.EMPTY));
 		}
 
 		@Override
-		public InQueryCallBuilder withArgs(Expression... arguments) {
+		public InQueryCallBuilder withArgs(Expression... newArguments) {
 
-			super.arguments = arguments;
-			return this;
+			return new InQueryCallBuilder(this.procedureName, newArguments, this.yieldItems);
 		}
 
 		@Override
 		public InQueryCallBuilder yield(SymbolicName... resultFields) {
 
-			this.yieldItems = YieldItems.yieldAllOf(resultFields);
-			return this;
+			return new InQueryCallBuilder(this.procedureName, this.arguments, YieldItems.yieldAllOf(resultFields));
 		}
 
 		@Override
 		public InQueryCallBuilder yield(AliasedExpression... aliasedResultFields) {
 
-			this.yieldItems = YieldItems.yieldAllOf(aliasedResultFields);
-			return this;
+			return new InQueryCallBuilder(this.procedureName, this.arguments,
+					YieldItems.yieldAllOf(aliasedResultFields));
 		}
 
 		@Override
 		public OngoingReadingWithWhere where(Condition newCondition) {
 
-			this.conditionBuilder.where(newCondition);
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this;
+			return DefaultStatementBuilder.this
+				.addSinglePartElement(buildCall(ConditionBuilder.EMPTY.where(newCondition)));
 		}
 
 		@Override
 		public OngoingReadingAndReturn returning(Collection<? extends Expression> expressions) {
 
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this.returning(expressions);
+			return next().returning(expressions);
 		}
 
 		@Override
 		public OngoingReadingAndReturn returningDistinct(Collection<? extends Expression> expressions) {
 
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this.returningDistinct(expressions);
+			return next().returningDistinct(expressions);
 		}
 
 		@Override
 		public OngoingReadingAndReturn returningRaw(Expression rawExpression) {
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this.returningRaw(rawExpression);
+			return next().returningRaw(rawExpression);
 		}
 
 		@Override
 		public OrderableOngoingReadingAndWithWithoutWhere with(Collection<IdentifiableElement> elements) {
 
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this.with(elements);
+			return next().with(elements);
 		}
 
 		@Override
 		public OrderableOngoingReadingAndWithWithoutWhere withDistinct(Collection<IdentifiableElement> elements) {
 
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this.withDistinct(elements);
+			return next().withDistinct(elements);
 		}
 
 		@Override
 		public BuildableSubquery call(Statement statement, IdentifiableElement... imports) {
 
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this.call(statement, imports);
+			return next().call(statement, imports);
 		}
 
 		@Override
 		public BuildableSubquery callRawCypher(String rawCypher, Object... args) {
 
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this.callRawCypher(rawCypher, args);
+			return next().callRawCypher(rawCypher, args);
 		}
 
 		@Override
 		public BuildableSubquery callInTransactions(Statement statement, Integer rows, IdentifiableElement... imports) {
 
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this.callInTransactions(statement, rows, imports);
+			return next().callInTransactions(statement, rows, imports);
 		}
 
 		@Override
 		public StatementBuilder.OngoingReadingWithoutWhere match(boolean optional, PatternElement... pattern) {
 
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this.match(optional, pattern);
+			return next().match(optional, pattern);
 		}
 
 		@Override
 		public VoidCall withoutResults() {
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this;
+			return next();
 		}
 
 		@Override
 		public ForeachSourceStep foreach(SymbolicName variable) {
-			DefaultStatementBuilder.this.currentSinglePartElements.add(this.buildCall());
-			return DefaultStatementBuilder.this.foreach(variable);
+			return next().foreach(variable);
 		}
 
 		@Override
 		public StatementBuilder.Terminal finish() {
-			return DefaultStatementBuilder.this;
+			return next().finish();
 		}
 
 	}
