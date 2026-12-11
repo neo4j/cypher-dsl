@@ -41,12 +41,15 @@ import org.neo4j.cypherdsl.core.CountExpression;
 import org.neo4j.cypherdsl.core.Create;
 import org.neo4j.cypherdsl.core.Delete;
 import org.neo4j.cypherdsl.core.ExistentialSubquery;
+import org.neo4j.cypherdsl.core.FilterClause;
 import org.neo4j.cypherdsl.core.Foreach;
 import org.neo4j.cypherdsl.core.FunctionInvocation;
 import org.neo4j.cypherdsl.core.Hint;
 import org.neo4j.cypherdsl.core.InTransactions;
 import org.neo4j.cypherdsl.core.KeyValueMapEntry;
 import org.neo4j.cypherdsl.core.Labels;
+import org.neo4j.cypherdsl.core.LetClause;
+import org.neo4j.cypherdsl.core.LetItem;
 import org.neo4j.cypherdsl.core.Limit;
 import org.neo4j.cypherdsl.core.ListComprehension;
 import org.neo4j.cypherdsl.core.ListExpression;
@@ -128,7 +131,8 @@ import org.neo4j.cypherdsl.core.internal.YieldItems;
 @RegisterForReflection
 class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 
-	protected static final Map<Class<? extends Visitable>, String> CYPHER_25_ONLY = Map.of(NextClause.class, "NEXT");
+	protected static final Map<Class<? extends Visitable>, String> CYPHER_25_ONLY = Map.of(NextClause.class, "NEXT",
+			FilterClause.class, "FILTER", LetClause.class, "LET");
 
 	private static final EnumSet<Operator> SKIP_SPACES = EnumSet.of(Operator.EXPONENTIATION, Operator.UNARY_MINUS,
 			Operator.UNARY_PLUS);
@@ -143,6 +147,12 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 	 * must be used on each following appearance.
 	 */
 	protected final java.util.Set<AliasedExpression> visitableToAliased = new HashSet<>();
+
+	/**
+	 * Aliased expressions that have been introduced by a {@code LET} clause in the form
+	 * of {@code alias = expression}, which must not be aliased once more.
+	 */
+	private final java.util.Set<AliasedExpression> boundByLet = new HashSet<>();
 
 	/**
 	 * This keeps track on which level of the tree a separator is needed.
@@ -479,6 +489,9 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 
 	void leave(AliasedExpression aliased) {
 
+		if (this.boundByLet.remove(aliased)) {
+			return;
+		}
 		if (!(this.visitableToAliased.contains(aliased) || this.scopingStrategy.isSkipAliasing())) {
 			this.builder.append(" AS ")
 				.append(escapeIfNecessary(this.nameResolvingStrategy.resolve(aliased, true, inLastReturn())));
@@ -915,6 +928,39 @@ class DefaultVisitor extends ReflectiveVisitor implements RenderingVisitor {
 	void leave(Unwind unwind) {
 
 		this.builder.append(" ");
+	}
+
+	void enter(FilterClause filter) {
+
+		this.builder.append("FILTER ");
+	}
+
+	void leave(FilterClause filter) {
+
+		this.builder.append(" ");
+	}
+
+	void enter(LetClause let) {
+
+		this.builder.append("LET ");
+	}
+
+	void leave(LetClause let) {
+
+		this.builder.append(" ");
+	}
+
+	void enter(LetItem letItem) {
+
+		var binding = letItem.getBinding();
+		// An expression that has been aliased before
+		// is rendered by its alias only, so the
+		// alias must not be defined here once more.
+		if (this.visitableToAliased.contains(binding)) {
+			return;
+		}
+		this.builder.append(escapeIfNecessary(this.nameResolvingStrategy.resolve(binding, true, false))).append(" = ");
+		this.boundByLet.add(binding);
 	}
 
 	void enter(NextClause nextClause) {

@@ -597,6 +597,48 @@ public final class Cypher {
 	}
 
 	/**
+	 * Starts building a statement starting with a {@code FILTER} clause. {@code FILTER}
+	 * is a Cypher 25 construct, dialects not supporting Cypher 25 will refuse to render
+	 * it. Statements starting with {@code FILTER} are mostly useful as parts of a
+	 * {@link #next(Statement...) sequential query}, filtering what the previous part
+	 * returned.
+	 * @param condition the condition to filter on
+	 * @return an ongoing reading query
+	 * @since 2026.0.0
+	 */
+	public static StatementBuilder.OngoingReading filter(Condition condition) {
+
+		return Statement.builder().filter(condition);
+	}
+
+	/**
+	 * Starts building a statement starting with a {@code LET} clause, binding each
+	 * expression to its alias. {@code LET} is a Cypher 25 construct, dialects not
+	 * supporting Cypher 25 will refuse to render it.
+	 * @param items the expressions to bind, must not be empty
+	 * @return an ongoing reading query
+	 * @since 2026.0.0
+	 */
+	public static StatementBuilder.OngoingReading let(AliasedExpression... items) {
+
+		return Statement.builder().let(items);
+	}
+
+	/**
+	 * Starts building a statement starting with a {@code LET} clause, binding a single
+	 * value to a variable. {@code LET} is a Cypher 25 construct, dialects not supporting
+	 * Cypher 25 will refuse to render it.
+	 * @param variable the name of the variable to bind
+	 * @param value the value to bind
+	 * @return an ongoing reading query
+	 * @since 2026.0.0
+	 */
+	public static StatementBuilder.OngoingReading let(String variable, Expression value) {
+
+		return Statement.builder().let(variable, value);
+	}
+
+	/**
 	 * Starts building a statement starting with an {@code UNWIND} clause. The expression
 	 * needs to be an expression evaluating to a list, otherwise the query will fail.
 	 * @param expression the expression to unwind

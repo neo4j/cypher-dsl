@@ -23,7 +23,9 @@ import java.util.function.BiConsumer;
 import org.neo4j.cypherdsl.build.annotations.RegisterForReflection;
 import org.neo4j.cypherdsl.core.Condition;
 import org.neo4j.cypherdsl.core.Create;
+import org.neo4j.cypherdsl.core.FilterClause;
 import org.neo4j.cypherdsl.core.KeyValueMapEntry;
+import org.neo4j.cypherdsl.core.LetClause;
 import org.neo4j.cypherdsl.core.MapExpression;
 import org.neo4j.cypherdsl.core.Match;
 import org.neo4j.cypherdsl.core.Merge;
@@ -125,6 +127,20 @@ class PrettyPrintingVisitor extends DefaultVisitor {
 		trimNewline();
 		indent(this.indentationLevel);
 		super.enter(unwind);
+	}
+
+	@Override
+	void enter(FilterClause filter) {
+		trimNewline();
+		indent(this.indentationLevel);
+		super.enter(filter);
+	}
+
+	@Override
+	void enter(LetClause let) {
+		trimNewline();
+		indent(this.indentationLevel);
+		super.enter(let);
 	}
 
 	@Override

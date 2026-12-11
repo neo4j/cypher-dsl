@@ -38,7 +38,7 @@ import static org.apiguardian.api.API.Status.STABLE;
  */
 @API(status = STABLE, since = "1.0")
 public interface StatementBuilder extends ExposesMatch, ExposesCreate, ExposesMerge, ExposesUnwind, ExposesReturning,
-		ExposesFinish, ExposesSubqueryCall, ExposesWith {
+		ExposesFinish, ExposesSubqueryCall, ExposesWith, ExposesFilter, ExposesLet {
 
 	/**
 	 * An ongoing update statement that can be used to chain more update statements or add
@@ -46,7 +46,7 @@ public interface StatementBuilder extends ExposesMatch, ExposesCreate, ExposesMe
 	 *
 	 */
 	interface OngoingUpdate extends BuildableStatement<Statement>, ExposesCreate, ExposesMerge, ExposesDelete,
-			ExposesReturning, ExposesFinish, ExposesWith, ExposesSet, ExposesForeach {
+			ExposesReturning, ExposesFinish, ExposesWith, ExposesSet, ExposesForeach, ExposesFilter, ExposesLet {
 
 	}
 
@@ -118,7 +118,8 @@ public interface StatementBuilder extends ExposesMatch, ExposesCreate, ExposesMe
 	 *
 	 */
 	interface OngoingReading extends ExposesReturning, ExposesFinish, ExposesWith, ExposesUpdatingClause, ExposesUnwind,
-			ExposesCreate, ExposesMatch, ExposesCall<OngoingInQueryCallWithoutArguments>, ExposesSubqueryCall {
+			ExposesCreate, ExposesMatch, ExposesCall<OngoingInQueryCallWithoutArguments>, ExposesSubqueryCall,
+			ExposesFilter, ExposesLet {
 
 	}
 
@@ -872,8 +873,8 @@ public interface StatementBuilder extends ExposesMatch, ExposesCreate, ExposesMe
 	 * with WITH can be started or more mutating steps can be added.
 	 *
 	 */
-	interface OngoingMatchAndUpdate
-			extends ExposesReturning, ExposesFinish, ExposesWith, ExposesUpdatingClause, ExposesCreate {
+	interface OngoingMatchAndUpdate extends ExposesReturning, ExposesFinish, ExposesWith, ExposesUpdatingClause,
+			ExposesCreate, ExposesFilter, ExposesLet {
 
 	}
 
@@ -1052,8 +1053,8 @@ public interface StatementBuilder extends ExposesMatch, ExposesCreate, ExposesMe
 	 */
 	sealed interface OngoingStandaloneCallWithReturnFields extends StatementBuilder.BuildableStatement<Statement>,
 			ExposesMatch, ExposesWhere<StatementBuilder.OngoingReadingWithWhere>, ExposesReturning, ExposesFinish,
-			ExposesWith, ExposesSubqueryCall, ExposesAndThen<OngoingStandaloneCallWithReturnFields, Statement>
-			permits DefaultStatementBuilder.YieldingStandaloneCallBuilder {
+			ExposesWith, ExposesSubqueryCall, ExposesAndThen<OngoingStandaloneCallWithReturnFields, Statement>,
+			ExposesFilter, ExposesLet permits DefaultStatementBuilder.YieldingStandaloneCallBuilder {
 
 	}
 
@@ -1101,7 +1102,7 @@ public interface StatementBuilder extends ExposesMatch, ExposesCreate, ExposesMe
 	 */
 	interface OngoingInQueryCallWithReturnFields
 			extends ExposesMatch, ExposesWhere<StatementBuilder.OngoingReadingWithWhere>, ExposesReturning,
-			ExposesFinish, ExposesWith, ExposesSubqueryCall, ExposesForeach {
+			ExposesFinish, ExposesWith, ExposesSubqueryCall, ExposesForeach, ExposesFilter, ExposesLet {
 
 	}
 

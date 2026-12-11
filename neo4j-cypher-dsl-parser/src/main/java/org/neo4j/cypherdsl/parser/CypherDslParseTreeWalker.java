@@ -31,6 +31,7 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 import org.apiguardian.api.API;
 import org.neo4j.cypher.internal.parser.v25.Cypher25Parser;
 import org.neo4j.cypher.internal.parser.v25.Cypher25ParserBaseVisitor;
+import org.neo4j.cypherdsl.core.AliasedExpression;
 import org.neo4j.cypherdsl.core.Expression;
 import org.neo4j.cypherdsl.core.Hint;
 import org.neo4j.cypherdsl.core.Labels;
@@ -241,7 +242,7 @@ final class CypherDslParseTreeWalker extends Cypher25ParserBaseVisitor<Object> {
 
 	@Override
 	public ClauseOrReturnFactory visitFilterClause(Cypher25Parser.FilterClauseContext ctx) {
-		throw new UnsupportedOperationException("The FILTER clause is not supported.");
+		return this.factory.filterClause(pos(ctx), expression(ctx.expression()));
 	}
 
 	@Override
@@ -256,7 +257,11 @@ final class CypherDslParseTreeWalker extends Cypher25ParserBaseVisitor<Object> {
 
 	@Override
 	public ClauseOrReturnFactory visitLetClause(Cypher25Parser.LetClauseContext ctx) {
-		throw new UnsupportedOperationException("The LET clause is not supported.");
+		var items = new ArrayList<AliasedExpression>(ctx.letItem().size());
+		for (var item : ctx.letItem()) {
+			items.add(this.factory.letItem(pos(item), visitVariable(item.variable()), expression(item.expression())));
+		}
+		return this.factory.letClause(pos(ctx), items);
 	}
 
 	@Override

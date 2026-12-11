@@ -259,6 +259,14 @@ class StatementCatalogBuildingVisitor extends ReflectiveVisitor {
 		this.currentClause.compareAndSet(Clause.WITH, Clause.UNKNOWN);
 	}
 
+	void enter(FilterClause filter) {
+		this.currentClause.compareAndSet(Clause.UNKNOWN, Clause.FILTER);
+	}
+
+	void leave(FilterClause filter) {
+		this.currentClause.compareAndSet(Clause.FILTER, Clause.UNKNOWN);
+	}
+
 	void enter(Node node) {
 
 		node.getSymbolicName().ifPresent(s -> store(s, node));

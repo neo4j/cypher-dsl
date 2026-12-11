@@ -681,8 +681,6 @@ class CypherParserTests {
 			textBlock = """
 					WHEN true THEN RETURN 1 AS x ELSE RETURN 2 AS x                                           |  Conditional queries (WHEN ... THEN ... ELSE) are not supported.
 					{ MATCH (n) RETURN n }                                                                    |  Nested query blocks ({ ... }) are not supported.
-					MATCH (n) FILTER n.a > 1 RETURN n                                                         |  The FILTER clause is not supported.
-					MATCH (n) LET a = n.a RETURN a                                                            |  The LET clause is not supported.
 					FOR x IN [1, 2, 3] RETURN x                                                               |  The FOR clause is not supported.
 					MATCH p = ANY SHORTEST TRAIL (a)-->+(b) RETURN p                                          |  Path modes (WALK, TRAIL, ACYCLIC) are not supported.
 					MATCH p = ANY $k (a)-->+(b) RETURN p                                                      |  Parameters are not supported as the number of paths in selectors.
@@ -753,6 +751,22 @@ class CypherParserTests {
 		assertThatIllegalArgumentException().isThrownBy(() -> renderer.render(statement))
 			.withMessage(
 					"Importing all variables into a subquery with CALL (*) {} requires dialect NEO4J_5_23 or later, dialect NEO4J_5 does not support variable scope clauses.");
+	}
+
+	@ParameterizedTest
+	@CsvSource(delimiterString = "=>",
+			textBlock = """
+					MATCH (n) FILTER n.a > 1 RETURN n                                      => MATCH (n) FILTER n.a > 1 RETURN n
+					MATCH (n) FILTER WHERE n.a > 1 RETURN n                                => MATCH (n) FILTER n.a > 1 RETURN n
+					MATCH (n) RETURN n NEXT FILTER n.a > 1 RETURN n                        => MATCH (n) RETURN n NEXT FILTER n.a > 1 RETURN n
+					MATCH (n:Person) WITH n FILTER n:Actor RETURN n                         => MATCH (n:`Person`) WITH n FILTER n:`Actor` RETURN n
+					MATCH (n) LET a = n.a RETURN a                                         => MATCH (n) LET a = n.a RETURN a
+					LET a = 1, b = 2 RETURN a + b AS c                                     => LET a = 1, b = 2 RETURN (a + b) AS c
+					MATCH (n) LET a = n.a LET b = a * 2 FILTER b > 10 RETURN n, a, b       => MATCH (n) LET a = n.a LET b = (a * 2) FILTER b > 10 RETURN n, a, b
+					MATCH (n) LET `the name` = n.name RETURN `the name`                    => MATCH (n) LET `the name` = n.name RETURN `the name`
+					""")
+	void filterAndLet(String input, String expected) {
+		assertThat(CypherParser.parse(input).getCypher()).isEqualTo(expected);
 	}
 
 	@Test
