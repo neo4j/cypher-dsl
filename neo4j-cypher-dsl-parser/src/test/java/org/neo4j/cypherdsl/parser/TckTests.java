@@ -29,6 +29,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -68,12 +69,15 @@ class TckTests {
 	@BeforeAll
 	void init() throws IOException, URISyntaxException {
 
-		var asciidoctor = Asciidoctor.Factory.create();
-		var collector = new TestDataExtractor();
-		asciidoctor.javaExtensionRegistry().treeprocessor(collector);
+		TestDataExtractor collector;
+		try (var asciidoctor = Asciidoctor.Factory.create()) {
+			collector = new TestDataExtractor();
+			asciidoctor.getExtensionRegistry().treeprocessor(collector);
 
-		var content = Files.readString(Paths.get(getClass().getResource("/README.adoc").toURI()));
-		asciidoctor.load(content, Options.builder().build());
+			var content = Files
+				.readString(Paths.get(Objects.requireNonNull(getClass().getResource("/README.adoc")).toURI()));
+			asciidoctor.load(content, Options.builder().build());
+		}
 
 		this.testData.putAll(collector.content);
 	}
