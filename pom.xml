@@ -156,7 +156,7 @@
 		<guava.version>33.8.0-jre</guava.version>
 		<jackson.version>2.23.1</jackson.version>
 		<jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
-		<japicmp-maven-plugin.version>0.28.0</japicmp-maven-plugin.version>
+		<japicmp-maven-plugin.version>1.0.0</japicmp-maven-plugin.version>
 		<java-module-name />
 		<java.version>26</java.version>
 		<javapoet.version>1.13.0</javapoet.version>
