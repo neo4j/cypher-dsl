@@ -134,7 +134,7 @@
 		<antlr4.version>4.13.2</antlr4.version>
 		<apiguardian.version>1.1.2</apiguardian.version>
 		<archunit.version>1.5.1</archunit.version>
-		<asciidoctor-maven-plugin.version>3.2.0</asciidoctor-maven-plugin.version>
+		<asciidoctor-maven-plugin.version>3.3.0</asciidoctor-maven-plugin.version>
 		<asciidoctorj-diagram.version>3.2.1</asciidoctorj-diagram.version>
 		<asciidoctorj.version>3.1.0</asciidoctorj.version>
 		<asm.version>9.11.1</asm.version>
@@ -142,21 +142,21 @@
 		<auto-common.version>1.2.2</auto-common.version>
 		<cglib.version>3.3.0</cglib.version>
 		<checker-qual.version>4.5.0</checker-qual.version>
-		<checkstyle.version>14.5.0</checkstyle.version>
+		<checkstyle.version>14.6.0</checkstyle.version>
 		<compile-testing.version>0.24.0</compile-testing.version>
 		<covered-ratio-complexity>0.75</covered-ratio-complexity>
 		<covered-ratio-instructions>0.75</covered-ratio-instructions>
 		<cypher-dsl.version.old>2026.0.0</cypher-dsl.version.old>
 		<!-- merge this into neo4j version -->
-		<error_prone_annotations.version>2.23.0</error_prone_annotations.version>
+		<error_prone_annotations.version>2.54.0</error_prone_annotations.version>
 		<exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
-		<flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
+		<flatten-maven-plugin.version>1.10.2</flatten-maven-plugin.version>
 		<gmavenplus-plugin.version>5.1.0</gmavenplus-plugin.version>
 		<groovy.version>6.0.2</groovy.version>
 		<guava.version>33.8.0-jre</guava.version>
 		<jackson.version>2.23.1</jackson.version>
 		<jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
-		<japicmp-maven-plugin.version>1.0.0</japicmp-maven-plugin.version>
+		<japicmp-maven-plugin.version>1.1.0</japicmp-maven-plugin.version>
 		<java-module-name/>
 		<java.version>26</java.version>
 		<javapoet.version>1.13.0</javapoet.version>
@@ -171,8 +171,8 @@
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
 		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
 		<maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
-		<maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
-		<maven-failsafe-plugin.version>3.5.6</maven-failsafe-plugin.version>
+		<maven-enforcer-plugin.version>3.8.0</maven-enforcer-plugin.version>
+		<maven-failsafe-plugin.version>3.7.0</maven-failsafe-plugin.version>
 		<maven-install-plugin.version>3.2.0</maven-install-plugin.version>
 		<maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
 		<maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
@@ -182,7 +182,7 @@
 		<maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
 		<maven-site-plugin.version>3.22.0</maven-site-plugin.version>
 		<maven-source-plugin.version>3.5.0</maven-source-plugin.version>
-		<maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
+		<maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
 		<maven.compiler.debug>true</maven.compiler.debug>
 		<maven.compiler.parameters>true</maven.compiler.parameters>
 		<maven.compiler.release>17</maven.compiler.release>
@@ -198,7 +198,7 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<quarkus.platform.version>4.0.2.1</quarkus.platform.version>
 		<querydsl.version>5.1.0</querydsl.version>
-		<slf4j.version>2.0.17</slf4j.version>
+		<slf4j.version>2.0.20</slf4j.version>
 		<sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
 		<sortpom-maven-plugin.version>4.0.0</sortpom-maven-plugin.version>
 		<spring-boot.version>4.2.1</spring-boot.version>
